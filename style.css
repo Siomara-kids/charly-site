@@ -232,6 +232,7 @@ header.site-header {
   transition: transform 0.12s ease, background 0.12s ease;
 }
 .store-pill:hover { transform: translateY(-2px); background: #2f2354; }
+.store-pill svg { flex-shrink: 0; }
 .store-pill small { display: block; font-size: 0.72rem; opacity: 0.8; line-height: 1.1; }
 .store-pill strong { display: block; font-family: var(--display); font-size: 0.98rem; line-height: 1.2; font-weight: 600; }
 
