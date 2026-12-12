@@ -30,9 +30,10 @@
   --container: 1120px;
 }
 
-/* Bilingual toggle (zero reload, matching kinderkiosk.org) */
-html[data-lang="nl"] [data-i18n="en"] { display: none !important; }
-html[data-lang="en"] [data-i18n="nl"] { display: none !important; }
+/* Trilingual toggle (NL / EN / DE — zero reload, matching kinderkiosk.org) */
+html[data-lang="nl"] [data-i18n]:not([data-i18n~="nl"]) { display: none !important; }
+html[data-lang="en"] [data-i18n]:not([data-i18n~="en"]) { display: none !important; }
+html[data-lang="de"] [data-i18n]:not([data-i18n~="de"]) { display: none !important; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -447,6 +448,76 @@ header.site-header {
   width: 0%;
   background: var(--yellow);
   transition: width 0.2s linear;
+}
+
+/* Video coming-soon placeholder overlay for EN / DE */
+.video-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(24, 18, 46, 0.58);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  color: #fff;
+}
+html[data-lang="en"] .video-placeholder:not(.is-dismissed),
+html[data-lang="de"] .video-placeholder:not(.is-dismissed) {
+  display: flex;
+}
+.hero-video-inner.has-placeholder .video-controls,
+.hero-video-inner.has-placeholder .vc-progress {
+  opacity: 0;
+  pointer-events: none;
+}
+.vp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.vp-sub {
+  margin: 0;
+  max-width: 380px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.vp-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.vp-play-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--ink);
 }
 
 /* ------------------------------------------------ 2x2 Bento Features */
