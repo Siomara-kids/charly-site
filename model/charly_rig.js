@@ -519,6 +519,7 @@
       }
 
       vec3 N = normalize(vWorldNorm);
+      if (!gl_FrontFacing) N = -N;
       vec3 V = normalize(uCamPos - vWorldPos);
       vec3 L = normalize(vec3(0.45, 0.72, 0.68));
       vec3 H = normalize(L + V);
