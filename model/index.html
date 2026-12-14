@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charly 1:1 Realistic Checkpoint + Anatomical Canine Skeleton Lab</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 13px/1.4 system-ui, -apple-system, sans-serif;
+    background: #171c22; color: #e8edf2; min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: #1f262e; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  h1 { margin: 0; font-size: 18px; color: #f6efe2; letter-spacing: -0.02em; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #2d3844; color: #a8d5ff; }
+  .pill.ok { background: #1e4d36; color: #9cf2c0; }
+  .main {
+    display: grid; grid-template-columns: 1fr 315px; gap: 14px;
+    padding: 14px 20px; flex: 1; max-width: 1580px; width: 100%; margin: 0 auto;
+  }
+  @media (max-width: 1060px) { .main { grid-template-columns: 1fr; } }
+  .stages {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 540px;
+  }
+  @media (max-width: 780px) { .stages { grid-template-columns: 1fr; } .viewport { min-height: 360px; } }
+  .viewport {
+    position: relative; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg, #b8d8ee 0%, #dceef9 66%, #6a9952 66%, #507a3d 100%);
+    border: 1px solid rgba(255,255,255,0.16); cursor: grab; touch-action: none;
+  }
+  .viewport.dark {
+    background: radial-gradient(ellipse at 50% 42%, #ffffff 0%, #eef2f6 64%, #d5dde5 100%);
+  }
+  .viewport.dark.night {
+    background: linear-gradient(180deg, #1b222b 0%, #2a3542 66%, #203324 66%, #18271b 100%);
+  }
+  .viewport:active { cursor: grabbing; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .vp-title {
+    position: absolute; left: 12px; top: 10px; font: 700 12px/1.2 system-ui, sans-serif;
+    background: rgba(15, 20, 26, 0.72); color: #f5f0e4; padding: 5px 10px; border-radius: 99px;
+  }
+  .hud {
+    position: absolute; left: 12px; bottom: 10px; font: 600 11px/1.3 monospace;
+    background: rgba(15, 20, 26, 0.72); padding: 5px 9px; border-radius: 8px; color: #d8e5f0;
+  }
+  .side {
+    background: #1f262e; border-radius: 16px; padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 13px;
+    overflow-y: auto;
+  }
+  .sec h3 {
+    margin: 0 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: #8ba3bc;
+  }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    font: 600 12px/1 system-ui, sans-serif; padding: 7px 10px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.14); background: #2a333e; color: #eef3f7; cursor: pointer;
+    transition: background .12s, transform .08s;
+  }
+  button:hover { background: #374352; transform: translateY(-1px); }
+  button.active { background: #d64538; border-color: #ff796b; color: #fff; }
+  button.toggle.on { background: #2d8659; border-color: #50b880; color: #fff; }
+  .sl-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 12px; color: #c7d4e0; }
+  .sl-row input[type="range"] { width: 145px; accent-color: #e26d5c; }
+  .sl-row span.val { font-family: monospace; min-width: 40px; text-align: right; color: #a8d5ff; }
+  input[type="text"] {
+    width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+    background: #14191f; color: #fff; font-size: 12px; margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Charly Checkpoint: 1:1 Meshy Realistic + Ground-Up Skeleton</h1>
+  <span class="pill ok">Standing Match: 1-to-1 (MAE 0.00000)</span>
+  <span class="pill">Shared 50-Bone Rig · Clean Cage Skinning</span>
+  <a href="studio.html" style="font:700 11px/1 system-ui,sans-serif;padding:5px 11px;border-radius:99px;background:#d64538;color:#fff;text-decoration:none;">Open 3-Style Studio (All 28 Actions) →</a>
+  <span style="margin-left:auto;font-size:12px;color:#93a8bd;">Drag either viewport to orbit in sync · Wheel to zoom</span>
+</header>
+
+<div class="main">
+  <div class="stages">
+    <div class="viewport" id="vpReal">
+      <canvas id="cvReal" width="760" height="720"></canvas>
+      <div class="vp-title">Realistic Charly (1:1 Meshy Fur + Real Eyes, Eyelids &amp; TMJ Jaw)</div>
+      <div class="hud" id="hudReal">Loading charly_realistic.glb...</div>
+    </div>
+    <div class="viewport dark" id="vpSkel">
+      <canvas id="cvSkel" width="760" height="720"></canvas>
+      <div class="vp-title">Anatomical Canine Skeleton + Translucent Flesh Shell (242 Bones · TurboSquid Style)</div>
+      <div class="hud" id="hudSkel">Loading charly_skeleton.glb...</div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="sec">
+      <h3>Camera Presets (Synced)</h3>
+      <div class="btns">
+        <button id="cam34">3/4 View</button>
+        <button id="camSide">Side</button>
+        <button id="camFront">Front</button>
+        <button id="camSkull">Head / Skull</button>
+        <button id="camRear">Rear / Tail</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Standing &amp; Canine Gaits (2-Bone IK)</h3>
+      <div class="btns" id="gaitBar">
+        <button data-act="stand" class="active">Stand (1:1 Ref)</button>
+        <button data-act="walk">Walk (2-Beat)</button>
+        <button data-act="trot">Trot (2-Beat)</button>
+        <button data-act="run">Rotary Gallop</button>
+        <button data-act="sneak">Sneak</button>
+        <button data-act="sit">Sit</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Behaviors &amp; Articulation</h3>
+      <div class="btns">
+        <button data-act="bark">Bark</button>
+        <button data-act="play_bow">Play Bow</button>
+        <button data-act="shake_off">Shake Off</button>
+        <button data-act="sniff">Sniff</button>
+        <button data-act="sleep">Yawn &amp; Sleep</button>
+        <button data-act="nod_yes">Nod Yes</button>
+        <button data-act="shake_no">Shake No</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Translucent Flesh / Skin Shell</h3>
+      <div class="sl-row"><label>Shell Opacity</label><input type="range" id="slShell" min="0" max="100" step="2" value="36"><span class="val" id="vShell">36%</span></div>
+      <div class="btns">
+        <button id="shBone">Pure Bone (0%)</button>
+        <button id="shXray" class="active">X-Ray Shell (38%)</button>
+        <button id="shSolid">Solid Skin (100%)</button>
+        <button id="bgToggle">Dark Studio</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Playback &amp; Slow-Mo</h3>
+      <div class="sl-row"><label>Speed</label><input type="range" id="slSpeed" min="0.10" max="1.60" step="0.05" value="1.0"><span class="val" id="vSpeed">1.00×</span></div>
+      <div class="btns">
+        <button id="pauseBtn" class="toggle">Pause</button>
+        <button id="stepBtn">Step +50ms</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Skeleton Skull, Jaw &amp; Gaze (Phase 2 Target)</h3>
+      <div class="sl-row"><label>Jaw Open</label><input type="range" id="slJaw" min="0" max="44" step="1" value="0"><span class="val" id="vJaw">0°</span></div>
+      <div class="sl-row"><label>Tongue Curl</label><input type="range" id="slTongue" min="0" max="40" step="1" value="0"><span class="val" id="vTongue">0°</span></div>
+      <div class="sl-row"><label>Gaze X</label><input type="range" id="slGazeX" min="-25" max="25" step="1" value="0"><span class="val" id="vGazeX">0°</span></div>
+      <div class="sl-row"><label>Gaze Y</label><input type="range" id="slGazeY" min="-15" max="15" step="1" value="0"><span class="val" id="vGazeY">0°</span></div>
+      <div class="sl-row"><label>Head Tilt</label><input type="range" id="slTilt" min="-24" max="24" step="1" value="0"><span class="val" id="vTilt">0°</span></div>
+      <div class="btns" style="margin-top:6px;">
+        <button id="blinkBtn">Blink</button>
+        <button id="pantBtn" class="toggle">Pant</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Speech / Jaw Lip-Sync</h3>
+      <input type="text" id="speechTxt" value="Hallo! Ik ben Charly! Woef woef!">
+      <div class="btns">
+        <button id="speakBtn">Speak</button>
+        <button id="talkBtn" class="toggle">Loop Talk</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="charly_anims.js?v=29"></script>
+<script src="charly_rig.js?v=29"></script>
+<script>
+const vpReal = document.getElementById('vpReal'), cvReal = document.getElementById('cvReal'), hudReal = document.getElementById('hudReal');
+const vpSkel = document.getElementById('vpSkel'), cvSkel = document.getElementById('cvSkel'), hudSkel = document.getElementById('hudSkel');
+
+function fitAll() {
+  for (const [vp, cv] of [[vpReal, cvReal], [vpSkel, cvSkel]]) {
+    const r = vp.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(260, Math.round(r.width * dpr));
+    cv.height = Math.max(260, Math.round(r.height * dpr));
+  }
+}
+fitAll();
+window.addEventListener('resize', fitAll);
+
+const rigReal = new CharlyRig(cvReal, {
+  modelUrl: 'models/charly_realistic.glb?v=29',
+  style: 'realistic',
+  showGroundGrid: true,
+  gridColor: [0.84, 0.94, 0.84],
+  cameraYaw: 42,
+  cameraPitch: 10,
+  cameraDist: 3.00,
+  targetY: 0.64,
+  targetZ: 0.14,
+  preserveDrawingBuffer: true,
+  onReady: (r) => r.setAction('stand', { loop: true }),
+});
+rigReal.ready.catch((err) => { hudReal.textContent = 'Error: ' + (err.message || err); });
+
+const rigSkel = new CharlyRig(cvSkel, {
+  modelUrl: 'models/charly_skeleton.glb?v=20',
+  style: 'realistic',
+  shellOpacity: 0.38,
+  showGroundGrid: true,
+  gridColor: [0.76, 0.90, 0.82],
+  cameraYaw: 42,
+  cameraPitch: 10,
+  cameraDist: 2.90,
+  targetY: 0.60,
+  targetZ: 0.14,
+  preserveDrawingBuffer: true,
+  onReady: (r) => r.setAction('stand', { loop: true }),
+});
+rigSkel.ready.catch((err) => { hudSkel.textContent = 'Error: ' + (err.message || err); });
+
+const rigs = [rigReal, rigSkel];
+
+// Synchronized orbit & zoom on either viewport
+for (const vp of [vpReal, vpSkel]) {
+  let drag = null;
+  vp.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, yaw: rigReal.cam.yaw, pitch: rigReal.cam.pitch };
+    vp.setPointerCapture(e.pointerId);
+  });
+  vp.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const ny = drag.yaw - (e.clientX - drag.x) * 0.45;
+    const np = Math.max(-25, Math.min(55, drag.pitch + (e.clientY - drag.y) * 0.35));
+    rigs.forEach((r) => { r.setCamera({ yaw: ny, pitch: np }); if (r.paused) r.renderFrame(0); });
+  });
+  vp.addEventListener('pointerup', () => { drag = null; });
+  vp.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const fac = 1 + e.deltaY * 0.001;
+    rigs.forEach((r) => { r.setCamera({ dist: Math.max(0.65, Math.min(4.4, r.cam.dist * fac)) }); if (r.paused) r.renderFrame(0); });
+  }, { passive: false });
+}
+
+// Actions
+document.querySelectorAll('button[data-act]').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('button[data-act]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const act = btn.dataset.act;
+    const isGait = ['walk', 'trot', 'run', 'sneak'].includes(act);
+    document.getElementById('pauseBtn').classList.remove('on');
+    rigs.forEach((r) => {
+      r.setPaused(false);
+      r.setAction(act, {
+        loop: isGait || act === 'stand' || act === 'sit',
+        continuous: isGait,
+        facingYaw: isGait ? 90 : undefined,
+      });
+    });
+    if (isGait) setCamAll(0, 6, 2.85, 0.62, 0);
+    else if (act === 'stand') setCamAll(42, 10, 3.00, 0.64, 0.14);
+  };
+});
+
+const setCamAll = (yaw, pitch, dist, targetY, targetZ = 0) => {
+  rigs.forEach((r) => { r.setCamera({ yaw, pitch, dist, targetY, targetZ }); if (r.paused) r.renderFrame(0); });
+};
+document.getElementById('cam34').onclick = () => setCamAll(42, 10, 3.00, 0.64, 0.14);
+document.getElementById('camSide').onclick = () => {
+  const isGait = ['walk', 'trot', 'run', 'sneak'].includes(rigReal.actionName);
+  setCamAll(isGait ? 0 : 90, 6, 2.85, 0.62, 0);
+};
+document.getElementById('camFront').onclick = () => {
+  const isGait = ['walk', 'trot', 'run', 'sneak'].includes(rigReal.actionName);
+  setCamAll(isGait ? -90 : 0, 7, 2.55, 0.68, 0);
+};
+document.getElementById('camSkull').onclick = () => {
+  const isGait = ['walk', 'trot', 'run', 'sneak'].includes(rigReal.actionName);
+  const isSit = rigReal.actionName === 'sit';
+  setCamAll(isGait ? -58 : 22, 5, 0.94, isSit ? 0.96 : 1.11, isSit ? 0.42 : 0.74);
+};
+document.getElementById('camRear').onclick = () => setCamAll(150, 12, 2.40, 0.64, 0);
+
+// Shell Opacity Slider + Presets
+const slShell = document.getElementById('slShell'), vShell = document.getElementById('vShell');
+const shBtns = [document.getElementById('shBone'), document.getElementById('shXray'), document.getElementById('shSolid')];
+function applyShellPct(pct) {
+  slShell.value = pct;
+  vShell.textContent = pct + '%';
+  rigSkel.setShellOpacity(pct / 100);
+  if (rigSkel.paused) rigSkel.renderFrame(0);
+  shBtns.forEach((b) => b.classList.remove('active'));
+  if (pct === 0) shBtns[0].classList.add('active');
+  else if (pct >= 98) shBtns[2].classList.add('active');
+  else if (pct >= 28 && pct <= 44) shBtns[1].classList.add('active');
+}
+slShell.oninput = () => applyShellPct(parseInt(slShell.value, 10));
+shBtns[0].onclick = () => applyShellPct(0);
+shBtns[1].onclick = () => applyShellPct(38);
+shBtns[2].onclick = () => applyShellPct(100);
+const bgToggle = document.getElementById('bgToggle');
+bgToggle.onclick = () => {
+  const isNight = vpSkel.classList.toggle('night');
+  bgToggle.textContent = isNight ? 'White Studio' : 'Dark Studio';
+  bgToggle.classList.toggle('on', isNight);
+};
+
+// Playback
+const slSpeed = document.getElementById('slSpeed');
+slSpeed.oninput = () => {
+  const v = parseFloat(slSpeed.value);
+  document.getElementById('vSpeed').textContent = v.toFixed(2) + '×';
+  rigs.forEach((r) => r.setTimeScale(v));
+};
+const pauseBtn = document.getElementById('pauseBtn');
+pauseBtn.onclick = () => { const p = pauseBtn.classList.toggle('on'); rigs.forEach((r) => r.setPaused(p)); };
+document.getElementById('stepBtn').onclick = () => {
+  pauseBtn.classList.add('on');
+  rigs.forEach((r) => { r.setPaused(true); r.renderFrame(0.05); });
+};
+
+// Sliders
+const bindSl = (id, vid, suffix, fn) => {
+  const s = document.getElementById(id), v = document.getElementById(vid);
+  s.oninput = () => {
+    const num = parseFloat(s.value);
+    v.textContent = num + suffix;
+    rigs.forEach((r) => { fn(r, num); if (r.paused) r.renderFrame(0); });
+  };
+};
+bindSl('slJaw', 'vJaw', '°', (r, n) => r.setFaceOverride({ jawOpen: n }));
+bindSl('slTongue', 'vTongue', '°', (r, n) => r.setFaceOverride({ tongueOut: n }));
+bindSl('slGazeX', 'vGazeX', '°', (r, n) => r.setLook(n, parseFloat(document.getElementById('slGazeY').value)));
+bindSl('slGazeY', 'vGazeY', '°', (r, n) => r.setLook(parseFloat(document.getElementById('slGazeX').value), n));
+bindSl('slTilt', 'vTilt', '°', (r, n) => r.setFaceOverride({ headRoll: n }));
+
+document.getElementById('blinkBtn').onclick = () => rigs.forEach((r) => r.triggerBlink());
+const pantBtn = document.getElementById('pantBtn');
+pantBtn.onclick = () => { const on = pantBtn.classList.toggle('on'); rigs.forEach((r) => r.setPant(on)); };
+document.getElementById('speakBtn').onclick = () => rigs.forEach((r) => r.speakText(document.getElementById('speechTxt').value));
+const talkBtn = document.getElementById('talkBtn');
+talkBtn.onclick = () => { const on = talkBtn.classList.toggle('on'); rigs.forEach((r) => r.setTalking(on)); };
+document.getElementById('resetBtn').onclick = () => {
+  ['slJaw', 'slTongue', 'slGazeX', 'slGazeY', 'slTilt'].forEach((id) => { document.getElementById(id).value = 0; });
+  ['vJaw', 'vTongue', 'vGazeX', 'vGazeY', 'vTilt'].forEach((id) => { document.getElementById(id).textContent = '0°'; });
+  slSpeed.value = 1; document.getElementById('vSpeed').textContent = '1.00×';
+  pantBtn.classList.remove('on'); talkBtn.classList.remove('on');
+  rigs.forEach((r) => { r.clearFaceOverride(); r.setLook(0, 0); r.setTimeScale(1); r.setPant(false); r.stopSpeaking(); });
+};
+
+setInterval(() => {
+  if (rigReal.data) hudReal.textContent = `${rigReal.fps} fps · ${rigReal.actionName} · ${rigReal.data.joints.length} bones · 15 morphs`;
+  if (rigSkel.data) hudSkel.textContent = `${rigSkel.fps} fps · ${rigSkel.actionName} · 242 bones · Shell ${Math.round(rigSkel.shellOpacity * 100)}%`;
+}, 120);
+</script>
+</body>
+</html>

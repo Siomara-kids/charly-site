@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charly 3D Skeletal Rig Studio — 28 Actions, 2-Bone IK &amp; 15 Facial Morphs</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 13px/1.4 system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #b8e3fa 0%, #e7f6ff 52%, #b8e08a 52%, #8cc65a 100%);
+    min-height: 100vh; color: #362518;
+  }
+  header {
+    padding: 12px 20px 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: rgba(255, 252, 245, 0.90); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(90, 45, 12, 0.14);
+  }
+  h1 { margin: 0; font-size: 19px; letter-spacing: -0.02em; color: #5a2d0c; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #ffe4b5; color: #7a3b08; }
+  .toolbar {
+    padding: 10px 20px; display: flex; flex-direction: column; gap: 8px;
+    background: rgba(255, 252, 245, 0.82); border-bottom: 1px solid rgba(90, 45, 12, 0.10);
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .row-lbl {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+    color: #8c5a36; min-width: 84px;
+  }
+  button {
+    font: 600 12px/1 system-ui, sans-serif; padding: 6px 11px; border-radius: 99px;
+    border: 1.5px solid #d4b89c; background: #fffdf8; color: #5a2d0c; cursor: pointer;
+    transition: transform .08s, background .15s;
+  }
+  button:hover { background: #fff0d8; transform: translateY(-1px); }
+  button.active { background: #d62828; border-color: #a61b1b; color: #fff; }
+  button.toggle.on { background: #2c7a4b; border-color: #1f5c37; color: #fff; }
+  button.morph-btn.on { background: #6b46c1; border-color: #4c2d96; color: #fff; }
+  .sep { width: 1px; height: 20px; background: rgba(90, 45, 12, 0.18); margin: 0 3px; }
+  input[type="text"] {
+    font: 500 12px/1.2 system-ui, sans-serif; padding: 6px 10px; border-radius: 99px;
+    border: 1.5px solid #d4b89c; background: #fff; color: #362518; width: min(290px, 100%);
+  }
+  label.sl {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: #5a3c24;
+    background: rgba(255, 255, 255, 0.72); padding: 4px 8px; border-radius: 99px; border: 1px solid rgba(90,45,12,.14);
+  }
+  label.sl input[type="range"] { width: 70px; accent-color: #d62828; }
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(270px, 1fr)); gap: 16px;
+    padding: 16px 20px 24px; max-width: 1460px; margin: 0 auto;
+  }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(180deg, rgba(164, 217, 248, 0.78) 0%, rgba(224, 244, 255, 0.75) 66%, rgba(139, 198, 92, 0.88) 66%, rgba(108, 168, 66, 0.92) 100%);
+    border-radius: 20px; border: 2px solid rgba(255, 255, 255, 0.88);
+    box-shadow: 0 12px 28px rgba(54, 37, 24, 0.14); overflow: hidden; position: relative;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: baseline; padding: 9px 14px;
+    background: rgba(255, 253, 247, 0.92); border-bottom: 1px solid rgba(90, 45, 12, 0.10);
+  }
+  .card-head h2 { margin: 0; font-size: 15px; color: #5a2d0c; }
+  .card-head span { font-size: 11px; color: #7a624f; font-weight: 600; }
+  .stage-wrap { position: relative; aspect-ratio: 440 / 450; cursor: grab; touch-action: none; }
+  .stage-wrap:active { cursor: grabbing; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .shadow {
+    position: absolute; left: 22%; right: 22%; bottom: 8%; height: 22px; border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(40, 62, 28, 0.34) 0%, rgba(40, 62, 28, 0) 72%);
+    pointer-events: none; transition: transform .08s linear;
+  }
+  .stats {
+    position: absolute; left: 10px; bottom: 8px; font: 600 11px/1.2 monospace;
+    background: rgba(255, 255, 255, 0.82); padding: 4px 7px; border-radius: 8px; color: #4a3525;
+  }
+  .panel {
+    max-width: 1460px; margin: 0 auto 24px; padding: 12px 20px;
+    background: rgba(255, 253, 247, 0.88); border-radius: 16px;
+    border: 1.5px solid rgba(90, 45, 12, 0.12);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Charly 3D Skeletal Rig Studio</h1>
+  <span class="pill">Offline WebGL2</span>
+  <span class="pill">50 Bones · 2-Bone Leg IK</span>
+  <span class="pill">15 Face Morphs · 28 Actions</span>
+  <span style="margin-left:auto;font-size:12px;color:#6c5340;">Drag any viewport to orbit · All 3 age-group models driven in unison</span>
+</header>
+
+<div class="toolbar" id="actBar">
+  <div class="row">
+    <span class="row-lbl">Locomotion</span>
+    <button data-act="sit" class="active">Sit</button>
+    <button data-act="stand">Stand</button>
+    <button data-act="walk">Walk (4-Beat IK)</button>
+    <button data-act="walk_turn">Walk → Turn → Sit</button>
+    <button data-act="trot">Trot (2-Beat IK)</button>
+    <button data-act="run">Run (Gallop IK)</button>
+    <button data-act="sneak">Sneak (IK)</button>
+    <span class="sep"></span>
+    <button id="camFront">Front</button>
+    <button id="cam34">3/4</button>
+    <button id="camSide">Side</button>
+    <button id="camFace">Face Close-Up</button>
+  </div>
+  <div class="row">
+    <span class="row-lbl">Core Game</span>
+    <button data-act="wave">Wave</button>
+    <button data-act="point">Point</button>
+    <button data-act="think">Think</button>
+    <button data-act="listen">Listen</button>
+    <button data-act="pencil">Pencil</button>
+    <button data-act="cheer">Cheer</button>
+    <button data-act="jump">Jump</button>
+    <button data-act="oops">Oops</button>
+    <button data-act="sleep">Sleep</button>
+    <button data-act="talk">Talk</button>
+  </div>
+  <div class="row">
+    <span class="row-lbl">Canine Emotes</span>
+    <button data-act="play_bow">Play Bow</button>
+    <button data-act="happy_spin">Happy Spin</button>
+    <button data-act="scratch_ear">Scratch Ear</button>
+    <button data-act="shake_off">Shake Off</button>
+    <button data-act="sniff">Sniff</button>
+    <button data-act="bark">Bark</button>
+    <button data-act="nod_yes">Nod Yes</button>
+    <button data-act="shake_no">Shake No</button>
+    <button data-act="surprised">Surprised</button>
+    <button data-act="love">Love</button>
+    <button data-act="proud">Proud</button>
+    <button data-act="peekaboo">Peekaboo</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="card-head"><h2>1. Storybook Puppy</h2><span>Ages 3–6 · Letters met Charly</span></div>
+    <div class="stage-wrap" data-idx="0"><div class="shadow" id="sh0"></div><canvas id="cv0" width="520" height="532"></canvas><div class="stats" id="st0">Loading...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>2. Stylized Toon 3D</h2><span>Ages 6–9 · Adventure Games</span></div>
+    <div class="stage-wrap" data-idx="1"><div class="shadow" id="sh1"></div><canvas id="cv1" width="520" height="532"></canvas><div class="stats" id="st1">Loading...</div></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>3. Realistic Maremma</h2><span>Ages 9+ · 3D Worlds</span></div>
+    <div class="stage-wrap" data-idx="2"><div class="shadow" id="sh2"></div><canvas id="cv2" width="520" height="532"></canvas><div class="stats" id="st2">Loading...</div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="row">
+    <span class="row-lbl">Speech &amp; Life</span>
+    <input type="text" id="speechInput" value="Hallo! Zullen we samen letters leren? Woef!">
+    <button id="speakBtn">Speak Visemes</button>
+    <button id="talkBtn" class="toggle">Loop Talk</button>
+    <button id="pantBtn" class="toggle">Happy Pant</button>
+    <button id="blinkBtn">Blink Now</button>
+    <span class="sep"></span>
+    <label class="sl">Speed <input type="range" id="slSpeed" min="0.2" max="2.0" step="0.05" value="1.0"><span id="valSpeed">1.00×</span></label>
+    <label class="sl">Gaze X <input type="range" id="slGazeX" min="-26" max="26" step="1" value="0"></label>
+    <label class="sl">Gaze Y <input type="range" id="slGazeY" min="-16" max="16" step="1" value="0"></label>
+    <label class="sl">Head Tilt <input type="range" id="slTilt" min="-22" max="22" step="1" value="0"></label>
+    <label class="sl">Ears <input type="range" id="slEars" min="-20" max="42" step="1" value="0"></label>
+    <button id="resetFaceBtn">Reset Face</button>
+  </div>
+  <div class="row" id="morphBar">
+    <span class="row-lbl">Face Morphs</span>
+  </div>
+</div>
+
+<script src="charly_anims.js?v=29"></script>
+<script src="charly_rig.js?v=29"></script>
+<script>
+const SPECS = [
+  { id: 'cv0', sh: 'sh0', st: 'st0', style: 'storybook', url: 'models/charly_storybook.glb?v=4', dist: 2.38, targetY: 0.64 },
+  { id: 'cv1', sh: 'sh1', st: 'st1', style: 'toon',      url: 'models/charly_toon.glb?v=4',      dist: 2.48, targetY: 0.64 },
+  { id: 'cv2', sh: 'sh2', st: 'st2', style: 'realistic', url: 'models/charly_realistic.glb?v=29', dist: 2.55, targetY: 0.64 },
+];
+
+const q = new URLSearchParams(location.search);
+const initAct = q.get('act') || 'sit';
+const initTime = q.has('t') ? parseFloat(q.get('t')) : null;
+const initYaw = q.has('yaw') ? parseFloat(q.get('yaw')) : 16;
+const initPitch = q.has('pitch') ? parseFloat(q.get('pitch')) : 9;
+const initTalk = q.get('talk') === '1';
+
+const rigs = [];
+let readyCount = 0;
+
+SPECS.forEach((sp, i) => {
+  const cv = document.getElementById(sp.id);
+  const rig = new CharlyRig(cv, {
+    modelUrl: sp.url,
+    style: sp.style,
+    showGroundGrid: true,
+    gridColor: [0.92, 0.98, 0.90],
+    cameraYaw: initYaw,
+    cameraPitch: initPitch,
+    cameraDist: sp.dist,
+    targetY: sp.targetY,
+    preserveDrawingBuffer: true,
+    onReady: (r) => {
+      readyCount++;
+      if (initTime != null) {
+        r.setStaticPose(initAct === 'walk_turn' ? 'walk' : initAct, initTime, { continuous: initAct === 'walk' });
+      } else {
+        triggerActionOn(r, initAct);
+      }
+      if (initTalk) r.setTalking(true);
+      if (readyCount === SPECS.length) window.__studioReady = true;
+    },
+  });
+  rig.ready.catch((err) => {
+    const st = document.getElementById(sp.st);
+    if (st) st.textContent = 'Error: ' + (err && err.message ? err.message : err);
+    console.error('CharlyRig load error:', err);
+  });
+  rigs.push(rig);
+
+  let drag = null;
+  cv.parentElement.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, yaw: rig.cam.yaw, pitch: rig.cam.pitch };
+    cv.parentElement.setPointerCapture(e.pointerId);
+  });
+  cv.parentElement.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const ny = drag.yaw - (e.clientX - drag.x) * 0.5;
+    const np = Math.max(-20, Math.min(45, drag.pitch + (e.clientY - drag.y) * 0.35));
+    rigs.forEach((r) => r.setCamera({ yaw: ny, pitch: np }));
+    if (initTime != null) rigs.forEach((r) => r.renderFrame(0));
+  });
+  cv.parentElement.addEventListener('pointerup', () => { drag = null; });
+});
+
+function triggerActionOn(r, act) {
+  if (act === 'walk') r.setAction('walk', { loop: true, continuous: true, facingYaw: 82 });
+  else if (act === 'walk_turn') r.setAction('walk', { loop: false, continuous: false });
+  else if (act === 'trot' || act === 'run' || act === 'sneak') r.setAction(act, { loop: true, continuous: true, facingYaw: 82 });
+  else r.setAction(act, { loop: act === 'sit' || act === 'stand' || act === 'talk' });
+}
+
+document.querySelectorAll('#actBar button[data-act]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#actBar button[data-act]').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const act = btn.dataset.act;
+    rigs.forEach((r) => {
+      r.setPaused(false);
+      triggerActionOn(r, act);
+    });
+  });
+});
+
+// Camera presets
+const setCamAll = (yaw, pitch, distMul = 1.0, targetY = 0.64) => {
+  rigs.forEach((r, i) => {
+    r.setCamera({ yaw, pitch, dist: SPECS[i].dist * distMul, targetY });
+    if (r.paused) r.renderFrame(0);
+  });
+};
+document.getElementById('camFront').onclick = () => setCamAll(0, 7, 1.0, 0.64);
+document.getElementById('cam34').onclick = () => setCamAll(26, 10, 1.0, 0.64);
+document.getElementById('camSide').onclick = () => setCamAll(86, 6, 1.05, 0.60);
+document.getElementById('camFace').onclick = () => setCamAll(8, 5, 0.44, 0.96);
+
+// Speech, Pant, Blink, Speed & Sliders
+document.getElementById('speakBtn').onclick = () => {
+  const txt = document.getElementById('speechInput').value.trim() || 'Hallo! Woef!';
+  rigs.forEach((r) => r.speakText(txt));
+};
+const talkBtn = document.getElementById('talkBtn');
+talkBtn.onclick = () => {
+  const on = talkBtn.classList.toggle('on');
+  rigs.forEach((r) => r.setTalking(on));
+};
+const pantBtn = document.getElementById('pantBtn');
+pantBtn.onclick = () => {
+  const on = pantBtn.classList.toggle('on');
+  rigs.forEach((r) => r.setPant(on));
+};
+document.getElementById('blinkBtn').onclick = () => rigs.forEach((r) => r.triggerBlink());
+
+const slSpeed = document.getElementById('slSpeed');
+slSpeed.oninput = () => {
+  const v = parseFloat(slSpeed.value);
+  document.getElementById('valSpeed').textContent = v.toFixed(2) + '×';
+  rigs.forEach((r) => r.setTimeScale(v));
+};
+const slGazeX = document.getElementById('slGazeX');
+const slGazeY = document.getElementById('slGazeY');
+const syncGaze = () => rigs.forEach((r) => r.setLook(parseFloat(slGazeX.value), parseFloat(slGazeY.value)));
+slGazeX.oninput = syncGaze;
+slGazeY.oninput = syncGaze;
+
+const slTilt = document.getElementById('slTilt');
+const slEars = document.getElementById('slEars');
+slTilt.oninput = () => rigs.forEach((r) => r.setFaceOverride({ headRoll: parseFloat(slTilt.value) }));
+slEars.oninput = () => rigs.forEach((r) => r.setFaceOverride({ earPerk: parseFloat(slEars.value) }));
+
+// Build 15-Morph direct tester buttons
+const morphBar = document.getElementById('morphBar');
+const morphActive = {};
+CharlyRig.MORPH_KEYS.forEach((mk) => {
+  const b = document.createElement('button');
+  b.className = 'morph-btn';
+  b.textContent = mk;
+  b.onclick = () => {
+    const on = b.classList.toggle('on');
+    morphActive[mk] = on ? 1.0 : 0.0;
+    rigs.forEach((r) => r.setFaceOverride({ morphs: { [mk]: morphActive[mk] } }));
+  };
+  morphBar.appendChild(b);
+});
+
+document.getElementById('resetFaceBtn').onclick = () => {
+  slGazeX.value = 0; slGazeY.value = 0; slTilt.value = 0; slEars.value = 0;
+  slSpeed.value = 1; document.getElementById('valSpeed').textContent = '1.00×';
+  talkBtn.classList.remove('on'); pantBtn.classList.remove('on');
+  document.querySelectorAll('.morph-btn').forEach((b) => b.classList.remove('on'));
+  rigs.forEach((r) => {
+    r.setLook(0, 0); r.clearFaceOverride(); r.setTimeScale(1); r.setPant(false); r.stopSpeaking();
+  });
+};
+
+// Live telemetry & ground shadow sync
+setInterval(() => {
+  rigs.forEach((r, i) => {
+    const st = document.getElementById(SPECS[i].st);
+    const sh = document.getElementById(SPECS[i].sh);
+    if (r.data) {
+      st.textContent = `${r.fps} fps · ${r.actionName} · ${r.data.joints.length} bones`;
+      sh.style.transform = `scale(${r.currentShadowScale.toFixed(2)})`;
+      sh.style.opacity = Math.max(0.35, r.currentShadowScale).toFixed(2);
+    }
+  });
+}, 120);
+</script>
+</body>
+</html>
