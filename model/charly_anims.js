@@ -423,9 +423,8 @@
     addRot(pose, 'Tail2', 14 * w, (10 + wag * 0.65) * w, 0);
     addRot(pose, 'Tail3',  8 * w, ( 6 + wag * 0.45) * w, 0);
 
-    // Gentle relaxed slightly-open friendly canine jaw when happy at rest
+    // Calm closed friendly smile at rest (overhanging upper lip flaps stay softly draped — zero micro-gap!)
     setMorph(pose, 'mouth_smile', 0.25 * w);
-    addRot(pose, 'Jaw', 4 * w, 0, 0);
 
     const glance = bell(t % 5.6, 2.5, 4.1);
     addRot(pose, 'Head', 0, glance * 7 * w, glance * 3.0 * w);
@@ -456,7 +455,7 @@
         bobAmp: 0.009, bobFreq: 2, baseDrop: -0.020,
         spinePitch: 1.0, spineFlex: 0, swayYaw: 1.4, rollAmp: 0.8,
         headNod: 1.5, headPitch: 1.5, neckPitch: -3.5,
-        tailLift: 7, tailWag: 7, earBounce: 5.0, pant: 0.10, smile: 0.25,
+        tailLift: 7, tailWag: 7, earBounce: 5.0, pant: 0.0, smile: 0.22,
       },
       trot: {
         // Signature FCI 201 effortless, long-reaching Maremma sheepdog 2-beat diagonal trot!
@@ -868,11 +867,11 @@
           addRot(pose, `Ear_${side}0`, -10 * cheer, 0, s * (20 + bounce * 12) * cheer);
           addRot(pose, `Ear_${side}1`, 0, 0, s * (8 + bounce * 8) * cheer);
         }
-        addRot(pose, 'Jaw', (16 + bounce * 6) * cheer, 0, 0);
-        addRot(pose, 'Tongue0', -3 * cheer, 0, 0);
-        addRot(pose, 'Tongue1', 10 * cheer, 0, 0);
-        addRot(pose, 'Flew_L', -8 * cheer, 0, 12 * cheer);
-        addRot(pose, 'Flew_R', -8 * cheer, 0, -12 * cheer);
+        addRot(pose, 'Jaw', (16 + bounce * 4) * cheer, 0, 0);
+        addRot(pose, 'Tongue0', -6 * cheer, 0, 0);
+        addRot(pose, 'Tongue1', 14 * cheer, 0, 0);
+        addRot(pose, 'Flew_L', -5 * cheer, 0, 6 * cheer);
+        addRot(pose, 'Flew_R', -5 * cheer, 0, -6 * cheer);
 
         setMorph(pose, 'happy_eyes', 1.0 * cheer);
         setMorph(pose, 'mouth_smile', 0.92 * cheer);
@@ -924,14 +923,14 @@
           addRot(pose, `Ear_${side}0`, 16 * air, 0, s * (32 * air - 8 * squash));
           addRot(pose, `Ear_${side}1`, 10 * air, 0, s * 22 * air);
         }
-        addRot(pose, 'Flew_L', -10 * air, 0, 14 * air);
-        addRot(pose, 'Flew_R', -10 * air, 0, -14 * air);
+        addRot(pose, 'Flew_L', -6 * air, 0, 7 * air);
+        addRot(pose, 'Flew_R', -6 * air, 0, -7 * air);
 
         addRot(pose, 'Tail0', 22 * air, Math.sin(t * 10) * 14 * air, 0);
         addRot(pose, 'Tail1', 12 * air, Math.sin(t * 10) * 10 * air, 0);
         addRot(pose, 'Jaw', 18 * air, 0, 0);
-        addRot(pose, 'Tongue0', -4 * air, 0, 0);
-        addRot(pose, 'Tongue1', 12 * air, 0, 0);
+        addRot(pose, 'Tongue0', -6 * air, 0, 0);
+        addRot(pose, 'Tongue1', 14 * air, 0, 0);
 
         const joy = clamp(crouch * 0.4 + air * 1.1 + land * 0.5, 0, 1);
         setMorph(pose, 'happy_eyes', joy);
@@ -992,11 +991,11 @@
           setMorph(pose, 'sleepy_eyes', 0.85 * yawn);
           setMorph(pose, 'mouth_yawn', 1.0 * yawn);
           addRot(pose, 'Head', -10 * yawn, 0, 0);
-          addRot(pose, 'Jaw', 34 * yawn, 0, 0);
-          addRot(pose, 'Tongue0', -5 * yawn, 0, 0);
-          addRot(pose, 'Tongue1', 14 * yawn, 0, 0);
-          addRot(pose, 'Flew_L', -10 * yawn, 0, 12 * yawn);
-          addRot(pose, 'Flew_R', -10 * yawn, 0, -12 * yawn);
+          addRot(pose, 'Jaw', 30 * yawn, 0, 0);
+          addRot(pose, 'Tongue0', -7 * yawn, 0, 0);
+          addRot(pose, 'Tongue1', 15 * yawn, 0, 0);
+          addRot(pose, 'Flew_L', -5 * yawn, 0, 5 * yawn);
+          addRot(pose, 'Flew_R', -5 * yawn, 0, -5 * yawn);
         }
 
         if (down > 0.001) {
@@ -1297,11 +1296,11 @@
         setMorph(pose, 'mouth_O', b * 0.65);
         setMorph(pose, 'mouth_A', b * 0.90);
         setMorph(pose, 'wide_eyes', b * 0.55);
-        addRot(pose, 'Jaw', 28 * b, 0, 0);
-        addRot(pose, 'Tongue0', -3 * b, 0, 0);
-        addRot(pose, 'Tongue1', 10 * b, 0, 0);
-        addRot(pose, 'Flew_L', -14 * b, 0, 26 * b);
-        addRot(pose, 'Flew_R', -14 * b, 0, -26 * b);
+        addRot(pose, 'Jaw', 26 * b, 0, 0);
+        addRot(pose, 'Tongue0', -6 * b, 0, 0);
+        addRot(pose, 'Tongue1', 14 * b, 0, 0);
+        addRot(pose, 'Flew_L', -7 * b, 0, 8 * b);
+        addRot(pose, 'Flew_R', -7 * b, 0, -8 * b);
 
         const wag = Math.sin(t * 16) * 20 * clamp(b + prep, 0, 1);
         addRot(pose, 'Tail0', 14 * b, wag, 0);
