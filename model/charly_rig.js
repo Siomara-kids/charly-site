@@ -810,6 +810,7 @@
       this.pantManual = false;
       this._pantCooldown = 0;
       this._pantPhase = 0;
+      this._smoothJaw = 0;
 
       this.talking = false;
       this.talkPhase = 0;
@@ -828,7 +829,7 @@
         earL1: { p: 0, v: 0 }, earL2: { p: 0, v: 0 },
         earR1: { p: 0, v: 0 }, earR2: { p: 0, v: 0 },
         earPitch1: { p: 0, v: 0 }, earPitch2: { p: 0, v: 0 },
-        flewL: { p: 0, v: 0 }, flewR: { p: 0, v: 0 },
+        flewL: { p: 0, v: 0 }, flewR: { p: 0, v: 0 }, flewPitch: { p: 0, v: 0 },
         tail: { p: 0, v: 0 }, bandana: { p: 0, v: 0 },
         prevRootY: 0, prevHeadRoll: 0, prevHeadPitch: 0, prevYaw: 0,
       };
@@ -1184,18 +1185,23 @@
         else { pose.rot[b][0] += rx; pose.rot[b][1] += ry; pose.rot[b][2] += rz; }
       };
 
-      // Natural happy canine panting runs BEFORE leg IK and counter-rotates shoulders so
-      // ribcage breathing/panting NEVER moves grounded front legs!
+      // Natural happy canine panting (ZERO chattering-teeth jaw wobble!):
+      // A real Maremma holds its jaw steadily relaxed open (~16 deg) with only a tiny +/-1.1 deg breath tremor
+      // while the grooved tongue & ribcage pulse rhythmically and the overhanging upper lip flaps flutter softly!
       if (this._pantCooldown > 0 && rawDt > 0) this._pantCooldown = Math.max(0, this._pantCooldown - rawDt);
       const mouthBlocked = this.actionName === 'sleep' || this.actionName === 'oops' || this.actionName === 'think';
       const pantAmt = mouthBlocked ? 0 : Math.max(pose.pant || 0, this.pantManual ? 0.9 : 0, Math.min(0.65, this._pantCooldown * 0.35));
       if (pantAmt > 0.05 && !this.talking && !(this.externalSpeech && this.speechLevel > 0.06)) {
-        this._pantPhase += rawDt * 23.0; // ~3.7 Hz joyful canine pant!
+        this._pantPhase += rawDt * 18.5; // ~2.9 Hz relaxed large-dog pant
         const pWave = 0.5 + 0.5 * Math.sin(this._pantPhase);
         const pantChest = -1.8 * pWave * pantAmt;
-        pose.morph.mouth_smile = Math.max(pose.morph.mouth_smile || 0, (0.55 + 0.35 * pWave) * pantAmt);
-        pose.morph.mouth_A = Math.max(pose.morph.mouth_A || 0, (0.20 + 0.32 * pWave) * pantAmt);
-        addR('Jaw', (6 + 10 * pWave) * pantAmt, 0, 0);
+        pose.morph.mouth_smile = Math.max(pose.morph.mouth_smile || 0, (0.55 + 0.25 * pWave) * pantAmt);
+        pose.morph.mouth_A = Math.max(pose.morph.mouth_A || 0, (0.28 + 0.14 * pWave) * pantAmt);
+        addR('Jaw', (15.5 + 2.2 * pWave) * pantAmt, 0, 0);
+        addR('Tongue0', (-4.0 - 1.5 * pWave) * pantAmt, 0, 0);
+        addR('Tongue1', (16.0 + 5.5 * pWave) * pantAmt, 0, 0);
+        addR('Flew_L', (-1.5 - 2.2 * pWave) * pantAmt, 0, (2.0 + 2.4 * pWave) * pantAmt);
+        addR('Flew_R', (-1.5 - 2.2 * pWave) * pantAmt, 0, (-2.0 - 2.4 * pWave) * pantAmt);
         addR('Chest', pantChest, 0, 0);
         // Counter-pitch both shoulders so front limbs stay completely decoupled from ribcage!
         addR('Shoulder_L', -pantChest, 0, 0);
@@ -1241,11 +1247,13 @@
 
       const bandLag = this._stepSpring(this.springs.bandana, clamp(-vy * 18, -22, 22), rawDt, 125, 9);
       const tailLag = this._stepSpring(this.springs.tail, clamp(-vYaw * 0.16, -24, 24), rawDt, 75, 8);
-      // Independent soft-body upper mouth flap (flew) flutter during shakes, gallop & bounces!
-      const tFlewL = clamp(-vy * 14 + vRoll * 0.18 - vYaw * 0.08, -14, 28);
-      const tFlewR = clamp(-vy * 14 - vRoll * 0.18 + vYaw * 0.08, -14, 28);
-      const flewL = this._stepSpring(this.springs.flewL, tFlewL, rawDt, 115, 6.5);
-      const flewR = this._stepSpring(this.springs.flewR, tFlewR, rawDt, 115, 6.5);
+      // Heavy fleshy soft-body upper lip flap (flew) springs: organic bounce & lag on gait, shakes, nods & barks!
+      const tFlewL = clamp(-vy * 20 + vRoll * 0.24 - vYaw * 0.11, -18, 34);
+      const tFlewR = clamp(-vy * 20 - vRoll * 0.24 + vYaw * 0.11, -18, 34);
+      const tFlewP = clamp(-vPitch * 0.20 + (pose.groundSpeed || 0) * 3.0 + vy * 15, -18, 22);
+      const flewL = this._stepSpring(this.springs.flewL, tFlewL, rawDt, 68, 5.2);
+      const flewR = this._stepSpring(this.springs.flewR, tFlewR, rawDt, 68, 5.2);
+      const flewP = this._stepSpring(this.springs.flewPitch, tFlewP, rawDt, 64, 5.4);
 
       // Apply cascading floppy flex across Ear_0 (gentle root lift), Ear_1 (mid bend), Ear_2 (whipping tip!)
       addR('Ear_L0', eP1 * 0.22, 0, Math.max(-2, eL1 * 0.28));
@@ -1254,9 +1262,9 @@
       addR('Ear_R0', eP1 * 0.22, 0, Math.min(2, -eR1 * 0.28));
       addR('Ear_R1', eP1 * 0.55, 0, Math.min(5, -eR1 * 0.72));
       addR('Ear_R2', eP2 * 0.65, 0, clamp(-eR2 * 0.85, -34, 18));
-      // Independent upper mouth flap (flew) spring flutter (safe no-op on models without Flew_L/R)
-      addR('Flew_L', -Math.max(0, flewL) * 0.26, 0, flewL * 0.72);
-      addR('Flew_R', -Math.max(0, flewR) * 0.26, 0, -flewR * 0.72);
+      // Independent fleshy upper lip flap (flew) inertia (safe no-op on models without Flew_L/R)
+      addR('Flew_L', flewP * 0.45 - Math.max(0, flewL) * 0.22, 0, flewL * 0.85);
+      addR('Flew_R', flewP * 0.45 - Math.max(0, flewR) * 0.22, 0, -flewR * 0.85);
       addR('BandanaTail_L', bandLag, 0, bandLag * 0.42);
       addR('BandanaTail_R', bandLag, 0, -bandLag * 0.42);
       addR('Tail2', 0, tailLag * 0.5, 0);
@@ -1303,8 +1311,9 @@
         addR('Ear_L0', -fo.earPerk * 0.25, 0, fo.earPerk);
         addR('Ear_R0', -fo.earPerk * 0.25, 0, -fo.earPerk);
       }
-      // Static gravity pendulum on floppy ears: counter-pitch toward vertical when head pitches up/down,
-      // and let the lower ear hang smoothly outward away from the cheek whenever the head tilts sideways!
+      // Static gravity pendulum on BOTH floppy ears AND hanging upper lip flaps (flews):
+      //   - Ears & flews counter-pitch gently toward vertical when head pitches up/down (sniff, play_bow, proud!)
+      //   - When head tilts sideways, the lower-side ear AND lower-side upper lip flap hang smoothly downward/outward under gravity!
       {
         const rx = (b) => (pose.rot[b] && pose.rot[b][0]) || 0;
         const rz = (b) => (pose.rot[b] && pose.rot[b][2]) || 0;
@@ -1318,6 +1327,14 @@
         addR('Ear_L2', gravPitch2, 0, gravRollL * 0.45);
         addR('Ear_R1', gravPitch1, 0, gravRollR);
         addR('Ear_R2', gravPitch2, 0, gravRollR * 0.45);
+        // Gravity pendulum on hanging overhanging upper lip flaps (Flew_L / Flew_R):
+        //   - Looking down (+headPitchW) lets flews drape softly forward/down (-pitch on Flew)
+        //   - Tilting left (-headRollW) lets left lip flap hang gently outward/down (+roll on Flew_L) while right rests softly inward!
+        const flewGravP = clamp(-headPitchW * 0.36, -16, 18);
+        const flewGravRL = clamp(Math.max(0, -headRollW) * 0.48 - Math.max(0, headRollW) * 0.16, -6, 20);
+        const flewGravRR = clamp(-Math.max(0, headRollW) * 0.48 + Math.max(0, -headRollW) * 0.16, -20, 6);
+        addR('Flew_L', flewGravP, 0, flewGravRL);
+        addR('Flew_R', flewGravP, 0, flewGravRR);
       }
       if (fo.jawOpen) {
         addR('Jaw', fo.jawOpen, 0, 0);
@@ -1413,8 +1430,18 @@
           activeSpeech = lvl;
         }
 
+        // Smoothly damp speech jaw motion so talking NEVER chatters mechanically!
+        const targetSpeechJaw = activeSpeech > 0.02 ? jawAmt : 0;
+        const jRate = rawDt > 0 ? Math.min(1, rawDt * 15) : 1;
+        this._smoothJaw += (targetSpeechJaw - this._smoothJaw) * jRate;
+        if (this._smoothJaw > 0.25) {
+          addR('Jaw', this._smoothJaw, 0, 0);
+          // Subtle living upper lip flap lift on open vowels while speaking
+          const fLift = Math.min(1, this._smoothJaw / 24) * 5.5;
+          addR('Flew_L', -fLift * 0.4, 0, fLift);
+          addR('Flew_R', -fLift * 0.4, 0, -fLift);
+        }
         if (activeSpeech > 0.02) {
-          addR('Jaw', jawAmt, 0, 0);
           if (mA > 0.01) pose.morph.mouth_A = Math.max(pose.morph.mouth_A || 0, mA);
           if (mE > 0.01) pose.morph.mouth_E = Math.max(pose.morph.mouth_E || 0, mE);
           if (mO > 0.01) pose.morph.mouth_O = Math.max(pose.morph.mouth_O || 0, mO);
