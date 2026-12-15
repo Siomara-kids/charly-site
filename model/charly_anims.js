@@ -962,8 +962,8 @@
           addRot(pose, `Ear_${side}1`, 0, 0, s * (8 + bounce * 8) * cheer);
         }
         addRot(pose, 'Jaw', (16 + bounce * 4) * cheer, 0, 0);
-        addRot(pose, 'Tongue0', -6 * cheer, 0, 0);
-        addRot(pose, 'Tongue1', 14 * cheer, 0, 0);
+        addRot(pose, 'Tongue0', -4 * cheer, 0, 0);
+        addRot(pose, 'Tongue1', 12 * cheer, 0, 0);
         addRot(pose, 'Flew_L', -5 * cheer, 0, 6 * cheer);
         addRot(pose, 'Flew_R', -5 * cheer, 0, -6 * cheer);
 
@@ -1024,8 +1024,8 @@
         addRot(pose, 'Tail0', 22 * air, Math.sin(t * 10) * 14 * air, 0);
         addRot(pose, 'Tail1', 12 * air, Math.sin(t * 10) * 10 * air, 0);
         addRot(pose, 'Jaw', 18 * air, 0, 0);
-        addRot(pose, 'Tongue0', -6 * air, 0, 0);
-        addRot(pose, 'Tongue1', 14 * air, 0, 0);
+        addRot(pose, 'Tongue0', -4 * air, 0, 0);
+        addRot(pose, 'Tongue1', 12 * air, 0, 0);
 
         const joy = clamp(crouch * 0.4 + air * 1.1 + land * 0.5, 0, 1);
         setMorph(pose, 'happy_eyes', joy);
@@ -1087,8 +1087,8 @@
           setMorph(pose, 'mouth_yawn', 1.0 * yawn);
           addRot(pose, 'Head', -10 * yawn, 0, 0);
           addRot(pose, 'Jaw', 30 * yawn, 0, 0);
-          addRot(pose, 'Tongue0', -7 * yawn, 0, 0);
-          addRot(pose, 'Tongue1', 15 * yawn, 0, 0);
+          addRot(pose, 'Tongue0', -4 * yawn, 0, 0);
+          addRot(pose, 'Tongue1', 10 * yawn, 0, 0);
           addRot(pose, 'Flew_L', -5 * yawn, 0, 5 * yawn);
           addRot(pose, 'Flew_R', -5 * yawn, 0, -5 * yawn);
         }

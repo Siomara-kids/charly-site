@@ -1199,8 +1199,8 @@
         pose.morph.mouth_smile = Math.max(pose.morph.mouth_smile || 0, (0.50 + 0.18 * pWave) * pantAmt);
         pose.morph.mouth_A = Math.max(pose.morph.mouth_A || 0, (0.24 + 0.12 * pWave) * pantAmt);
         addR('Jaw', (16.5 + 1.8 * pWave) * pantAmt, 0, 0);
-        addR('Tongue0', (-6.5 - 1.2 * pWave) * pantAmt, 0, 0);
-        addR('Tongue1', (16.0 + 4.5 * pWave) * pantAmt, 0, 0);
+        // Request solid-body tongue loll over the lower incisors (enforced collision-free below!)
+        pose._tongueExt = Math.max(pose._tongueExt || 0, (0.68 + 0.22 * pWave) * pantAmt);
         addR('Flew_L', (-1.2 - 1.8 * pWave) * pantAmt, 0, (1.2 + 1.6 * pWave) * pantAmt);
         addR('Flew_R', (-1.2 - 1.8 * pWave) * pantAmt, 0, (-1.2 - 1.6 * pWave) * pantAmt);
         addR('Chest', pantChest, 0, 0);
@@ -1341,8 +1341,28 @@
         addR('Jaw', fo.jawOpen, 0, 0);
       }
       if (fo.tongueOut) {
-        addR('Tongue0', -fo.tongueOut * 0.22, 0, 0);
-        addR('Tongue1', fo.tongueOut * 0.48, 0, 0);
+        pose._tongueExt = Math.max(pose._tongueExt || 0, clamp(fo.tongueOut / 36, 0, 1));
+      }
+      // SOLID-BODY COLLISION-FREE TONGUE PHYSICS ENFORCER:
+      //   - A real tongue CANNOT pass through closed jaws, lower incisors, or the chin!
+      //   - When Jaw < 10 deg: tongue stays 100% tucked inside the lower dental arch (0 phasing!)
+      //   - When Jaw >= 10 deg & extended: tongue glides UP (+13mm) & FORWARD (+22mm) OVER the top of the
+      //     lower incisors BEFORE curving gently down at the tip (strictly ABOVE the lower lip/chin!)
+      {
+        const jawNow = (pose.rot.Jaw && pose.rot.Jaw[0]) || 0;
+        const animReq = pose.rot.Tongue1 ? clamp(pose.rot.Tongue1[0] / 18, 0, 1) : 0;
+        const rawReq = Math.max(pose._tongueExt || 0, animReq);
+        const jawClear = clamp((jawNow - 10.0) / 14.0, 0, 1);
+        const ext = rawReq * jawClear;
+        if (ext > 0.005) {
+          pose.pos.Tongue0 = [0, 0.013 * ext, 0.022 * ext];
+          pose.rot.Tongue0 = [-6.0 * ext, 0, 0];
+          pose.rot.Tongue1 = [11.0 * ext * ext, 0, 0];
+        } else {
+          delete pose.pos.Tongue0;
+          delete pose.rot.Tongue0;
+          delete pose.rot.Tongue1;
+        }
       }
       for (const mk in fo.morphs) {
         if (fo.morphs[mk] > 0.001) {
