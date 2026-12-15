@@ -390,6 +390,20 @@
           for (let i = 0; i < jRaw.length; i++) jointsF[i] = jRaw[i];
           const weightsF = new Float32Array(wRaw.length);
           for (let i = 0; i < wRaw.length; i++) weightsF[i] = wRaw[i];
+          const vCount = pos.length / 3;
+          const furFlex = new Float32Array(vCount * 4);
+          if (p.attributes.COLOR_0 != null) {
+            const cAcc = gltf.accessors[p.attributes.COLOR_0];
+            const cRaw = readAccessor(gltf, bin, p.attributes.COLOR_0);
+            const cComp = TYPE_COUNTS[cAcc.type] || 4;
+            const cNorm = cAcc.componentType === 5121 ? (1 / 255) : (cAcc.componentType === 5123 ? (1 / 65535) : 1.0);
+            for (let vi = 0; vi < vCount; vi++) {
+              furFlex[vi * 4 + 0] = (cRaw[vi * cComp + 0] || 0) * cNorm;
+              furFlex[vi * 4 + 1] = (cRaw[vi * cComp + 1] || 0) * cNorm;
+              furFlex[vi * 4 + 2] = (cRaw[vi * cComp + 2] || 0) * cNorm;
+              furFlex[vi * 4 + 3] = cComp >= 4 ? (cRaw[vi * cComp + 3] || 0) * cNorm : 1.0;
+            }
+          }
           const indices = readAccessor(gltf, bin, p.indices);
 
           const morphs = {};
@@ -413,7 +427,7 @@
           }
           return {
             matIdx: p.material != null ? p.material : 0,
-            pos, norm, uv, joints: jointsF, weights: weightsF, indices,
+            pos, norm, uv, joints: jointsF, weights: weightsF, furFlex, indices,
             morphs,
             hasMorphs: Object.keys(morphs).length > 0,
           };
@@ -441,11 +455,16 @@
     layout(location=2) in vec2 aUV;
     layout(location=3) in vec4 aJoints;
     layout(location=4) in vec4 aWeights;
+    layout(location=5) in vec4 aFurFlex;
 
     uniform mat4 uViewProj;
     uniform mat4 uModel;
     uniform mat4 uJoints[${MAX_JOINTS}];
     uniform float uOutlineWidth;
+    uniform vec3 uFurInertia;
+    uniform float uFurShake;
+    uniform float uFurFlutter;
+    uniform float uFurTime;
 
     out vec3 vWorldPos;
     out vec3 vWorldNorm;
@@ -462,6 +481,26 @@
 
       vec4 worldPos = uModel * skinnedPos;
       vec3 worldNorm = normalize(mat3(uModel) * skinnedNorm);
+
+      // Real-time 60fps secondary-motion fur physics on ALL protruding tufts (existing mane/belly/tail + new body locks!):
+      // Quadratic root-to-tip hinge (flex^2) keeps every tuft rooted seamlessly while tips sway, bounce, stream & whip!
+      float flex = aFurFlex.r;
+      if (flex > 0.005) {
+        float phase = aFurFlex.g * 6.2831853;
+        float lenSc = 0.35 + 0.65 * aFurFlex.b;
+        float amp = flex * flex * lenSc;
+        float waveA = sin(uFurTime * 5.4 + phase + worldPos.z * 5.2);
+        float waveB = cos(uFurTime * 4.7 + phase * 1.37 + worldPos.x * 5.8);
+        float waveC = sin(uFurTime * 6.1 + phase * 0.83 + worldPos.y * 4.6);
+        vec3 flutter = vec3(waveA, waveB * 0.65, waveC) * (0.0024 + uFurFlutter * 0.0115);
+        vec3 radial = normalize(vec3(worldNorm.x, worldNorm.y * 0.35, worldNorm.z) + vec3(0.0, 0.001, 0.0));
+        vec3 disp = (uFurInertia + flutter + radial * uFurShake) * amp;
+        float dLen = length(disp);
+        float maxD = 0.044 * amp;
+        if (dLen > maxD) disp *= (maxD / dLen);
+        worldPos.xyz += disp;
+        worldNorm = normalize(worldNorm + disp * 4.5);
+      }
 
       if (uOutlineWidth > 0.0) {
         worldPos.xyz += worldNorm * uOutlineWidth;
@@ -645,6 +684,10 @@
       uModel: gl.getUniformLocation(prog, 'uModel'),
       uJoints: gl.getUniformLocation(prog, 'uJoints'),
       uOutlineWidth: gl.getUniformLocation(prog, 'uOutlineWidth'),
+      uFurInertia: gl.getUniformLocation(prog, 'uFurInertia'),
+      uFurShake: gl.getUniformLocation(prog, 'uFurShake'),
+      uFurFlutter: gl.getUniformLocation(prog, 'uFurFlutter'),
+      uFurTime: gl.getUniformLocation(prog, 'uFurTime'),
       uBaseColor: gl.getUniformLocation(prog, 'uBaseColor'),
       uTex: gl.getUniformLocation(prog, 'uTex'),
       uHasTex: gl.getUniformLocation(prog, 'uHasTex'),
@@ -832,8 +875,14 @@
         earPitch1: { p: 0, v: 0 }, earPitch2: { p: 0, v: 0 },
         flewL: { p: 0, v: 0 }, flewR: { p: 0, v: 0 }, flewPitch: { p: 0, v: 0 },
         tail: { p: 0, v: 0 }, bandana: { p: 0, v: 0 },
-        prevRootY: 0, prevHeadRoll: 0, prevHeadPitch: 0, prevYaw: 0,
+        furX: { p: 0, v: 0 }, furY: { p: 0, v: 0 }, furZ: { p: 0, v: 0 },
+        furShake: { p: 0, v: 0 }, furFlutter: { p: 0, v: 0 },
+        prevRootY: 0, prevHeadRoll: 0, prevHeadPitch: 0, prevYaw: 0, prevChestRoll: 0,
       };
+      this._furTime = 0;
+      this._furInertia = new Float32Array(3);
+      this._furShakeVal = 0;
+      this._furFlutterVal = 0;
 
       // Preallocated scratch buffers (zero GC churn at 60 fps)
       this.jointMats = new Float32Array(MAX_JOINTS * 16);
@@ -935,6 +984,12 @@
           gl.enableVertexAttribArray(4);
           gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 0, 0);
 
+          const cBuf = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, cBuf);
+          gl.bufferData(gl.ARRAY_BUFFER, p.furFlex, gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(5);
+          gl.vertexAttribPointer(5, 4, gl.FLOAT, false, 0, 0);
+
           const idxBuf = gl.createBuffer();
           gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
           gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.indices, gl.STATIC_DRAW);
@@ -942,7 +997,7 @@
 
           gl.bindVertexArray(null);
           return {
-            vao, posBuf, normBuf, uvBuf, jBuf, wBuf, idxBuf,
+            vao, posBuf, normBuf, uvBuf, jBuf, wBuf, cBuf, idxBuf,
             idxCount: p.indices.length, idxType,
             matIdx: p.matIdx,
             basePos: p.pos,
@@ -968,6 +1023,7 @@
           gl.deleteBuffer(p.uvBuf);
           gl.deleteBuffer(p.jBuf);
           gl.deleteBuffer(p.wBuf);
+          if (p.cBuf) gl.deleteBuffer(p.cBuf);
           gl.deleteBuffer(p.idxBuf);
         }
       }
@@ -1224,14 +1280,36 @@
       const headPitch = (pose.rot.Head && pose.rot.Head[0]) || 0;
       const headRoll = (pose.rot.Head && pose.rot.Head[2]) || 0;
       const curYaw = pose.yaw || 0;
+      const chestRoll = (pose.rot.Chest && pose.rot.Chest[2]) || 0;
       const vy = rawDt > 1e-4 ? (rootY - this.springs.prevRootY) / rawDt : 0;
       const vPitch = rawDt > 1e-4 ? (headPitch - this.springs.prevHeadPitch) / rawDt : 0;
       const vRoll = rawDt > 1e-4 ? (headRoll - this.springs.prevHeadRoll) / rawDt : 0;
       const vYaw = rawDt > 1e-4 ? (curYaw - this.springs.prevYaw) / rawDt : 0;
+      const vChestRoll = rawDt > 1e-4 ? (chestRoll - this.springs.prevChestRoll) / rawDt : 0;
       this.springs.prevRootY = rootY;
       this.springs.prevHeadPitch = headPitch;
       this.springs.prevHeadRoll = headRoll;
       this.springs.prevYaw = curYaw;
+      this.springs.prevChestRoll = chestRoll;
+
+      // Real-time 3D damped flexible-fur secondary-motion springs (drives ALL existing + new body fur tufts on GPU!):
+      if (rawDt > 0) this._furTime += rawDt * (1.0 + Math.min(2.2, (pose.groundSpeed || 0) * 0.45));
+      const yawRad = curYaw * DEG;
+      const fwdX = Math.sin(yawRad), fwdZ = Math.cos(yawRad);
+      const rightX = Math.cos(yawRad), rightZ = -Math.sin(yawRad);
+      const gSpd = pose.groundSpeed || 0;
+      const windDrag = clamp(gSpd * 0.0095, 0, 0.036);
+      const latWhip = clamp((-vRoll * 0.00024 - vChestRoll * 0.00045 - vYaw * 0.00014), -0.026, 0.026);
+      const tFurX = -fwdX * windDrag + rightX * latWhip;
+      const tFurZ = -fwdZ * windDrag + rightZ * latWhip;
+      const tFurY = clamp(-vy * 0.032 - 0.0042, -0.028, 0.030);
+      const shakeEnergy = clamp(Math.abs(vRoll) * 0.00014 + Math.abs(vChestRoll) * 0.00032 + Math.abs(vYaw) * 0.00009, 0, 0.028);
+      const flutTgt = clamp(0.16 + gSpd * 0.24 + shakeEnergy * 32.0 + Math.abs(vy) * 0.55, 0.16, 1.35);
+      this._furInertia[0] = this._stepSpring(this.springs.furX, tFurX, rawDt, 76, 6.2);
+      this._furInertia[1] = this._stepSpring(this.springs.furY, tFurY, rawDt, 84, 6.4);
+      this._furInertia[2] = this._stepSpring(this.springs.furZ, tFurZ, rawDt, 76, 6.2);
+      this._furShakeVal = Math.max(0, this._stepSpring(this.springs.furShake, shakeEnergy, rawDt, 92, 7.0));
+      this._furFlutterVal = Math.max(0.12, this._stepSpring(this.springs.furFlutter, flutTgt, rawDt, 48, 7.5));
 
       // True 2-stage cascading floppy canine ear physics:
       //   - Mid ear (Ear_1) bends softly with bounce, head roll & pitch inertia
@@ -1609,6 +1687,10 @@
       gl.uniform1i(sh.uStyleMode, this.styleMode);
       gl.uniform3fv(sh.uCamPos, this.camPos);
       gl.uniform3fv(sh.uOutlineColor, this.outlineColor);
+      gl.uniform3fv(sh.uFurInertia, this._furInertia);
+      gl.uniform1f(sh.uFurShake, this._furShakeVal);
+      gl.uniform1f(sh.uFurFlutter, this._furFlutterVal);
+      gl.uniform1f(sh.uFurTime, this._furTime);
 
       const mats = this.data.materials;
       const outlineW = this.styleMode === 0 ? 0.0110 : (this.styleMode === 1 ? 0.0052 : 0.0);
