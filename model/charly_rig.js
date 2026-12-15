@@ -1355,9 +1355,9 @@
         const jawClear = clamp((jawNow - 10.0) / 14.0, 0, 1);
         const ext = rawReq * jawClear;
         if (ext > 0.005) {
-          pose.pos.Tongue0 = [0, 0.013 * ext, 0.022 * ext];
-          pose.rot.Tongue0 = [-6.0 * ext, 0, 0];
-          pose.rot.Tongue1 = [11.0 * ext * ext, 0, 0];
+          pose.pos.Tongue0 = [0, 0.015 * ext, 0.032 * ext];
+          pose.rot.Tongue0 = [-4.0 * ext, 0, 0];
+          pose.rot.Tongue1 = [17.0 * ext * ext, 0, 0];
         } else {
           delete pose.pos.Tongue0;
           delete pose.rot.Tongue0;
