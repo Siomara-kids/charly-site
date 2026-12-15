@@ -388,6 +388,51 @@
         : lerp(-10, 12, u) + pushLate * (cfg.hockPush || 8);
       const pawPitch = 0.0; // strictly flat pad during stance -> zero toe dip below Y = 0!
       return { dz, dy, wristPitch, pawPitch, roll: cfg.stanceRoll || 0, useSpineFK: true };
+    } else if (cfg.isGallop) {
+      // TRUE FULL-SPRINT CANINE ROTARY GALLOP SWING ARC (modeled directly on full-stretch sprinting dog photography!):
+      //   - Forelimbs: rapid early tuck WAY back under belly -> explosive HORIZONTAL forward reach past nose tip
+      //     (dz ~ +0.58m, dy ~ +0.42m, absWristAngle ~ -76°, pawPitch ~ -62° -> straight horizontal arrow!) -> ground strike!
+      //   - Hindlimbs: explosive HORIZONTAL rearward kick-out past tail root
+      //     (dz ~ -0.66m, dy ~ +0.50m, absWristAngle ~ +78°, pawPitch ~ +68° -> femur/tibia/hock/paw all aligned horizontally!)
+      //     -> rapid forward drive WAY under chest/elbows during gathered coil -> ground strike!
+      const u = (p - duty) / (1 - duty); // 0 = push-off, 1 = touchdown
+      const su = smooth(u);
+      const liftShape = Math.sin(Math.pow(u, 0.78) * Math.PI);
+      const roll = lerp(cfg.stanceRoll || 0, cfg.swingRoll != null ? cfg.swingRoll : (cfg.stanceRoll || 0), liftShape);
+
+      if (cfg.isFront) {
+        // Forelimb 3-stage rotary gallop arc:
+        //   1) Clean rear tuck (u ~ 0.00..0.40): sweeps back under ribcage during gathered suspension (elbow >= 65°)!
+        //   2) Peak horizontal Superman reach (u ~ 0.32..0.94, peaking u ~ 0.68): straight horizontal arm reaching past nose tip!
+        //   3) Downward paw strike (u ~ 0.85..1.00): smoothly aligns sole flat on Y = 0.000!
+        const tuckWave  = u < 0.40 ? Math.pow(Math.sin((u / 0.40) * Math.PI), 1.20) : 0.0;
+        const reachWave = u > 0.32 ? Math.pow(Math.sin(((u - 0.32) / 0.68) * Math.PI), 0.88) : 0.0;
+        const dz = lerp(-back, fwd, su) - tuckWave * 0.046 + reachWave * 0.455;
+        const dy = liftShape * 0.046 + tuckWave * 0.015 + reachWave * 0.382;
+        // Smooth wrist trajectory: +13° (push-off) -> +38° (tuck) -> -78° (straight horizontal forward reach!) -> -7° (touchdown)
+        const baseWrist = lerp(13, -7, su);
+        const foldWrist = baseWrist + tuckWave * 27;
+        const absWristAngle = lerp(foldWrist, -78.0, reachWave * 0.96);
+        // Front paw points forward & slightly cupped downward (+18° world pitch!) at peak stretch — ZERO ski-tip curl!
+        const pawPitch = lerp(tuckWave * 28, 18.0, reachWave * 0.96) * liftShape;
+        return { dz, dy, absWristAngle, pawPitch, roll, useSpineFK: true };
+      } else {
+        // Hindlimb 3-stage rotary gallop arc:
+        //   1) Peak horizontal rearward blast (u ~ 0.00..0.56, peaking u ~ 0.24): femur+tibia+hock+toes straight horizontal back!
+        //   2) Explosive forward gather (u ~ 0.44..0.96, peaking u ~ 0.74): hind paws drive WAY forward under chest/elbows!
+        //   3) Crisp touchdown onto Y = 0.000 (u ~ 0.90..1.00)!
+        const kickWave   = u < 0.56 ? Math.pow(Math.sin((u / 0.56) * Math.PI), 0.85) : 0.0;
+        const gatherWave = u > 0.44 ? Math.pow(Math.sin(((u - 0.44) / 0.56) * Math.PI), 1.05) : 0.0;
+        const midFold    = u > 0.40 && u < 0.76 ? Math.sin(((u - 0.40) / 0.36) * Math.PI) : 0.0;
+        const dz = lerp(-back, fwd, su) - kickWave * 0.485 + gatherWave * 0.195;
+        const dy = liftShape * 0.056 + kickWave * 0.435 + gatherWave * 0.080;
+        // Smooth hock trajectory: +26° (push-off) -> +80° (straight horizontal rearward blast!) -> -22° (gathered fold) -> -10° (touchdown)
+        const baseHock = lerp(12 + (cfg.hockPush || 14), -10, su) - midFold * 14 - gatherWave * 16;
+        const absWristAngle = lerp(baseHock, 80.0, kickWave * 0.97);
+        // Hind paw plantarflexes collinear straight backward (+166° world pitch!) with metatarsus — matching real sprinting dog!
+        const pawPitch = -gatherWave * 16 + kickWave * 166.0;
+        return { dz, dy, absWristAngle, pawPitch, roll, useSpineFK: true };
+      }
     } else {
       // SWING PHASE: asymmetric real-dog fold (rapid early fold peaking at u~0.32 -> crisp reach before touchdown!)
       const u = (p - duty) / (1 - duty); // 0 = lift-off, 1 = touchdown
@@ -549,21 +594,21 @@
         tailLift: 13, tailWag: 8, earBounce: 9.5, pant: 0.48, smile: 0.45,
       },
       run: {
-        // TRUE FULL-SPRINT CANINE DOUBLE-SUSPENSION ROTARY GALLOP (Greyhound/Shepherd full-extension & gathered-coil sprint!):
-        //   - Extended "Superman" Suspension: forelegs shoot straight out forward (+0.52m, dy=0.28m) while hindlegs blast straight back (-0.54m, dy=0.31m)!
-        //   - Gathered "Coiled Spring" Suspension: deep 32° lumbar C-arch with forelegs swept WAY back under belly & hindlegs thrust WAY forward under chest!
-        //   - Double-peak vertical flight arc (bobFreq=2) + huge 36° scapular sweep + <0.5mm stance slip!
-        phases: { HL: 0.00, HR: 0.11, FR: 0.48, FL: 0.60 },
-        strideDur: 0.44, dutyF: 0.25, dutyH: 0.25,
-        scapulaAmp: 36, hockPush: 16,
-        strideFwdFL: 0.205, strideBackFL: 0.215, strideFwdFR: 0.210, strideBackFR: 0.210, liftHF: 0.080, wristFold: 68,
-        strideFwdHL: 0.205, strideBackHL: 0.215, strideFwdHR: 0.215, strideBackHR: 0.205, liftHH: 0.115, hockFold: 32,
-        swingKickBackF: 0.088, kickLiftHF: 0.062, swingReachFwdF: 0.295, reachLiftHF: 0.215, extendReachDeg: 46,
-        swingKickBackH: 0.325, kickLiftHH: 0.255, swingReachFwdH: 0.245, reachLiftHH: 0.145, extendKickDeg: 44,
-        bobAmp: 0.054, bobFreq: 2, bobPhaseOff: -0.30, baseDrop: -0.056,
-        spinePitch: 5.5, spineFlex: 31.5, swayYaw: 1.4, rollAmp: 1.2,
-        headNod: 2.0, headPitch: -4.0, neckPitch: -4.5,
-        tailLift: 12, tailWag: 4, earBounce: 16, pant: 0.85, smile: 0.60,
+        // TRUE FULL-SPRINT CANINE DOUBLE-SUSPENSION ROTARY GALLOP (1:1 real sprinting dog full horizontal stretch & coil!):
+        //   - Extended Suspension (p~0.33): ENTIRE forelegs stretched horizontally forward past nose tip (+0.60m, dy=+0.45m, wrist -78°),
+        //     ENTIRE hindlegs blasted horizontally backward past tail (-0.67m, dy=+0.52m, hock +79°), spine flat/extended,
+        //     neck & head stretched straight forward horizontally, tail streaming straight back above hocks, soaring airborne!
+        //   - Gathered Coil (p~0.82): deep ~34° lumbar C-arch with hind paws driving under chest & forelegs tucked under ribcage!
+        isGallop: true,
+        phases: { HL: 0.00, HR: 0.09, FR: 0.47, FL: 0.56 },
+        strideDur: 0.44, dutyF: 0.22, dutyH: 0.22,
+        scapulaAmp: 40, hockPush: 16,
+        strideFwdFL: 0.200, strideBackFL: 0.210, strideFwdFR: 0.205, strideBackFR: 0.205, liftHF: 0.070, wristFold: 62,
+        strideFwdHL: 0.200, strideBackHL: 0.210, strideFwdHR: 0.210, strideBackHR: 0.200, liftHH: 0.060, hockFold: 24,
+        bobAmp: 0.049, bobFreq: 2, bobPhaseOff: -0.36, baseDrop: -0.072,
+        spinePitch: 5.0, spineFlex: 33.5, swayYaw: 1.2, rollAmp: 1.1,
+        headNod: 2.0, headPitch: -34.0, neckPitch: 34.0,
+        tailLift: 18, tailWag: 3, earBounce: 14, pant: 0.92, smile: 0.55,
       },
       sneak: {
         // Low stealthy predatory stalk: real scapular pivot, deep controlled stifle/elbow crouch, horizon-locked head!
@@ -610,10 +655,12 @@
       addRot(pose, 'Shoulder_R', evalScapulaPitch(p + pr.phases.FR, pr.dutyF, pr.scapulaAmp) * w, 0, 0);
     }
 
-    // Steady canine head stabilization on the horizon
+    // Steady canine head stabilization on the horizon (in gallop, neck stretches forward horizontally in line with spine!)
     const headNod = Math.sin(p * TAU * pr.bobFreq - 0.70) * pr.headNod;
-    addRot(pose, 'Neck0', (pr.neckPitch + headNod * 0.55) * w, 0, 0);
-    addRot(pose, 'Head', (pr.headPitch - pitchWave * 0.35 + headNod) * w, 0, 0);
+    const gallopStretch = mode === 'run' ? Math.max(0, -Math.sin((p - 0.57) * TAU)) : 0;
+    addRot(pose, 'Neck0', (pr.neckPitch + gallopStretch * 10.0 + headNod * 0.55) * w, 0, 0);
+    if (mode === 'run') addRot(pose, 'Neck1', (12.0 + gallopStretch * 6.0) * w, 0, 0);
+    addRot(pose, 'Head', (pr.headPitch - gallopStretch * 14.0 - pitchWave * 0.35 + headNod) * w, 0, 0);
 
     if (mode === 'sneak') {
       addRot(pose, 'Brow_L', 0, 0, -14 * w);
@@ -626,30 +673,30 @@
 
     // 2-Bone Analytical Leg IK Targets for all 4 legs (exact spine-FK + dramatic canine stretch/coil + clearance!)
     pose.ik = pose.ik || {};
-    const swingAbduct = mode === 'run' ? 6.5 : (mode === 'trot' ? 2.5 : 1.0);
+    const swingAbduct = mode === 'run' ? 8.5 : (mode === 'trot' ? 2.5 : 1.0);
     const fl = evalIKFoot(p + pr.phases.FL, {
-      isFront: true, duty: pr.dutyF,
+      isFront: true, isGallop: !!pr.isGallop, duty: pr.dutyF,
       strideFwd: pr.strideFwdFL, strideBack: pr.strideBackFL, liftH: pr.liftHF, wristFold: pr.wristFold,
       swingKickBack: pr.swingKickBackF || 0, kickLiftH: pr.kickLiftHF || 0,
       swingReachFwd: pr.swingReachFwdF || 0, reachLiftH: pr.reachLiftHF || 0, extendReachDeg: pr.extendReachDeg || 0,
-      stanceRoll: 0.0, swingRoll: -1.8,
+      stanceRoll: 0.0, swingRoll: -2.2,
     });
     const fr = evalIKFoot(p + pr.phases.FR, {
-      isFront: true, duty: pr.dutyF,
+      isFront: true, isGallop: !!pr.isGallop, duty: pr.dutyF,
       strideFwd: pr.strideFwdFR, strideBack: pr.strideBackFR, liftH: pr.liftHF, wristFold: pr.wristFold,
       swingKickBack: pr.swingKickBackF || 0, kickLiftH: pr.kickLiftHF || 0,
       swingReachFwd: pr.swingReachFwdF || 0, reachLiftH: pr.reachLiftHF || 0, extendReachDeg: pr.extendReachDeg || 0,
-      stanceRoll: 0.0, swingRoll: 1.8,
+      stanceRoll: 0.0, swingRoll: 2.2,
     });
     const hl = evalIKFoot(p + pr.phases.HL, {
-      isFront: false, duty: pr.dutyH, hockPush: pr.hockPush || 8,
+      isFront: false, isGallop: !!pr.isGallop, duty: pr.dutyH, hockPush: pr.hockPush || 8,
       strideFwd: pr.strideFwdHL, strideBack: pr.strideBackHL, liftH: pr.liftHH, hockFold: pr.hockFold,
       swingKickBack: pr.swingKickBackH || 0, kickLiftH: pr.kickLiftHH || 0,
       swingReachFwd: pr.swingReachFwdH || 0, reachLiftH: pr.reachLiftHH || 0, extendKickDeg: pr.extendKickDeg || 0,
       stanceRoll: 0.5, swingRoll: swingAbduct,
     });
     const hr = evalIKFoot(p + pr.phases.HR, {
-      isFront: false, duty: pr.dutyH, hockPush: pr.hockPush || 8,
+      isFront: false, isGallop: !!pr.isGallop, duty: pr.dutyH, hockPush: pr.hockPush || 8,
       strideFwd: pr.strideFwdHR, strideBack: pr.strideBackHR, liftH: pr.liftHH, hockFold: pr.hockFold,
       swingKickBack: pr.swingKickBackH || 0, kickLiftH: pr.kickLiftHH || 0,
       swingReachFwd: pr.swingReachFwdH || 0, reachLiftH: pr.reachLiftHH || 0, extendKickDeg: pr.extendKickDeg || 0,
@@ -659,12 +706,20 @@
     pose.ik.FL = fl; pose.ik.FR = fr; pose.ik.HL = hl; pose.ik.HR = hr;
 
     // Flowing plumed tail traveling wave BEHIND the rump (+pitchX = UP!)
-    // In rotary gallop, tail acts as an aerodynamic rudder: streaming straight/level in extended stretch, whipping up/down in coil!
-    const tailRudder = mode === 'run' ? Math.sin((p - 0.62) * TAU) * 14 : 0;
-    for (let i = 0; i < 5; i++) {
-      const wave = Math.sin(p * TAU - i * 0.65) * (pr.tailWag * (0.55 + i * 0.18));
-      const vert = Math.sin(p * TAU * pr.bobFreq - i * 0.50) * 3.0 + tailRudder * (0.35 + i * 0.12);
-      addRot(pose, `Tail${i}`, (pr.tailLift * (0.65 + i * 0.10) + vert) * w, wave * w, 0);
+    // In rotary gallop, tail streams STRAIGHT BACK HORIZONTALLY cleanly above the outstretched hind legs (slight tip lift)!
+    if (mode === 'run') {
+      const tailRudder = Math.sin((p - 0.58) * TAU) * 14;
+      const tailStraight = [42, 12, 8, 12, 16];
+      for (let i = 0; i < 5; i++) {
+        const wave = Math.sin(p * TAU - i * 0.65) * (pr.tailWag * (0.55 + i * 0.18));
+        addRot(pose, `Tail${i}`, (tailStraight[i] + tailRudder * (0.30 + i * 0.10)) * w, wave * w, 0);
+      }
+    } else {
+      for (let i = 0; i < 5; i++) {
+        const wave = Math.sin(p * TAU - i * 0.65) * (pr.tailWag * (0.55 + i * 0.18));
+        const vert = Math.sin(p * TAU * pr.bobFreq - i * 0.50) * 3.0;
+        addRot(pose, `Tail${i}`, (pr.tailLift * (0.65 + i * 0.10) + vert) * w, wave * w, 0);
+      }
     }
 
     // Floppy ears & upper mouth flaps (flews) bounce out of phase with torso bob (and stream back in gallop!)
