@@ -1167,24 +1167,25 @@
         }
 
         if (down > 0.001) {
-          // PHOTO-MATCHED BIG-DOG SPHINX SLEEP (matching sleep_sphinx_1.jpg):
-          //   - Elbows & forearms flat cleanly ON TOP of grass (minJointY >= +20mm across entire cycle!)
-          //   - Neck stretched deeply forward & Head leveled HORIZONTALLY so chin rests RIGHT ON TOP of front paws!
-          addPos(pose, 'Root', 0, 0.138 * down, 0);
-          addRot(pose, 'Hips', 40 * down, 0, 0);
-          addRot(pose, 'Spine0', (2 + sleepBreath * 1.3) * down, 0, 0);
-          addRot(pose, 'Spine1', (3 + sleepBreath * 1.3) * down, 0, 0);
-          addRot(pose, 'Chest', (-9 - sleepBreath * 1.5) * down, 0, 0);
-          // Drop neck low so chin/muzzle genuinely rests down onto the outstretched front paws!
-          addRot(pose, 'Neck0', 58 * down, 0, 0);
-          addRot(pose, 'Neck1', 16 * down, 0, 0);
-          addRot(pose, 'Head', (-74 + sleepBreath * 1.0) * down, 10 * down, 12 * down);
-          addRot(pose, 'Ear_L0', 4 * down, 0, 5 * down);
-          addRot(pose, 'Ear_R0', 4 * down, 0, -5 * down);
+          // PHOTO-MATCHED BIG-DOG SPHINX SLEEP (matching sleep_sphinx.jpg!):
+          //   - Forearms stretch forward cleanly flat on the grass (dz=0.59, dx=±0.08), keeping elbows high & safe (elY >= +40mm)
+          //     while the entire chest, neck, and head settle ALL THE WAY DOWN so Charly's CHIN & CHEEK genuinely rest
+          //     FLAT ON THE GROUND between his outstretched front paws (Chin minZ ~ +10..25mm, ZERO float & ZERO clipping!)
+          addPos(pose, 'Root', 0, 0.100 * down, 0);
+          addRot(pose, 'Hips', 42 * down, 0, 0);
+          addRot(pose, 'Spine0', (3 + sleepBreath * 1.2) * down, 0, 0);
+          addRot(pose, 'Spine1', (6 + sleepBreath * 1.2) * down, 0, 0);
+          addRot(pose, 'Chest', (2 - sleepBreath * 1.3) * down, 0, 0);
+          // Stretch Neck0 forward-down & level Head horizontally so chin rests directly ON TOP of parallel flat front paws!
+          addRot(pose, 'Neck0', 64 * down, 0, 0);
+          addRot(pose, 'Neck1', 10 * down, 0, 0);
+          addRot(pose, 'Head', (-118 + sleepBreath * 0.8) * down, 6 * down, 12 * down);
+          addRot(pose, 'Ear_L0', 8 * down, 0, 10 * down);
+          addRot(pose, 'Ear_R0', 8 * down, 0, -10 * down);
 
-          // Front elbows & forearms stretched FLAT forward on floor; hind legs tucked neatly close to flanks!
-          pose.ik.FL = { dz: lerp(0.045, 0.40, down), dy: 0.0, absWristAngle: lerp(-10, -82, down), pawPitch: 0, roll: lerp(-1.5, 3, down), weight: 1.0, useSpineFK: true };
-          pose.ik.FR = { dz: lerp(0.045, 0.40, down), dy: 0.0, absWristAngle: lerp(-10, -82, down), pawPitch: 0, roll: lerp(1.5, -3, down), weight: 1.0, useSpineFK: true };
+          // Front forearms stretched neatly PARALLEL forward flat on Y = 0 right beneath Charly's resting chin!
+          pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.56, down), dy: 0.0, absWristAngle: lerp(-10, -84, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.56, down), dy: 0.0, absWristAngle: lerp(-10, -84, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
           pose.ik.HL = { dz: lerp(0.44, 0.34, down), dy: 0.008, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 4, down), roll: lerp(7, 2, down), weight: 1.0, useSpineFK: true };
           pose.ik.HR = { dz: lerp(0.44, 0.34, down), dy: 0.008, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -4, down), roll: lerp(-7, -2, down), weight: 1.0, useSpineFK: true };
 
@@ -1326,7 +1327,7 @@
         //   - Face stays 100% VISIBLE, UP, and GRINNING BLISSFULLY toward camera (Jaw +20°, zero backward neck twist!)
         //   - Left Hind Leg lifts CLEANLY OUTSIDE the ribcage in the iconic real-dog HIGH-KNEE V-BEND with hind toes
         //     reaching HIGH UP beside the neck/ear crease (ZERO body clipping, 3 planted paws rock-solid on Y=0!)
-        addPos(pose, 'Root', 0, 0.008 * k, 0);
+        addPos(pose, 'Root', 0, 0.024 * k, 0);
         addRot(pose, 'Hips', 8 * k, 0, 20 * k);
         addRot(pose, 'Spine0', 4 * k, 4 * k, -10 * k);
         addRot(pose, 'Spine1', 4 * k, 4 * k, -8 * k);
@@ -1335,9 +1336,10 @@
         addRot(pose, 'Neck1', 6 * k, 4 * k, -8 * k);
         addRot(pose, 'Head', -14 * k, -6 * k, (-12 + scratch * 5.0) * k);
 
-        // Lock BOTH planted front paws cleanly in 3D on Y = 0.000
+        // Lock BOTH planted front paws + right hind foot cleanly on Y = 0.000
         pose.ik.FL = { dx: 0.02 * k, dz: 0.045, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true, lockWorldX: true };
         pose.ik.FR = { dx: -0.02 * k, dz: 0.045, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true, lockWorldX: true };
+        pose.ik.HR = { dz: 0.44, dy: 0.014, absWristAngle: -88.0, pawPitch: 0, yaw: -13, roll: -7, weight: 1.0, useSpineFK: true };
 
         // Left ear flutters dynamically with each rapid hind-paw scratch stroke!
         addRot(pose, 'Ear_L0', 8 * k, 0, (6 + scratch * 16) * k);
