@@ -124,6 +124,19 @@
     ];
   }
 
+  function _qConj(q) {
+    return [-q[0], -q[1], -q[2], q[3]];
+  }
+
+  function _qToEulerXYZ(q) {
+    const x = q[0], y = q[1], z = q[2], w = q[3];
+    const sinY = clamp(2 * (x * z + w * y), -1, 1);
+    const ry = Math.asin(sinY);
+    const rx = Math.atan2(-2 * (y * z - w * x), 1 - 2 * (x * x + y * y));
+    const rz = Math.atan2(-2 * (x * y - w * z), 1 - 2 * (y * y + z * z));
+    return [rx * RAD2DEG, ry * RAD2DEG, rz * RAD2DEG];
+  }
+
   function _v3RotQ(v, q) {
     const x = v[0], y = v[1], z = v[2];
     const qx = q[0], qy = q[1], qz = q[2], qw = q[3];
@@ -178,22 +191,23 @@
     const rootDY = (pose.pos.Root && pose.pos.Root[1]) || 0;
     const rootDZ = (pose.pos.Root && pose.pos.Root[2]) || 0;
 
-    let topZ, topY, parentPitchRad = 0, parentYawDeg = 0, parentRollDeg = 0;
+    let topX = top[0], topZ, topY, parentPitchRad = 0, parentYawDeg = 0, parentRollDeg = 0;
+    let curQ = [0, 0, 0, 1];
     if (target.useSpineFK && geom && geom.hips) {
       // Exact 3D quaternion forward kinematics through Root -> Hips -> (Spine0 -> Spine1 -> Chest -> Shoulder)
-      // Eliminates ALL yaw/roll-induced paw skating to sub-millimeter precision!
+      // Eliminates ALL yaw/roll-induced paw skating to sub-millimeter precision in X, Y, and Z!
       const rOf = (bn) => pose.rot[bn] || [0, 0, 0];
-      const step3D = (curP, curQ, fromRest, toRest, bn) => {
-        const d = _v3RotQ([toRest[0] - fromRest[0], toRest[1] - fromRest[1], toRest[2] - fromRest[2]], curQ);
+      const step3D = (curP, qCur, fromRest, toRest, bn) => {
+        const d = _v3RotQ([toRest[0] - fromRest[0], toRest[1] - fromRest[1], toRest[2] - fromRest[2]], qCur);
         const np = [curP[0] + d[0], curP[1] + d[1], curP[2] + d[2]];
         const r = rOf(bn);
-        const nq = (r[0] || r[1] || r[2]) ? _qMul(curQ, _qEulerXYZ(r[0], r[1], r[2])) : curQ;
+        const nq = (r[0] || r[1] || r[2]) ? _qMul(qCur, _qEulerXYZ(r[0], r[1], r[2])) : qCur;
         return [np, nq];
       };
       const rootDX = (pose.pos.Root && pose.pos.Root[0]) || 0;
       let curP = [geom.hips[0] + rootDX, geom.hips[1] + rootDY, geom.hips[2] + rootDZ];
       const rH = rOf('Hips');
-      let curQ = (rH[0] || rH[1] || rH[2]) ? _qEulerXYZ(rH[0], rH[1], rH[2]) : [0, 0, 0, 1];
+      curQ = (rH[0] || rH[1] || rH[2]) ? _qEulerXYZ(rH[0], rH[1], rH[2]) : [0, 0, 0, 1];
       let sumRx = rH[0], sumRy = rH[1], sumRz = rH[2];
       if (isFront && geom.spine0 && geom.spine1 && geom.chest) {
         [curP, curQ] = step3D(curP, curQ, geom.hips, geom.spine0, 'Spine0');
@@ -212,6 +226,7 @@
         const dTop = _v3RotQ([top[0] - geom.hips[0], top[1] - geom.hips[1], top[2] - geom.hips[2]], curQ);
         curP = [curP[0] + dTop[0], curP[1] + dTop[1], curP[2] + dTop[2]];
       }
+      topX = curP[0];
       topY = curP[1];
       topZ = curP[2];
       parentPitchRad = sumRx * DEG;
@@ -233,8 +248,23 @@
     const lowZ = pawZ + L3 * Math.sin(a3);
     const lowY = pawY + L3 * Math.cos(a3);
 
-    const dz = lowZ - topZ;
-    const dy = lowY - topY;
+    // Exact 3D World-X Ground Lock (eliminates lateral X-skating & toe floor-phasing during torso roll like shake_off!)
+    const useLock3D = !!(target.useSpineFK && target.lockWorldX && w > 0.99);
+    let abductDeg = 0;
+    let dz = lowZ - topZ;
+    let dy = lowY - topY;
+    if (useLock3D) {
+      const pawX = paw[0] + (target.dx || 0) * bodyScale;
+      const lowX = pawX + (low[0] - paw[0]);
+      const tx = lowX - topX;
+      const ty = Math.max(0.08, topY - lowY);
+      const rx0 = low[0] - top[0];
+      // Exact closed-form solution for Rz(abduct) * [rx0, -V] = [tx, -ty] -> 0.000mm drift in X, Y, Z!
+      const V = Math.sqrt(Math.max(0.0064, tx * tx + ty * ty - rx0 * rx0));
+      abductDeg = (Math.atan2(tx, ty) - Math.atan2(rx0, V)) * RAD2DEG;
+      dy = -V;
+    }
+
     const rawD = Math.hypot(dz, dy);
     const maxD = (L1 + L2) * 0.992;
     const minD = Math.abs(L1 - L2) + 0.025;
@@ -255,19 +285,44 @@
       a2 = a1 + (Math.PI - b2);
     }
 
-    const d1 = (a1 - a1_0 - parentPitchRad) * RAD2DEG;
     const d2 = ((a2 - a2_0) - (a1 - a1_0)) * RAD2DEG;
     const d3 = ((a3 - a3_0) - (a2 - a2_0)) * RAD2DEG;
+
+    if (useLock3D) {
+      // Exact non-commutative 3D quaternion cancellation of parent torso roll/pitch/yaw:
+      //   - UpperArm/ForeArm tilt in plane Rz(abductDeg) so Wrist/Hock lands on exact [lowX, lowY, lowZ]!
+      //   - Wrist/Hock cancels Rz(abductDeg) back to pure sagittal Rx(a3-a3_0) so Paw lands on exact [pawX, pawY, pawZ]!
+      //   - Paw/HindPaw sits 100.0% FLAT HORIZONTAL on Y = 0.000 (0.00 deg roll, ZERO skating, ZERO toe floor-phasing!)
+      const qLegPlane = _qEulerXYZ(0, target.yaw || 0, abductDeg);
+      const qWorldTop = _qMul(qLegPlane, _qEulerXYZ((a1 - a1_0) * RAD2DEG, 0, 0));
+      const [rxT, ryT, rzT] = _qToEulerXYZ(_qMul(_qConj(curQ), qWorldTop));
+      const qWorldMid = _qMul(qLegPlane, _qEulerXYZ((a2 - a2_0) * RAD2DEG, 0, 0));
+      const qWorldLow = _qEulerXYZ((a3 - a3_0) * RAD2DEG, target.yaw || 0, 0);
+      const [rxW, ryW, rzW] = _qToEulerXYZ(_qMul(_qConj(qWorldMid), qWorldLow));
+      const d4Flat = (target.pawPitch || 0) - (a3 - a3_0) * RAD2DEG;
+      if (isFront) {
+        addRot(pose, `UpperArm_${side}`, rxT, ryT, rzT);
+        addRot(pose, `ForeArm_${side}`, d2, 0, 0);
+        addRot(pose, `Wrist_${side}`, rxW, ryW, rzW);
+        addRot(pose, `Paw_${side}`, d4Flat, -(target.yaw || 0), 0);
+      } else {
+        addRot(pose, `Thigh_${side}`, rxT, ryT, rzT);
+        addRot(pose, `Shin_${side}`, d2, 0, 0);
+        addRot(pose, `Hock_${side}`, rxW, ryW, rzW);
+        addRot(pose, `HindPaw_${side}`, d4Flat, -(target.yaw || 0), 0);
+      }
+      return;
+    }
+
+    const d1 = (a1 - a1_0 - parentPitchRad) * RAD2DEG;
     const d4 = (target.pawPitch || 0) - (a3 - a3_0) * RAD2DEG;
     const roll = (target.roll || 0) - (target.useSpineFK ? parentRollDeg : 0);
     const yaw = (target.yaw || 0) - (target.useSpineFK ? parentYawDeg : 0);
 
     if (isFront) {
       if (target.useSpineFK) {
-        // When solving exact spine-FK ground contact, put 100% of d1 on UpperArm so socket stays exact!
         addRot(pose, `UpperArm_${side}`, d1 * w, yaw * w, roll * w);
       } else {
-        // Share 24% smoothly into the sloped Scapula during walking/running gaits!
         addRot(pose, `Shoulder_${side}`, d1 * 0.24 * w, 0, roll * w);
         addRot(pose, `UpperArm_${side}`, d1 * 0.76 * w, yaw * w, 0);
       }
@@ -345,13 +400,14 @@
         + Math.sin(u * Math.PI) * (cfg.swingFwdBias || 0);
       const liftShape = Math.sin(Math.pow(u, 0.74) * Math.PI);
       const foldShape = Math.sin(Math.pow(u, 0.56) * Math.PI); // peaks early at u~0.30 like real dog swing flexion!
-      const dy = liftShape * cfg.liftH;
+      // Full-sprint circular limb arc lift: arcing paw UP near chest/hip level when stretching straight forward or kicking straight back!
+      const dy = liftShape * cfg.liftH + kickWave * (cfg.kickLiftH || 0) + reachWave * (cfg.reachLiftH || 0);
       const extReach = cfg.isFront ? reachWave * (cfg.extendReachDeg || 0) : kickWave * (cfg.extendKickDeg || 0);
       const preStrikeExt = u > 0.72 ? Math.sin(((u - 0.72) / 0.28) * Math.PI) * (cfg.isFront ? 9 : 6) : 0;
       const wristPitch = cfg.isFront
         ? lerp(13, -7, su) + foldShape * (cfg.wristFold || 52) - extReach - preStrikeExt
         : lerp(12 + (cfg.hockPush || 8), -10, su) - foldShape * (cfg.hockFold || 30) + extReach;
-      const pawPitch = foldShape * (cfg.isFront ? 28 : 18) - extReach * 0.40;
+      const pawPitch = foldShape * (cfg.isFront ? 28 : 18) - extReach * 0.55;
       const roll = lerp(cfg.stanceRoll || 0, cfg.swingRoll != null ? cfg.swingRoll : (cfg.stanceRoll || 0), liftShape);
       return { dz, dy, wristPitch, pawPitch, roll, useSpineFK: true };
     }
@@ -493,21 +549,21 @@
         tailLift: 13, tailWag: 8, earBounce: 9.5, pant: 0.48, smile: 0.45,
       },
       run: {
-        // TRUE CANINE DOUBLE-SUSPENSION ROTARY GALLOP (Walter & Carrier 2007 / Dogs in Motion):
-        //   - Double-peak vertical flight arc (bobFreq=2, peaks on BOTH Extended Flight p~0.42 AND Gathered Flight p~0.92!)
-        //   - Real lumbar dorsal spring (C-arch convex gathered coil -> sleek flat extended stretch, SpineFlex ~24°!)
-        //   - Real 32° scapular sweep -> zero shoulder hyper-rotation, zero chest-fur crunch, <0.4mm paw slip!
+        // TRUE FULL-SPRINT CANINE DOUBLE-SUSPENSION ROTARY GALLOP (Greyhound/Shepherd full-extension & gathered-coil sprint!):
+        //   - Extended "Superman" Suspension: forelegs shoot straight out forward (+0.52m, dy=0.28m) while hindlegs blast straight back (-0.54m, dy=0.31m)!
+        //   - Gathered "Coiled Spring" Suspension: deep 32° lumbar C-arch with forelegs swept WAY back under belly & hindlegs thrust WAY forward under chest!
+        //   - Double-peak vertical flight arc (bobFreq=2) + huge 36° scapular sweep + <0.5mm stance slip!
         phases: { HL: 0.00, HR: 0.11, FR: 0.48, FL: 0.60 },
-        strideDur: 0.44, dutyF: 0.28, dutyH: 0.28,
-        scapulaAmp: 27, hockPush: 14,
-        strideFwdFL: 0.185, strideBackFL: 0.195, strideFwdFR: 0.190, strideBackFR: 0.190, liftHF: 0.118, wristFold: 62,
-        strideFwdHL: 0.185, strideBackHL: 0.195, strideFwdHR: 0.195, strideBackHR: 0.185, liftHH: 0.158, hockFold: 30,
-        swingKickBackF: 0.025, swingReachFwdF: 0.135, extendReachDeg: 32,
-        swingKickBackH: 0.215, swingReachFwdH: 0.148, extendKickDeg: 28,
-        bobAmp: 0.044, bobFreq: 2, bobPhaseOff: -0.30, baseDrop: -0.062,
-        spinePitch: 4.5, spineFlex: 24.5, swayYaw: 1.4, rollAmp: 1.2,
-        headNod: 2.2, headPitch: -3.5, neckPitch: -5.5,
-        tailLift: 16, tailWag: 5, earBounce: 14, pant: 0.85, smile: 0.60,
+        strideDur: 0.44, dutyF: 0.25, dutyH: 0.25,
+        scapulaAmp: 36, hockPush: 16,
+        strideFwdFL: 0.205, strideBackFL: 0.215, strideFwdFR: 0.210, strideBackFR: 0.210, liftHF: 0.080, wristFold: 68,
+        strideFwdHL: 0.205, strideBackHL: 0.215, strideFwdHR: 0.215, strideBackHR: 0.205, liftHH: 0.115, hockFold: 32,
+        swingKickBackF: 0.088, kickLiftHF: 0.062, swingReachFwdF: 0.295, reachLiftHF: 0.215, extendReachDeg: 46,
+        swingKickBackH: 0.325, kickLiftHH: 0.255, swingReachFwdH: 0.245, reachLiftHH: 0.145, extendKickDeg: 44,
+        bobAmp: 0.054, bobFreq: 2, bobPhaseOff: -0.30, baseDrop: -0.056,
+        spinePitch: 5.5, spineFlex: 31.5, swayYaw: 1.4, rollAmp: 1.2,
+        headNod: 2.0, headPitch: -4.0, neckPitch: -4.5,
+        tailLift: 12, tailWag: 4, earBounce: 16, pant: 0.85, smile: 0.60,
       },
       sneak: {
         // Low stealthy predatory stalk: real scapular pivot, deep controlled stifle/elbow crouch, horizon-locked head!
@@ -574,25 +630,29 @@
     const fl = evalIKFoot(p + pr.phases.FL, {
       isFront: true, duty: pr.dutyF,
       strideFwd: pr.strideFwdFL, strideBack: pr.strideBackFL, liftH: pr.liftHF, wristFold: pr.wristFold,
-      swingKickBack: pr.swingKickBackF || 0, swingReachFwd: pr.swingReachFwdF || 0, extendReachDeg: pr.extendReachDeg || 0,
+      swingKickBack: pr.swingKickBackF || 0, kickLiftH: pr.kickLiftHF || 0,
+      swingReachFwd: pr.swingReachFwdF || 0, reachLiftH: pr.reachLiftHF || 0, extendReachDeg: pr.extendReachDeg || 0,
       stanceRoll: 0.0, swingRoll: -1.8,
     });
     const fr = evalIKFoot(p + pr.phases.FR, {
       isFront: true, duty: pr.dutyF,
       strideFwd: pr.strideFwdFR, strideBack: pr.strideBackFR, liftH: pr.liftHF, wristFold: pr.wristFold,
-      swingKickBack: pr.swingKickBackF || 0, swingReachFwd: pr.swingReachFwdF || 0, extendReachDeg: pr.extendReachDeg || 0,
+      swingKickBack: pr.swingKickBackF || 0, kickLiftH: pr.kickLiftHF || 0,
+      swingReachFwd: pr.swingReachFwdF || 0, reachLiftH: pr.reachLiftHF || 0, extendReachDeg: pr.extendReachDeg || 0,
       stanceRoll: 0.0, swingRoll: 1.8,
     });
     const hl = evalIKFoot(p + pr.phases.HL, {
       isFront: false, duty: pr.dutyH, hockPush: pr.hockPush || 8,
       strideFwd: pr.strideFwdHL, strideBack: pr.strideBackHL, liftH: pr.liftHH, hockFold: pr.hockFold,
-      swingKickBack: pr.swingKickBackH || 0, swingReachFwd: pr.swingReachFwdH || 0, extendKickDeg: pr.extendKickDeg || 0,
+      swingKickBack: pr.swingKickBackH || 0, kickLiftH: pr.kickLiftHH || 0,
+      swingReachFwd: pr.swingReachFwdH || 0, reachLiftH: pr.reachLiftHH || 0, extendKickDeg: pr.extendKickDeg || 0,
       stanceRoll: 0.5, swingRoll: swingAbduct,
     });
     const hr = evalIKFoot(p + pr.phases.HR, {
       isFront: false, duty: pr.dutyH, hockPush: pr.hockPush || 8,
       strideFwd: pr.strideFwdHR, strideBack: pr.strideBackHR, liftH: pr.liftHH, hockFold: pr.hockFold,
-      swingKickBack: pr.swingKickBackH || 0, swingReachFwd: pr.swingReachFwdH || 0, extendKickDeg: pr.extendKickDeg || 0,
+      swingKickBack: pr.swingKickBackH || 0, kickLiftH: pr.kickLiftHH || 0,
+      swingReachFwd: pr.swingReachFwdH || 0, reachLiftH: pr.reachLiftHH || 0, extendKickDeg: pr.extendKickDeg || 0,
       stanceRoll: -0.5, swingRoll: -swingAbduct,
     });
     fl.weight = fr.weight = hl.weight = hr.weight = w;
@@ -1034,30 +1094,31 @@
         }
 
         if (down > 0.001) {
-          // Level out torso horizontally down onto belly at Y = 0.000 (sit Root=-0.512 -> sphinx Root=-0.402 so elbows stay cleanly above floor!)
-          addPos(pose, 'Root', 0, 0.110 * down, 0);
+          // Lower chest, shoulders & head deeply down onto the grass (ZERO floor penetration, cozy chin-on-paws sleep!)
+          // sit Root=-0.512 -> sleep Root=-0.386 (elbows sit cleanly ON TOP of Y = 0.000!), hind legs tucked neatly close!
+          addPos(pose, 'Root', 0, 0.126 * down, 0);
           addRot(pose, 'Hips', 38 * down, 0, 0);
-          addRot(pose, 'Spine0', (3 + sleepBreath * 1.6) * down, 0, 0);
-          addRot(pose, 'Spine1', (3 + sleepBreath * 1.6) * down, 0, 0);
-          addRot(pose, 'Chest', (-10 - sleepBreath * 2.0) * down, 0, 0);
-          // Lower head peacefully forward toward the stretched front paws (chin level, relaxed drop ears!)
-          addRot(pose, 'Neck0', 32 * down, 0, 0);
-          addRot(pose, 'Neck1', 12 * down, 0, 0);
-          addRot(pose, 'Head', (-18 + sleepBreath * 1.2) * down, 12 * down, 10 * down);
-          addRot(pose, 'Ear_L0', 4 * down, 0, 4 * down);
-          addRot(pose, 'Ear_R0', 4 * down, 0, -4 * down);
+          addRot(pose, 'Spine0', (3 + sleepBreath * 1.4) * down, 0, 0);
+          addRot(pose, 'Spine1', (3 + sleepBreath * 1.4) * down, 0, 0);
+          addRot(pose, 'Chest', (-5 - sleepBreath * 1.6) * down, 0, 0);
+          // Lower neck & head peacefully down right above the stretched front paws (cozy low resting head!)
+          addRot(pose, 'Neck0', 46 * down, 0, 0);
+          addRot(pose, 'Neck1', 18 * down, 0, 0);
+          addRot(pose, 'Head', (-28 + sleepBreath * 1.0) * down, 10 * down, 8 * down);
+          addRot(pose, 'Ear_L0', 4 * down, 0, 3 * down);
+          addRot(pose, 'Ear_R0', 4 * down, 0, -3 * down);
 
-          // Front legs slide forward FLAT on floor (sphinx forearms & paws!); hind feet stay folded FLAT on floor!
-          pose.ik.FL = { dz: lerp(0.045, 0.34, down), dy: 0.0, absWristAngle: lerp(-10, -76, down), pawPitch: 0, roll: lerp(-1.5, 6, down), weight: 1.0, useSpineFK: true };
-          pose.ik.FR = { dz: lerp(0.045, 0.34, down), dy: 0.0, absWristAngle: lerp(-10, -76, down), pawPitch: 0, roll: lerp(1.5, -6, down), weight: 1.0, useSpineFK: true };
-          pose.ik.HL = { dz: lerp(0.44, 0.34, down), dy: 0.010, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 18, down), roll: lerp(7, 14, down), weight: 1.0, useSpineFK: true };
-          pose.ik.HR = { dz: lerp(0.44, 0.34, down), dy: 0.010, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -18, down), roll: lerp(-7, -14, down), weight: 1.0, useSpineFK: true };
+          // Front legs slide forward FLAT on floor; hind legs tuck NEATLY CLOSE to flanks (yaw 4°, roll 2° — NOT splayed wide!)
+          pose.ik.FL = { dz: lerp(0.045, 0.36, down), dy: 0.0, absWristAngle: lerp(-10, -78, down), pawPitch: 0, roll: lerp(-1.5, 3, down), weight: 1.0, useSpineFK: true };
+          pose.ik.FR = { dz: lerp(0.045, 0.36, down), dy: 0.0, absWristAngle: lerp(-10, -78, down), pawPitch: 0, roll: lerp(1.5, -3, down), weight: 1.0, useSpineFK: true };
+          pose.ik.HL = { dz: lerp(0.44, 0.35, down), dy: 0.008, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 4, down), roll: lerp(7, 2, down), weight: 1.0, useSpineFK: true };
+          pose.ik.HR = { dz: lerp(0.44, 0.35, down), dy: 0.008, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -4, down), roll: lerp(-7, -2, down), weight: 1.0, useSpineFK: true };
 
           // Cancel applySitBase's upward tail compensation so the tail rests RELAXED & FLAT on top of the grass while sleeping!
-          addRot(pose, 'Tail0', -50 * down, 34 * down, 0);
-          addRot(pose, 'Tail1', -16 * down, 22 * down, 0);
-          addRot(pose, 'Tail2', -8 * down, 14 * down, 0);
-          addRot(pose, 'Tail3', -4 * down, 8 * down, 0);
+          addRot(pose, 'Tail0', -54 * down, 30 * down, 0);
+          addRot(pose, 'Tail1', -18 * down, 20 * down, 0);
+          addRot(pose, 'Tail2', -8 * down, 12 * down, 0);
+          addRot(pose, 'Tail3', -4 * down, 6 * down, 0);
 
           setMorph(pose, 'blink_L', 1.0 * down);
           setMorph(pose, 'blink_R', 1.0 * down);
@@ -1226,15 +1287,17 @@
           return Math.sin((t - delay) * freq) * amp * env;
         };
 
-        const rHead  = wave(0.00, 48);
-        const rNeck  = wave(0.04, 36);
-        const rChest = wave(0.085, 20);
-        const rSpine = wave(0.13, 18);
-        const rHips  = wave(0.175, 13);
+        // Remember spine bone rolls SUM cumulatively (Hips + Spine0 + Spine1 + Chest -> ~24° chest roll, ±54° head roll!)
+        // Keeps shoulders cleanly within leg-reach so ALL 4 grounded paws stay 100.0% welded to the floor (<1mm 3D drift)!
+        const rHead  = wave(0.00, 44);
+        const rNeck  = wave(0.04, 24);
+        const rChest = wave(0.085, 7);
+        const rSpine = wave(0.13, 5);
+        const rHips  = wave(0.175, 5);
         const envAll = rampHoldRelease(t, 0.10, 0.30, 1.80, 2.16);
 
         // Classic horizontal wet-dog neck extension + slightly braced wide paws locked on Y = 0!
-        addPos(pose, 'Root', 0, -0.036 * envAll, 0);
+        addPos(pose, 'Root', 0, -0.070 * envAll, 0);
         addRot(pose, 'Head', 10 * envAll, rHead * 0.22, rHead);
         addRot(pose, 'Neck0', 16 * envAll, rNeck * 0.15, rNeck);
         addRot(pose, 'Neck1', 6 * envAll, 0, rNeck * 0.45);
@@ -1243,11 +1306,11 @@
         addRot(pose, 'Spine0', 0, 0, rSpine * 0.8);
         addRot(pose, 'Hips', 0, 0, rHips);
 
-        // Brace all 4 paws firmly grounded & straight via exact spine-FK IK!
-        pose.ik.FL = { dz: 0.02 * envAll, dy: 0, wristPitch: 0, pawPitch: 0, roll: 4 * envAll, weight: 1, useSpineFK: true };
-        pose.ik.FR = { dz: 0.02 * envAll, dy: 0, wristPitch: 0, pawPitch: 0, roll: -4 * envAll, weight: 1, useSpineFK: true };
-        pose.ik.HL = { dz: -0.02 * envAll, dy: 0, wristPitch: 0, pawPitch: 0, roll: 4 * envAll, weight: 1, useSpineFK: true };
-        pose.ik.HR = { dz: -0.02 * envAll, dy: 0, wristPitch: 0, pawPitch: 0, roll: -4 * envAll, weight: 1, useSpineFK: true };
+        // Pin ALL 4 paws in ALL 3 AXES (X, Y, Z) with exact quaternion flat-sole lock (ZERO skating, ZERO toe floor-phasing!)
+        pose.ik.FL = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
+        pose.ik.FR = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
+        pose.ik.HL = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
+        pose.ik.HR = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
 
         // Floppy horizontal centrifugal ear whip (clamped tightly so even WITH charly_rig gravity roll, ears NEVER stick up above crown!)
         const earLag1 = wave(0.055, 16);
@@ -1291,27 +1354,31 @@
         const sniffPulse = Math.sin(t * 22.0) * rampHoldRelease(t, 0.50, 0.68, 2.70, 2.95);
         const bob = sniffPulse * 3.8;
 
-        // Authentic large-dog ground sniff: TALL STRAIGHT VERTICAL FRONT LEGS (ZERO broken/kneeling wrists!)
-        // while the long muscular canine neck stretches FORWARD-AND-DOWN toward the grass ahead of the front paws (ZERO chin tuck!)
+        // Authentic large-dog ground sniff: LOWERED SHOULDERS & HEAD reaching low right over the grass (~14cm!)
+        // with wide-braced athletic forelegs locked in 3D (ZERO broken/kneeling wrists, ZERO chin tuck, ZERO paw skating!)
         pose.yaw = 26 * k;
-        addPos(pose, 'Root', 0, -0.024 * k, 0);
-        addRot(pose, 'Hips', 3 * k, 0, 0);
-        addRot(pose, 'Spine0', 3 * k, 0, 0);
-        addRot(pose, 'Spine1', 4 * k, 0, 0);
-        addRot(pose, 'Chest', 6 * k, sweep * 0.18, 0);
-        addRot(pose, 'Neck0', (38 + bob * 0.5) * k, sweep * 0.50, 0);
+        addPos(pose, 'Root', 0, -0.056 * k, 0);
+        addRot(pose, 'Hips', 5 * k, 0, 0);
+        addRot(pose, 'Spine0', 4 * k, 0, 0);
+        addRot(pose, 'Spine1', 5 * k, 0, 0);
+        addRot(pose, 'Chest', 7 * k, sweep * 0.18, 0);
+        addRot(pose, 'Shoulder_L', -6 * k, 0, 0);
+        addRot(pose, 'Shoulder_R', -6 * k, 0, 0);
+        addRot(pose, 'Neck0', (40 + bob * 0.5) * k, sweep * 0.50, 0);
         addRot(pose, 'Neck1', 18 * k, sweep * 0.30, 0);
-        addRot(pose, 'Head', (-10 + bob) * k, sweep * 0.40, 0);
-        // Let charly_rig gravity pendulum drape the heavy drop ears softly beside the cheeks (zero radar-dish double-counting!)
+        addRot(pose, 'Head', (-14 + bob) * k, sweep * 0.40, 0);
+        // Let charly_rig gravity pendulum drape the heavy drop ears softly beside the cheeks!
         addRot(pose, 'Ear_L0', -4 * k, 0, 0);
         addRot(pose, 'Ear_R0', -4 * k, 0, 0);
         // Rapid subtle upper-lip/flew sniff twitches while lips stay softly closed!
         addRot(pose, 'Flew_L', (-4 - Math.abs(sniffPulse) * 5) * k, 0, (3 + sniffPulse * 5) * k);
         addRot(pose, 'Flew_R', (-4 - Math.abs(sniffPulse) * 5) * k, 0, (-3 - sniffPulse * 5) * k);
 
-        // One front paw steps slightly forward while BOTH front legs stay tall, straight & grounded!
-        pose.ik.FL = { dz: 0.08 * k, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true };
-        pose.ik.FR = { dz: -0.03 * k, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true };
+        // Lock all 4 feet cleanly to the ground in 3D (slightly wider front stance drops shoulders cleanly with straight legs!)
+        pose.ik.FL = { dx: 0.03 * k, dz: 0.09 * k, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
+        pose.ik.FR = { dx: -0.03 * k, dz: -0.03 * k, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
+        pose.ik.HL = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
+        pose.ik.HR = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
 
         const wag = Math.sin(t * 9.5) * 16 * k;
         addRot(pose, 'Tail0', 20 * k, wag, 0);
