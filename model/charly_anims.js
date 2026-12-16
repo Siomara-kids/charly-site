@@ -1167,34 +1167,36 @@
         }
 
         if (down > 0.001) {
-          // PHOTO-MATCHED BIG-DOG SPHINX SLEEP (matching sleep_sphinx.jpg!):
-          //   - Forearms stretch forward cleanly flat on the grass (dz=0.59, dx=±0.08), keeping elbows high & safe (elY >= +40mm)
-          //     while the entire chest, neck, and head settle ALL THE WAY DOWN so Charly's CHIN & CHEEK genuinely rest
-          //     FLAT ON THE GROUND between his outstretched front paws (Chin minZ ~ +10..25mm, ZERO float & ZERO clipping!)
-          addPos(pose, 'Root', 0, 0.100 * down, 0);
-          addRot(pose, 'Hips', 42 * down, 0, 0);
-          addRot(pose, 'Spine0', (3 + sleepBreath * 1.2) * down, 0, 0);
-          addRot(pose, 'Spine1', (6 + sleepBreath * 1.2) * down, 0, 0);
-          addRot(pose, 'Chest', (2 - sleepBreath * 1.3) * down, 0, 0);
-          // Stretch Neck0 forward-down & level Head horizontally so chin rests directly ON TOP of parallel flat front paws!
-          addRot(pose, 'Neck0', 64 * down, 0, 0);
-          addRot(pose, 'Neck1', 10 * down, 0, 0);
-          addRot(pose, 'Head', (-118 + sleepBreath * 0.8) * down, 6 * down, 12 * down);
+          // TRUE GROUNDED BIG-DOG SPHINX SLEEP:
+          //   - Entire body (butt/pelvis, belly/sternum, chest, elbows, forearms, front paws,
+          //     folded thighs, hocks, hind paws, neck, chin & tail) rests genuinely FLAT ON THE FLOOR (Y = 0.000)!
+          //   - Hips ~280mm & Chest ~340mm match exact canine pelvis-vs-ribcage depth so BOTH butt & sternum
+          //     contact Y = 0.000 cleanly with ZERO floating air gap, ZERO elbow/rib sinking, and ZERO shell rib-poke!
+          addPos(pose, 'Root', 0, -0.038 * down, 0);
+          addRot(pose, 'Hips', 37.5 * down, 0, 0);
+          addRot(pose, 'Spine0', (2 + sleepBreath * 0.8) * down, 0, 0);
+          addRot(pose, 'Spine1', (2 + sleepBreath * 0.8) * down, 0, 0);
+          addRot(pose, 'Chest', (-14 - sleepBreath * 1.0) * down, 0, 0);
+          // Neck slopes smoothly down onto the floor & head rests horizontally directly ON TOP of parallel flat front paws!
+          addRot(pose, 'Neck0', 82 * down, 0, 0);
+          addRot(pose, 'Neck1', 18 * down, 0, 0);
+          addRot(pose, 'Head', (-126 + sleepBreath * 0.6) * down, 6 * down, 12 * down);
           addRot(pose, 'Ear_L0', 8 * down, 0, 10 * down);
           addRot(pose, 'Ear_R0', 8 * down, 0, -10 * down);
 
-          // Front forearms stretched neatly PARALLEL forward flat on Y = 0 right beneath Charly's resting chin!
-          pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.56, down), dy: 0.0, absWristAngle: lerp(-10, -84, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
-          pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.56, down), dy: 0.0, absWristAngle: lerp(-10, -84, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
-          pose.ik.HL = { dz: lerp(0.44, 0.34, down), dy: 0.008, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 4, down), roll: lerp(7, 2, down), weight: 1.0, useSpineFK: true };
-          pose.ik.HR = { dz: lerp(0.44, 0.34, down), dy: 0.008, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -4, down), roll: lerp(-7, -2, down), weight: 1.0, useSpineFK: true };
+          // Front elbows, forearms & paws stretched neatly PARALLEL and FLAT on Y = 0 right beneath resting chin!
+          pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.65, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.65, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+          // Hind legs tucked low alongside the flanks with ENTIRE hind foot (hock + metatarsus + paw) FLAT on Y = 0!
+          pose.ik.HL = { dz: lerp(0.44, 0.44, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 15, down), roll: lerp(7, 6, down), weight: 1.0, useSpineFK: true };
+          pose.ik.HR = { dz: lerp(0.44, 0.44, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -15, down), roll: lerp(-7, -6, down), weight: 1.0, useSpineFK: true };
 
-          // Keep tail relaxed cleanly ON TOP of the grass (Tail4 Y >= +30mm -> ZERO floor penetration!)
-          addRot(pose, 'Tail0', -40 * down, 34 * down, 0);
-          addRot(pose, 'Tail1', -10 * down, 24 * down, 0);
-          addRot(pose, 'Tail2', -2 * down, 14 * down, 0);
-          addRot(pose, 'Tail3',  4 * down, 8 * down, 0);
-          addRot(pose, 'Tail4',  6 * down, 4 * down, 0);
+          // Tail sweeps gently out & sideways around the grounded thigh, resting relaxed ON TOP of the floor!
+          addRot(pose, 'Tail0', -34 * down, 38 * down, 0);
+          addRot(pose, 'Tail1',  -8 * down, 26 * down, 0);
+          addRot(pose, 'Tail2',   0 * down, 18 * down, 0);
+          addRot(pose, 'Tail3',   4 * down, 12 * down, 0);
+          addRot(pose, 'Tail4',   6 * down,  6 * down, 0);
 
           setMorph(pose, 'blink_L', 1.0 * down);
           setMorph(pose, 'blink_R', 1.0 * down);
