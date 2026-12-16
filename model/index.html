@@ -100,6 +100,14 @@
 
   <div class="side">
     <div class="sec">
+      <h3>Head &amp; Neck Proportions (A/B Compare)</h3>
+      <div class="btns">
+        <button id="propOrig" class="active">Original (1:1)</button>
+        <button id="propCompact">Smaller Head (-15%)</button>
+      </div>
+    </div>
+
+    <div class="sec">
       <h3>Camera Presets (Synced)</h3>
       <div class="btns">
         <button id="cam34">3/4 View</button>
@@ -180,11 +188,33 @@
   </div>
 </div>
 
-<script src="charly_anims.js?v=50"></script>
-<script src="charly_rig.js?v=50"></script>
+<script src="charly_anims.js?v=51"></script>
+<script src="charly_rig.js?v=51"></script>
 <script>
 const vpReal = document.getElementById('vpReal'), cvReal = document.getElementById('cvReal'), hudReal = document.getElementById('hudReal');
 const vpSkel = document.getElementById('vpSkel'), cvSkel = document.getElementById('cvSkel'), hudSkel = document.getElementById('hudSkel');
+const urlParams = new URLSearchParams(location.search);
+let currentHeadMode = urlParams.get('head') === 'compact' ? 'compact' : 'orig';
+const MODEL_URLS = {
+  orig: {
+    real: 'models/charly_realistic.glb?v=51',
+    skel: 'models/charly_skeleton.glb?v=20',
+    titleReal: 'Realistic Charly (1:1 Meshy Fur + Real Eyes, Eyelids & TMJ Jaw)',
+    titleSkel: 'Anatomical Canine Skeleton + Translucent Flesh Shell (242 Bones · TurboSquid Style)',
+  },
+  compact: {
+    real: 'models/charly_realistic_compact_head.glb?v=51',
+    skel: 'models/charly_skeleton_compact_head.glb?v=51',
+    titleReal: 'Realistic Charly — Smaller Head & Neck (-15% Real-Life Proportions)',
+    titleSkel: 'Anatomical Canine Skeleton — Smaller Head & Neck (-15% Matched)',
+  },
+};
+if (currentHeadMode === 'compact') {
+  document.getElementById('propOrig').classList.remove('active');
+  document.getElementById('propCompact').classList.add('active');
+  vpReal.querySelector('.vp-title').textContent = MODEL_URLS.compact.titleReal;
+  vpSkel.querySelector('.vp-title').textContent = MODEL_URLS.compact.titleSkel;
+}
 
 function fitAll() {
   for (const [vp, cv] of [[vpReal, cvReal], [vpSkel, cvSkel]]) {
@@ -198,7 +228,7 @@ fitAll();
 window.addEventListener('resize', fitAll);
 
 const rigReal = new CharlyRig(cvReal, {
-  modelUrl: 'models/charly_realistic.glb?v=50',
+  modelUrl: MODEL_URLS[currentHeadMode].real,
   style: 'realistic',
   showGroundGrid: true,
   gridColor: [0.84, 0.94, 0.84],
@@ -213,7 +243,7 @@ const rigReal = new CharlyRig(cvReal, {
 rigReal.ready.catch((err) => { hudReal.textContent = 'Error: ' + (err.message || err); });
 
 const rigSkel = new CharlyRig(cvSkel, {
-  modelUrl: 'models/charly_skeleton.glb?v=20',
+  modelUrl: MODEL_URLS[currentHeadMode].skel,
   style: 'realistic',
   shellOpacity: 0.38,
   showGroundGrid: true,
@@ -229,6 +259,22 @@ const rigSkel = new CharlyRig(cvSkel, {
 rigSkel.ready.catch((err) => { hudSkel.textContent = 'Error: ' + (err.message || err); });
 
 const rigs = [rigReal, rigSkel];
+
+async function setHeadMode(mode) {
+  if (mode === currentHeadMode) return;
+  currentHeadMode = mode;
+  document.getElementById('propOrig').classList.toggle('active', mode === 'orig');
+  document.getElementById('propCompact').classList.toggle('active', mode === 'compact');
+  const cfg = MODEL_URLS[mode];
+  vpReal.querySelector('.vp-title').textContent = cfg.titleReal;
+  vpSkel.querySelector('.vp-title').textContent = cfg.titleSkel;
+  hudReal.textContent = 'Switching model...';
+  hudSkel.textContent = 'Switching skeleton...';
+  await Promise.all([rigReal.loadModel(cfg.real), rigSkel.loadModel(cfg.skel)]);
+  if (rigReal.paused) rigs.forEach((r) => r.renderFrame(0));
+}
+document.getElementById('propOrig').onclick = () => setHeadMode('orig');
+document.getElementById('propCompact').onclick = () => setHeadMode('compact');
 
 // Synchronized orbit & zoom on either viewport
 for (const vp of [vpReal, vpSkel]) {
