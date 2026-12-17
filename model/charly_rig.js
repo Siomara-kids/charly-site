@@ -121,14 +121,15 @@
     return out;
   }
   function quatFromEulerXYZ(out, rxDeg, ryDeg, rzDeg) {
+    // True intrinsic XYZ (qX * qY * qZ) — exact match to charly_anims.js _qEulerXYZ / _qToEulerXYZ!
     const hx = (rxDeg * DEG) * 0.5, hy = (ryDeg * DEG) * 0.5, hz = (rzDeg * DEG) * 0.5;
     const cx = Math.cos(hx), sx = Math.sin(hx);
     const cy = Math.cos(hy), sy = Math.sin(hy);
     const cz = Math.cos(hz), sz = Math.sin(hz);
     out[0] = sx * cy * cz + cx * sy * sz;
     out[1] = cx * sy * cz - sx * cy * sz;
-    out[2] = cx * cy * sz - sx * sy * cz;
-    out[3] = cx * cy * cz + sx * sy * sz;
+    out[2] = cx * cy * sz + sx * sy * cz;
+    out[3] = cx * cy * cz - sx * sy * sz;
     return out;
   }
   function vec3TransformQuat(out, v, q) {
