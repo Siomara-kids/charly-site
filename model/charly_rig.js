@@ -635,10 +635,10 @@
         col = base * (hemi * 0.50 + sun + fill) * floorAO;
 
         if (furMask > 0.01) {
-          // Luminous sunlit Maremma double-coat velvet sheen & warm backlit grazing fur rim (NEVER washes out black nose/eyes!)
-          float velvet = pow(1.0 - ndv, 1.85) * (0.38 + 0.62 * wrap);
-          float halo   = pow(1.0 - ndv, 3.6) * (0.45 + 0.55 * max(0.0, N.y * 0.5 + 0.5));
-          col += (vec3(0.13, 0.125, 0.112) * velvet + vec3(0.15, 0.145, 0.132) * halo) * furMask;
+          // Luminous sunlit Maremma double-coat velvet sheen & warm backlit grazing fur rim (NEVER blows out armpits/fur to flat white!)
+          float velvet = pow(1.0 - ndv, 2.0) * (0.34 + 0.66 * wrap);
+          float halo   = pow(1.0 - ndv, 3.8) * (0.35 + 0.65 * max(0.0, N.y * 0.5 + 0.5));
+          col += (vec3(0.095, 0.092, 0.084) * velvet + vec3(0.105, 0.102, 0.094) * halo) * furMask;
         }
         if (uIsFur == 0 && base.r > base.b * 1.25 && uGlossyNose == 1) {
           // Subtle warm subsurface translucency on wet pink tongue & gums
@@ -654,6 +654,9 @@
           float fresWet   = pow(1.0 - ndv, 3.2) * 0.14;
           col += (vec3(1.0, 0.99, 0.97) * specSharp + vec3(0.88, 0.92, 0.98) * (specBroad + fresWet)) * wetAmt;
         }
+        // Soft highlight shoulder prevents white fur from ever clipping into a flat #FFFFFF glowing patch!
+        vec3 over = max(vec3(0.0), col - vec3(0.86));
+        col = min(col, vec3(0.86)) + over / (vec3(1.0) + over * 4.5);
       }
 
       col = clamp(col, 0.0, 1.0);
