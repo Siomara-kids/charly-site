@@ -403,6 +403,8 @@
               furFlex[vi * 4 + 2] = (cRaw[vi * cComp + 2] || 0) * cNorm;
               furFlex[vi * 4 + 3] = cComp >= 4 ? (cRaw[vi * cComp + 3] || 0) * cNorm : 1.0;
             }
+          } else {
+            for (let vi = 0; vi < vCount; vi++) furFlex[vi * 4 + 3] = 1.0;
           }
           const indices = readAccessor(gltf, bin, p.indices);
 
@@ -469,6 +471,7 @@
     out vec3 vWorldPos;
     out vec3 vWorldNorm;
     out vec2 vUV;
+    out float vSkyVis;
 
     void main() {
       mat4 skinM =
@@ -515,6 +518,7 @@
       vWorldPos = worldPos.xyz;
       vWorldNorm = worldNorm;
       vUV = aUV;
+      vSkyVis = aFurFlex.a;
       gl_Position = uViewProj * worldPos;
     }
   `;
@@ -524,6 +528,7 @@
     in vec3 vWorldPos;
     in vec3 vWorldNorm;
     in vec2 vUV;
+    in float vSkyVis;
 
     uniform vec4 uBaseColor;
     uniform sampler2D uTex;
@@ -627,17 +632,24 @@
         float furMask = uIsFur == 1 ? (uHasTex == 1 ? smoothstep(0.14, 0.34, texLum) : 1.0) : 0.0;
         float wetBlack = (uIsFur == 1 && uHasTex == 1) ? (1.0 - smoothstep(0.06, 0.22, texLum)) : 0.0;
 
-        vec3 hemi = mix(vec3(0.70, 0.69, 0.65), vec3(0.99, 1.00, 1.03), N.y * 0.5 + 0.5);
-        vec3 sun  = vec3(1.05, 1.01, 0.96) * wrap * 0.64;
-        vec3 fill = vec3(0.82, 0.89, 0.98) * max(0.0, (dot(N, L2) + 0.32) / 1.32) * 0.24;
+        // Physical 3D BVH self-shadowing (vSkyVis from COLOR_0.a): blocks direct overhead sunlight & sky glow
+        // from shining through Charly's solid chest/ribcage into deep armpits (0.04..0.20) while keeping
+        // outer shoulders (0.47+), flanks, back & head at 100% full sunlit Maremma brightness!
+        float skyAO = clamp(vSkyVis, 0.0, 1.0);
+        float sunVis = smoothstep(0.12, 0.38, skyAO);
+        float cavAO = mix(0.72, 1.0, smoothstep(0.04, 0.35, skyAO));
+
+        vec3 hemi = mix(vec3(0.66, 0.65, 0.62), vec3(0.99, 1.00, 1.03), (N.y * 0.5 + 0.5) * (0.16 + 0.84 * sunVis));
+        vec3 sun  = vec3(1.05, 1.01, 0.96) * wrap * 0.64 * (0.06 + 0.94 * sunVis);
+        vec3 fill = vec3(0.82, 0.89, 0.98) * max(0.0, (dot(N, L2) + 0.32) / 1.32) * 0.24 * (0.35 + 0.65 * sunVis);
         // Subtle contact AO near floor plane Y = 0.000 so paws, hocks & sitting butt feel genuinely grounded
         float floorAO = mix(0.84, 1.0, smoothstep(0.0, 0.075, vWorldPos.y));
-        col = base * (hemi * 0.50 + sun + fill) * floorAO;
+        col = base * (hemi * 0.50 + sun + fill) * floorAO * cavAO;
 
         if (furMask > 0.01) {
-          // Luminous sunlit Maremma double-coat velvet sheen & warm backlit grazing fur rim (NEVER blows out armpits/fur to flat white!)
-          float velvet = pow(1.0 - ndv, 2.0) * (0.34 + 0.66 * wrap);
-          float halo   = pow(1.0 - ndv, 3.8) * (0.35 + 0.65 * max(0.0, N.y * 0.5 + 0.5));
+          // Luminous sunlit Maremma double-coat velvet sheen & warm backlit grazing fur rim (physically occluded inside armpits!)
+          float velvet = pow(1.0 - ndv, 2.0) * (0.34 + 0.66 * wrap) * (0.10 + 0.90 * sunVis);
+          float halo   = pow(1.0 - ndv, 3.8) * (0.35 + 0.65 * max(0.0, N.y * 0.5 + 0.5)) * (0.06 + 0.94 * sunVis);
           col += (vec3(0.095, 0.092, 0.084) * velvet + vec3(0.105, 0.102, 0.094) * halo) * furMask;
         }
         if (uIsFur == 0 && base.r > base.b * 1.25 && uGlossyNose == 1) {
