@@ -724,13 +724,19 @@
       }
     }
 
-    // Floppy ears & upper mouth flaps (flews) bounce out of phase with torso bob (and stream back in gallop!)
-    const earB = Math.sin(p * TAU * pr.bobFreq - 0.85) * pr.earBounce;
+    // Floppy ears & upper mouth flaps (flews) bounce strictly OUTSIDE the head (ZERO inward skull phasing!)
+    // Outward-rectified cascading floppy wave across Ear_0 -> Ear_1 -> Ear_2 (matching real sprinting dog & skeleton!)
+    const earOut0 = 0.5 + 0.5 * Math.sin(p * TAU * pr.bobFreq - 0.85);
+    const earOut1 = 0.5 + 0.5 * Math.sin(p * TAU * pr.bobFreq - 1.25);
+    const earOut2 = 0.5 + 0.5 * Math.sin(p * TAU * pr.bobFreq - 1.65);
     const streamBack = mode === 'run' ? 20 : (mode === 'trot' ? 7 : 0);
-    addRot(pose, 'Ear_L0', streamBack * w, 0, (4 + earB) * w);
-    addRot(pose, 'Ear_L1', streamBack * 0.5 * w, 0, earB * 0.75 * w);
-    addRot(pose, 'Ear_R0', streamBack * w, 0, (-4 - earB) * w);
-    addRot(pose, 'Ear_R1', streamBack * 0.5 * w, 0, -earB * 0.75 * w);
+    const baseOut = mode === 'run' ? 11 : (mode === 'trot' ? 4.5 : 1.5);
+    addRot(pose, 'Ear_L0', streamBack * w, 0, (baseOut + earOut0 * pr.earBounce * 1.10) * w);
+    addRot(pose, 'Ear_L1', streamBack * 0.45 * w, 0, (baseOut * 0.40 + earOut1 * pr.earBounce * 0.90) * w);
+    addRot(pose, 'Ear_L2', streamBack * 0.25 * w, 0, (earOut2 * pr.earBounce * 0.80) * w);
+    addRot(pose, 'Ear_R0', streamBack * w, 0, -(baseOut + earOut0 * pr.earBounce * 1.10) * w);
+    addRot(pose, 'Ear_R1', streamBack * 0.45 * w, 0, -(baseOut * 0.40 + earOut1 * pr.earBounce * 0.90) * w);
+    addRot(pose, 'Ear_R2', streamBack * 0.25 * w, 0, -(earOut2 * pr.earBounce * 0.80) * w);
     if (mode === 'run' || mode === 'trot') {
       const fAmp = mode === 'run' ? 14 : 5;
       const fWave = Math.sin(p * TAU * pr.bobFreq - 0.55) * fAmp;
@@ -799,7 +805,7 @@
     },
 
     run: {
-      category: 'locomotion', label: 'Run', duration: 1.76, loop: true, strideDuration: 0.44,
+      category: 'locomotion', label: 'Running', duration: 1.76, loop: true, strideDuration: 0.44,
       evaluate(t, opts = {}) {
         const pose = emptyPose();
         const yaw = opts.facingYaw != null ? opts.facingYaw : 82;
@@ -1085,7 +1091,7 @@
 
         for (const side of ['L', 'R']) {
           const s = side === 'L' ? 1 : -1;
-          addRot(pose, `Ear_${side}0`, 22 * air, 0, s * (22 * air - 6 * squash));
+          addRot(pose, `Ear_${side}0`, 22 * air, 0, s * Math.max(2 * air, 22 * air - 4 * squash));
           addRot(pose, `Ear_${side}1`, 12 * air, 0, s * 16 * air);
         }
         addRot(pose, 'Flew_L', -7 * air, 0, 8 * air);
@@ -1134,8 +1140,8 @@
           weight: 1.0, useSpineFK: true,
         };
 
-        addRot(pose, 'Ear_L0', 14 * k, 0, -10 * k);
-        addRot(pose, 'Ear_R0', 14 * k, 0, 10 * k);
+        addRot(pose, 'Ear_L0', 14 * k, 0, 5 * k);
+        addRot(pose, 'Ear_R0', 14 * k, 0, -5 * k);
         setMorph(pose, 'sleepy_eyes', 0.85 * k);
         setMorph(pose, 'mouth_sad', 0.65 * k);
         setMorph(pose, 'blush', 1.0 * k);
@@ -1406,15 +1412,15 @@
         pose.ik.HL = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
         pose.ik.HR = { dx: 0.0, dz: 0.0, dy: 0, wristPitch: 0, pawPitch: 0, weight: 1, useSpineFK: true, lockWorldX: true };
 
-        // Floppy horizontal centrifugal ear whip matching real shaking Golden Retriever (wide horizontal flare, NEVER crown flip!)
+        // Floppy horizontal centrifugal ear whip matching real shaking Golden Retriever (strictly OUTSIDE skull!)
         const earLag1 = wave(0.055, 22);
         const earLag2 = wave(0.085, 22);
-        addRot(pose, 'Ear_L0', 10 * envAll, 0, clamp(24 * envAll + earLag1, -8, 46));
-        addRot(pose, 'Ear_L1', 6 * envAll, 0, clamp(10 * envAll + earLag2 * 0.70, -14, 28));
-        addRot(pose, 'Ear_L2', 0, 0, clamp(earLag2 * 0.60, -14, 20));
-        addRot(pose, 'Ear_R0', 10 * envAll, 0, clamp(-24 * envAll + earLag1, -46, 8));
-        addRot(pose, 'Ear_R1', 6 * envAll, 0, clamp(-10 * envAll + earLag2 * 0.70, -28, 14));
-        addRot(pose, 'Ear_R2', 0, 0, clamp(earLag2 * 0.60, -20, 14));
+        addRot(pose, 'Ear_L0', 10 * envAll, 0, clamp(24 * envAll + earLag1, 4 * envAll, 48));
+        addRot(pose, 'Ear_L1', 6 * envAll, 0, clamp(10 * envAll + earLag2 * 0.70, 2 * envAll, 32));
+        addRot(pose, 'Ear_L2', 0, 0, clamp(4 * envAll + earLag2 * 0.60, 0, 24));
+        addRot(pose, 'Ear_R0', 10 * envAll, 0, clamp(-24 * envAll + earLag1, -48, -4 * envAll));
+        addRot(pose, 'Ear_R1', 6 * envAll, 0, clamp(-10 * envAll + earLag2 * 0.70, -32, -2 * envAll));
+        addRot(pose, 'Ear_R2', 0, 0, clamp(-4 * envAll + earLag2 * 0.60, -24, 0));
 
         // Independent fleshy upper lip flaps (flews) whipping out of phase while mouth stays softly covered (Jaw 3°)!
         const flewFlap = wave(0.04, 18);
@@ -1575,8 +1581,8 @@
         addRot(pose, 'Head', 4 * k, shake * 26, -shake * 6);
         addRot(pose, 'Brow_L', 0, 0, -12 * k);
         addRot(pose, 'Brow_R', 0, 0, 12 * k);
-        addRot(pose, 'Ear_L0', 0, 0, -6 * k + shake * 14);
-        addRot(pose, 'Ear_R0', 0, 0, 6 * k + shake * 14);
+        addRot(pose, 'Ear_L0', 0, 0, Math.max(0, 4 * k + shake * 12));
+        addRot(pose, 'Ear_R0', 0, 0, Math.min(0, -4 * k + shake * 12));
         setMorph(pose, 'mouth_sad', 0.45 * k);
         return pose;
       },

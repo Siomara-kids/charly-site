@@ -1314,15 +1314,15 @@
       this._furShakeVal = Math.max(0, this._stepSpring(this.springs.furShake, shakeEnergy, rawDt, 92, 7.0));
       this._furFlutterVal = Math.max(0.12, this._stepSpring(this.springs.furFlutter, flutTgt, rawDt, 48, 7.5));
 
-      // True 2-stage cascading floppy canine ear physics:
-      //   - Mid ear (Ear_1) bends softly with bounce, head roll & pitch inertia
-      //   - Ear tip (Ear_2) lags & curls flexibly behind Mid ear -> soft deformable flop, NOT a rigid flap!
-      const tEarL = clamp(-vy * 22 + vRoll * 0.24 - vYaw * 0.08, -14, 36);
-      const tEarR = clamp(-vy * 22 - vRoll * 0.24 + vYaw * 0.08, -14, 36);
+      // True 2-stage cascading floppy canine ear physics (strictly OUTSIDE skull/cheek — ZERO inward phasing!):
+      //   - Mid ear (Ear_1) lifts softly outward with bounce, head roll & pitch inertia
+      //   - Ear tip (Ear_2) lags & curls flexibly outward behind Mid ear -> soft deformable flop on the OUTSIDE!
+      const tEarL = clamp(-vy * 22 + vRoll * 0.24 - vYaw * 0.08, 0, 38);
+      const tEarR = clamp(-vy * 22 - vRoll * 0.24 + vYaw * 0.08, 0, 38);
       const eL1 = this._stepSpring(this.springs.earL1, tEarL, rawDt, 82, 6.2);
-      const eL2 = this._stepSpring(this.springs.earL2, eL1 * 1.20 - this.springs.earL1.v * 0.065, rawDt, 54, 4.8);
+      const eL2 = this._stepSpring(this.springs.earL2, eL1 * 1.15 - this.springs.earL1.v * 0.055, rawDt, 54, 4.8);
       const eR1 = this._stepSpring(this.springs.earR1, tEarR, rawDt, 82, 6.2);
-      const eR2 = this._stepSpring(this.springs.earR2, eR1 * 1.20 - this.springs.earR1.v * 0.065, rawDt, 54, 4.8);
+      const eR2 = this._stepSpring(this.springs.earR2, eR1 * 1.15 - this.springs.earR1.v * 0.055, rawDt, 54, 4.8);
       const tPitch = clamp(-vPitch * 0.22 + (pose.groundSpeed || 0) * 4.4 + vy * 14, -24, 28);
       const eP1 = this._stepSpring(this.springs.earPitch1, tPitch, rawDt, 70, 5.8);
       const eP2 = this._stepSpring(this.springs.earPitch2, eP1 * 1.15 - this.springs.earPitch1.v * 0.06, rawDt, 48, 4.5);
@@ -1337,13 +1337,13 @@
       const flewR = this._stepSpring(this.springs.flewR, tFlewR, rawDt, 68, 5.2);
       const flewP = this._stepSpring(this.springs.flewPitch, tFlewP, rawDt, 64, 5.4);
 
-      // Apply cascading floppy flex across Ear_0 (gentle root lift), Ear_1 (mid bend), Ear_2 (whipping tip!)
-      addR('Ear_L0', eP1 * 0.22, 0, Math.max(-2, eL1 * 0.28));
-      addR('Ear_L1', eP1 * 0.55, 0, Math.max(-5, eL1 * 0.72));
-      addR('Ear_L2', eP2 * 0.65, 0, clamp(eL2 * 0.85, -18, 34));
-      addR('Ear_R0', eP1 * 0.22, 0, Math.min(2, -eR1 * 0.28));
-      addR('Ear_R1', eP1 * 0.55, 0, Math.min(5, -eR1 * 0.72));
-      addR('Ear_R2', eP2 * 0.65, 0, clamp(-eR2 * 0.85, -34, 18));
+      // Apply cascading floppy flex strictly outward across Ear_0 -> Ear_1 -> Ear_2 (NEVER negative into head!)
+      addR('Ear_L0', eP1 * 0.22, 0, Math.max(0, eL1 * 0.30));
+      addR('Ear_L1', eP1 * 0.55, 0, Math.max(0, eL1 * 0.72));
+      addR('Ear_L2', eP2 * 0.65, 0, clamp(eL2 * 0.85, 0, 34));
+      addR('Ear_R0', eP1 * 0.22, 0, Math.min(0, -eR1 * 0.30));
+      addR('Ear_R1', eP1 * 0.55, 0, Math.min(0, -eR1 * 0.72));
+      addR('Ear_R2', eP2 * 0.65, 0, clamp(-eR2 * 0.85, -34, 0));
       // Independent fleshy upper lip flap (flew) inertia (safe no-op on models without Flew_L/R)
       addR('Flew_L', flewP * 0.45 - Math.max(0, flewL) * 0.22, 0, flewL * 0.85);
       addR('Flew_R', flewP * 0.45 - Math.max(0, flewR) * 0.22, 0, -flewR * 0.85);
@@ -1424,6 +1424,25 @@
       if (fo.tongueOut) {
         pose._tongueExt = Math.max(pose._tongueExt || 0, clamp(fo.tongueOut / 36, 0, 1));
       }
+      // SOLID-SKULL COLLISION-FREE EAR PHYSICS ENFORCER:
+      //   - Real canine ears CANNOT pass inward through the skull, cheek, or neck ruff!
+      //   - At rest (pitch=0): ears hang flush outside the cheek (roll >= 0 on L, <= 0 on R).
+      //   - When streaming back (run/jump) or swinging forward (sniff): enforce proportional outward clearance
+      //     so the ears glide cleanly OUTSIDE the wider neck ruff & temple with ZERO head penetration!
+      for (const side of ['L', 'R']) {
+        const s = side === 'L' ? 1 : -1;
+        const r0 = pose.rot[`Ear_${side}0`];
+        const r1 = pose.rot[`Ear_${side}1`];
+        const r2 = pose.rot[`Ear_${side}2`];
+        const rx0 = r0 ? r0[0] : 0;
+        const rx1 = r1 ? r1[0] : 0;
+        const minOut0 = Math.min(18, Math.abs(rx0) * 0.42);
+        const minOut1 = Math.min(10, Math.abs(rx0 + rx1) * 0.16);
+        if (r0) r0[2] = s > 0 ? Math.max(minOut0, r0[2]) : Math.min(-minOut0, r0[2]);
+        if (r1) r1[2] = s > 0 ? Math.max(minOut1, r1[2]) : Math.min(-minOut1, r1[2]);
+        if (r2) r2[2] = s > 0 ? Math.max(0, r2[2]) : Math.min(0, r2[2]);
+      }
+
       // SOLID-BODY COLLISION-FREE TONGUE PHYSICS ENFORCER:
       //   - A real tongue CANNOT pass through closed jaws, lower incisors, or the chin!
       //   - When Jaw < 10 deg: tongue stays 100% tucked inside the lower dental arch (0 phasing!)
