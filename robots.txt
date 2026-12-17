@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /clip/
 
 Sitemap: https://charly.work/sitemap.xml
