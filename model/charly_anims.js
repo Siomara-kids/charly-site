@@ -257,10 +257,10 @@
       const pawX = paw[0] + (target.dx || 0) * bodyScale;
       const lowX = pawX + (low[0] - paw[0]);
       const tx = lowX - topX;
-      const ty = Math.max(0.08, topY - lowY);
+      const ty = Math.max(0.025, topY - lowY);
       const rx0 = low[0] - top[0];
       // Exact closed-form solution for Rz(abduct) * [rx0, -V] = [tx, -ty] -> 0.000mm drift in X, Y, Z!
-      const V = Math.sqrt(Math.max(0.0064, tx * tx + ty * ty - rx0 * rx0));
+      const V = Math.sqrt(Math.max(0.0004, tx * tx + ty * ty - rx0 * rx0));
       abductDeg = (Math.atan2(tx, ty) - Math.atan2(rx0, V)) * RAD2DEG;
       dy = -V;
     }
@@ -576,7 +576,7 @@
         swingKickBackF: 0.028, swingReachFwdF: 0.095,
         bobAmp: 0.011, bobFreq: 2, baseDrop: -0.014,
         spinePitch: 1.2, spineFlex: 2.2, swayYaw: 1.8, rollAmp: 1.2,
-        headNod: 2.2, headPitch: 1.0, neckPitch: -4.0,
+        headNod: 2.2, headPitch: -11.5, neckPitch: 10.5, neck1Pitch: 5.0,
         tailLift: 9, tailWag: 9, earBounce: 5.5, pant: 0.0, smile: 0.22,
       },
       trot: {
@@ -590,7 +590,7 @@
         swingReachFwdF: 0.074,
         bobAmp: 0.017, bobFreq: 2, baseDrop: -0.028,
         spinePitch: 1.3, spineFlex: 2.0, swayYaw: 1.4, rollAmp: 0.9,
-        headNod: 2.0, headPitch: -9.5, neckPitch: 9.0,
+        headNod: 2.0, headPitch: -18.5, neckPitch: 16.5, neck1Pitch: 6.5,
         tailLift: 8, tailWag: 8, earBounce: 9.5, pant: 0.48, smile: 0.45,
       },
       run: {
@@ -607,7 +607,7 @@
         strideFwdHL: 0.200, strideBackHL: 0.210, strideFwdHR: 0.210, strideBackHR: 0.200, liftHH: 0.060, hockFold: 24,
         bobAmp: 0.049, bobFreq: 2, bobPhaseOff: -0.36, baseDrop: -0.072,
         spinePitch: 5.5, spineFlex: 35.2, swayYaw: 1.2, rollAmp: 1.1,
-        headNod: 2.0, headPitch: -38.0, neckPitch: 38.0,
+        headNod: 2.0, headPitch: -34.0, neckPitch: 34.0, neck1Pitch: 11.0,
         tailLift: 18, tailWag: 3, earBounce: 14, pant: 0.92, smile: 0.55,
       },
       sneak: {
@@ -655,12 +655,13 @@
       addRot(pose, 'Shoulder_R', evalScapulaPitch(p + pr.phases.FR, pr.dutyF, pr.scapulaAmp) * w, 0, 0);
     }
 
-    // Steady canine head stabilization on the horizon (in gallop & sneak, neck stretches forward horizontally in line with spine!)
+    // Steady canine head stabilization on the horizon (smooth natural flow from chest -> neck -> head!)
     const headNod = Math.sin(p * TAU * pr.bobFreq - 0.70) * pr.headNod;
     const gallopStretch = mode === 'run' ? Math.max(0, -Math.sin((p - 0.57) * TAU)) : 0;
-    addRot(pose, 'Neck0', (pr.neckPitch + gallopStretch * 10.0 + headNod * 0.55) * w, 0, 0);
-    if (mode === 'run') addRot(pose, 'Neck1', (12.0 + gallopStretch * 6.0) * w, 0, 0);
-    addRot(pose, 'Head', (pr.headPitch - gallopStretch * 14.0 - pitchWave * 0.35 + headNod) * w, 0, 0);
+    if (mode === 'run') addRot(pose, 'Chest', (4.5 + gallopStretch * 4.5) * w, 0, 0);
+    addRot(pose, 'Neck0', (pr.neckPitch + gallopStretch * 8.0 + headNod * 0.55) * w, 0, 0);
+    if (pr.neck1Pitch) addRot(pose, 'Neck1', (pr.neck1Pitch + gallopStretch * 4.0) * w, 0, 0);
+    addRot(pose, 'Head', (pr.headPitch - gallopStretch * 11.0 - pitchWave * 0.35 + headNod) * w, 0, 0);
     if (mode === 'sneak') {
       addRot(pose, 'Spine1', 3.0 * w, 0, 0);
       addRot(pose, 'Chest', 6.0 * w, 0, 0);
@@ -1173,36 +1174,39 @@
         }
 
         if (down > 0.001) {
-          // TRUE LOW-PROFILE GROUNDED BIG-DOG SPHINX SLEEP:
-          //   - Thoracic spine (Spine1 + Chest) pitches gently forward-down so the WITHERS & NECK BASE
-          //     drop low and flat (NO camel hump over shoulders, NO 90° neck cliff!), extending the entire
-          //     cervical spine & skull low and horizontally right onto the outstretched front paws!
-          //   - Pelvis/butt, belly/sternum, folded hind legs/hocks, elbows, forearms, chin & tail ALL rest on Y = 0!
-          addPos(pose, 'Root', 0, -0.118 * down, 0);
-          addRot(pose, 'Hips', 32 * down, 0, 0);
-          addRot(pose, 'Spine0', (3 + sleepBreath * 0.7) * down, 0, 0);
-          addRot(pose, 'Spine1', (5 + sleepBreath * 0.7) * down, 0, 0);
-          addRot(pose, 'Chest', (-1 - sleepBreath * 0.9) * down, 0, 0);
-          // Cervical spine extends smoothly & low from flat withers straight onto the outstretched front paws!
-          addRot(pose, 'Neck0', 56 * down, 0, 0);
-          addRot(pose, 'Neck1', 12 * down, 0, 0);
-          addRot(pose, 'Head', (-108 + sleepBreath * 0.6) * down, 6 * down, 12 * down);
-          addRot(pose, 'Ear_L0', 8 * down, 0, 10 * down);
-          addRot(pose, 'Ear_R0', 8 * down, 0, -10 * down);
+          // TRUE LOW-PROFILE GRAVITY-STRETCHED BIG-DOG SLEEP:
+          //   - Entire spine, thoracic ribcage, withers, neck & head yield fully to gravity, stretching
+          //     STRAIGHT AND FLAT along the floor with ZERO neck-base hump and ZERO sharp cervical bend!
+          //   - Scapulae (Shoulder_L/R) glide naturally upward & forward along the grounded ribcage (just like
+          //     a real dog lying flat on its elbows!), keeping UpperArm/ForeArm/Wrist/Paw cleanly ABOVE Y = 0!
+          addPos(pose, 'Root', 0, -0.105 * down, 0);
+          addRot(pose, 'Hips', 37.5 * down, 0, 0);
+          addRot(pose, 'Spine0', (3.5 + sleepBreath * 0.6) * down, 0, 0);
+          addRot(pose, 'Spine1', (5.5 + sleepBreath * 0.6) * down, 0, 0);
+          addRot(pose, 'Chest', (7.5 - sleepBreath * 0.8) * down, 0, 0);
+          // Natural canine scapular protraction/elevation when lying flat on elbows (keeps shoulder & elbow cleanly ABOVE Y = 0!)
+          addRot(pose, 'Shoulder_L', -44 * down, 0, 0);
+          addRot(pose, 'Shoulder_R', -44 * down, 0, 0);
+          // Neck flows straight, long, and completely flat out of the lowered withers right onto the floor!
+          addRot(pose, 'Neck0', 30 * down, 0, 0);
+          addRot(pose, 'Neck1', 5 * down, 0, 0);
+          addRot(pose, 'Head', (-88 + sleepBreath * 0.5) * down, 5 * down, 10 * down);
+          addRot(pose, 'Ear_L0', 6 * down, 0, 8 * down);
+          addRot(pose, 'Ear_R0', 6 * down, 0, -8 * down);
 
           // Front elbows, forearms & paws stretched neatly PARALLEL and FLAT on Y = 0 right beneath resting chin!
-          pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.66, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
-          pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.66, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.78, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.78, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
           // Hind legs tucked low alongside the grounded flanks with ENTIRE hind foot (hock + metatarsus + paw) FLAT on Y = 0!
           pose.ik.HL = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 18, down), roll: lerp(7, 6, down), weight: 1.0, useSpineFK: true };
           pose.ik.HR = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -18, down), roll: lerp(-7, -6, down), weight: 1.0, useSpineFK: true };
 
-          // Tail sweeps low & relaxed around the grounded thigh (no high loop over rump; stays cleanly on top of Y = 0!)
-          addRot(pose, 'Tail0', -24 * down, 42 * down, 0);
-          addRot(pose, 'Tail1',  -8 * down, 28 * down, 0);
-          addRot(pose, 'Tail2',   0 * down, 20 * down, 0);
-          addRot(pose, 'Tail3',   4 * down, 12 * down, 0);
-          addRot(pose, 'Tail4',   6 * down,  8 * down, 0);
+          // Tail sweeps low & relaxed around the grounded thigh (stays cleanly ON TOP of Y = 0 on both GLBs!)
+          addRot(pose, 'Tail0',  28 * down, 26 * down, -12 * down);
+          addRot(pose, 'Tail1',  12 * down, 20 * down, -10 * down);
+          addRot(pose, 'Tail2',   8 * down, 16 * down,  -8 * down);
+          addRot(pose, 'Tail3',   6 * down, 12 * down,  -6 * down);
+          addRot(pose, 'Tail4',   4 * down,  8 * down,  -4 * down);
 
           setMorph(pose, 'blink_L', 1.0 * down);
           setMorph(pose, 'blink_R', 1.0 * down);
@@ -1460,15 +1464,15 @@
         //     so the nose points DOWN & FORWARD right onto the grass blades (NEVER curled backward into chest!)
         pose.yaw = 26 * k;
         addPos(pose, 'Root', 0, -0.095 * k, 0);
-        addRot(pose, 'Hips', 6 * k, 0, 0);
-        addRot(pose, 'Spine0', 6 * k, 0, 0);
-        addRot(pose, 'Spine1', 7 * k, 0, 0);
-        addRot(pose, 'Chest', 10 * k, sweep * 0.14, 0);
-        addRot(pose, 'Shoulder_L', -10 * k, 0, 0);
-        addRot(pose, 'Shoulder_R', -10 * k, 0, 0);
-        addRot(pose, 'Neck0', (60 + bob * 0.5) * k, sweep * 0.42, 0);
-        addRot(pose, 'Neck1', 12 * k, sweep * 0.25, 0);
-        addRot(pose, 'Head', (-26 + bob) * k, sweep * 0.32, 0);
+        addRot(pose, 'Hips', 7 * k, 0, 0);
+        addRot(pose, 'Spine0', 7 * k, 0, 0);
+        addRot(pose, 'Spine1', 8 * k, 0, 0);
+        addRot(pose, 'Chest', 17 * k, sweep * 0.14, 0);
+        addRot(pose, 'Shoulder_L', -17 * k, 0, 0);
+        addRot(pose, 'Shoulder_R', -17 * k, 0, 0);
+        addRot(pose, 'Neck0', (48 + bob * 0.5) * k, sweep * 0.42, 0);
+        addRot(pose, 'Neck1', 14 * k, sweep * 0.25, 0);
+        addRot(pose, 'Head', (-28 + bob) * k, sweep * 0.32, 0);
         addRot(pose, 'Ear_L0', 8 * k, 0, 4 * k);
         addRot(pose, 'Ear_R0', 8 * k, 0, -4 * k);
         addRot(pose, 'Flew_L', (-4 - Math.abs(sniffPulse) * 5) * k, 0, (3 + sniffPulse * 5) * k);

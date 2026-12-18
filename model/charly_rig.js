@@ -486,24 +486,46 @@
       vec4 worldPos = uModel * skinnedPos;
       vec3 worldNorm = normalize(mat3(uModel) * skinnedNorm);
 
-      // Real-time 60fps secondary-motion fur physics on ALL protruding tufts (existing mane/belly/tail + new body locks!):
-      // Quadratic root-to-tip hinge (flex^2) keeps every tuft rooted seamlessly while tips sway, bounce, stream & whip!
+      // Real-time 60fps gravity-draped & fluid secondary-motion fur physics on ALL protruding tufts:
+      //   - True world-space gravity (0, -1, 0) projected tangent to the body surface so tufts drape DOWN
+      //     naturally in Sit, Stand, Walk, Running & Sleep (and dorsal back tufts lie flat — NEVER upright!)
+      //   - Fluid wind-drag streaming, stride/sit-up vertical inertia & traveling silky hair ripple!
       float flex = aFurFlex.r;
       if (flex > 0.005) {
         float phase = aFurFlex.g * 6.2831853;
-        float lenSc = 0.35 + 0.65 * aFurFlex.b;
-        float amp = flex * flex * lenSc;
-        float waveA = sin(uFurTime * 5.4 + phase + worldPos.z * 5.2);
-        float waveB = cos(uFurTime * 4.7 + phase * 1.37 + worldPos.x * 5.8);
-        float waveC = sin(uFurTime * 6.1 + phase * 0.83 + worldPos.y * 4.6);
-        vec3 flutter = vec3(waveA, waveB * 0.65, waveC) * (0.0024 + uFurFlutter * 0.0115);
-        vec3 radial = normalize(vec3(worldNorm.x, worldNorm.y * 0.35, worldNorm.z) + vec3(0.0, 0.001, 0.0));
-        vec3 disp = (uFurInertia + flutter + radial * uFurShake) * amp;
+        float lenSc = 0.42 + 0.58 * aFurFlex.b;
+        float amp = pow(flex, 1.55) * lenSc;
+
+        // 1) Physical world-space gravity drape (tangent-projected so fur NEVER penetrates into solid body!)
+        vec3 G = vec3(0.0, -1.0, 0.0);
+        float nDotG = dot(worldNorm, G); // = -worldNorm.y
+        vec3 gravTan = G - worldNorm * min(0.0, nDotG);
+        // Gently press upward-facing dorsal back/withers tuft tips flat downward so they never stand upright!
+        float upPress = smoothstep(0.18, 0.78, worldNorm.y);
+        vec3 gravDisp = gravTan * 0.040 + G * (0.017 * upPress);
+
+        // 2) Fluid multi-frequency traveling hair wave along body length & height (alive in walk, run & sit!)
+        float waveA = sin(uFurTime * 5.8 + phase + worldPos.z * 6.2 - worldPos.y * 3.8);
+        float waveB = cos(uFurTime * 4.9 + phase * 1.37 + worldPos.x * 6.4 + worldPos.z * 3.1);
+        float waveC = sin(uFurTime * 6.5 + phase * 0.83 + worldPos.y * 5.4 - worldPos.z * 4.2);
+        vec3 flutter = vec3(waveA, waveB * 0.72, waveC) * (0.0036 + uFurFlutter * 0.0190);
+
+        // 3) Combine world gravity drape + fluid inertia (running wind drag + sit-up/stride lag) + shake radial whip!
+        vec3 radial = normalize(vec3(worldNorm.x, worldNorm.y * 0.28, worldNorm.z) + vec3(0.0, 0.001, 0.0));
+        vec3 disp = (gravDisp + uFurInertia + flutter + radial * uFurShake) * amp;
+
+        // Solid-body skin-penetration guard: tufts drape smoothly over the outside, NEVER piercing into the torso!
+        float inward = dot(disp, worldNorm);
+        float maxIn = -(0.007 + 0.009 * upPress) * amp;
+        if (inward < maxIn) {
+          disp -= worldNorm * (inward - maxIn);
+        }
+
         float dLen = length(disp);
-        float maxD = 0.044 * amp;
+        float maxD = 0.084 * amp;
         if (dLen > maxD) disp *= (maxD / dLen);
         worldPos.xyz += disp;
-        worldNorm = normalize(worldNorm + disp * 4.5);
+        worldNorm = normalize(worldNorm + disp * 4.2);
       }
 
       if (uOutlineWidth > 0.0) {
@@ -1296,36 +1318,41 @@
       const headPitch = (pose.rot.Head && pose.rot.Head[0]) || 0;
       const headRoll = (pose.rot.Head && pose.rot.Head[2]) || 0;
       const curYaw = pose.yaw || 0;
+      const chestPitch = ((pose.rot.Hips && pose.rot.Hips[0]) || 0) + ((pose.rot.Chest && pose.rot.Chest[0]) || 0);
       const chestRoll = (pose.rot.Chest && pose.rot.Chest[2]) || 0;
       const vy = rawDt > 1e-4 ? (rootY - this.springs.prevRootY) / rawDt : 0;
       const vPitch = rawDt > 1e-4 ? (headPitch - this.springs.prevHeadPitch) / rawDt : 0;
       const vRoll = rawDt > 1e-4 ? (headRoll - this.springs.prevHeadRoll) / rawDt : 0;
       const vYaw = rawDt > 1e-4 ? (curYaw - this.springs.prevYaw) / rawDt : 0;
+      const vChestPitch = rawDt > 1e-4 ? (chestPitch - (this.springs.prevChestPitch || 0)) / rawDt : 0;
       const vChestRoll = rawDt > 1e-4 ? (chestRoll - this.springs.prevChestRoll) / rawDt : 0;
       this.springs.prevRootY = rootY;
       this.springs.prevHeadPitch = headPitch;
       this.springs.prevHeadRoll = headRoll;
       this.springs.prevYaw = curYaw;
+      this.springs.prevChestPitch = chestPitch;
       this.springs.prevChestRoll = chestRoll;
 
-      // Real-time 3D damped flexible-fur secondary-motion springs (drives ALL existing + new body fur tufts on GPU!):
-      if (rawDt > 0) this._furTime += rawDt * (1.0 + Math.min(2.2, (pose.groundSpeed || 0) * 0.45));
+      // Real-time 3D damped flexible-fur secondary-motion springs (fluid wind stream, sit-up/stride inertia & shake whip!):
+      if (rawDt > 0) this._furTime += rawDt * (1.05 + Math.min(2.8, (pose.groundSpeed || 0) * 0.55));
       const yawRad = curYaw * DEG;
       const fwdX = Math.sin(yawRad), fwdZ = Math.cos(yawRad);
       const rightX = Math.cos(yawRad), rightZ = -Math.sin(yawRad);
       const gSpd = pose.groundSpeed || 0;
-      const windDrag = clamp(gSpd * 0.0095, 0, 0.036);
-      const latWhip = clamp((-vRoll * 0.00024 - vChestRoll * 0.00045 - vYaw * 0.00014), -0.026, 0.026);
+      const windDrag = clamp(gSpd * 0.0155 + Math.max(0, -vChestPitch) * 0.00035, 0, 0.056);
+      const latWhip = clamp((-vRoll * 0.00036 - vChestRoll * 0.00068 - vYaw * 0.00022), -0.042, 0.042);
       const tFurX = -fwdX * windDrag + rightX * latWhip;
       const tFurZ = -fwdZ * windDrag + rightZ * latWhip;
-      const tFurY = clamp(-vy * 0.032 - 0.0042, -0.028, 0.030);
-      const shakeEnergy = clamp(Math.abs(vRoll) * 0.00014 + Math.abs(vChestRoll) * 0.00032 + Math.abs(vYaw) * 0.00009, 0, 0.028);
-      const flutTgt = clamp(0.16 + gSpd * 0.24 + shakeEnergy * 32.0 + Math.abs(vy) * 0.55, 0.16, 1.35);
-      this._furInertia[0] = this._stepSpring(this.springs.furX, tFurX, rawDt, 76, 6.2);
-      this._furInertia[1] = this._stepSpring(this.springs.furY, tFurY, rawDt, 84, 6.4);
-      this._furInertia[2] = this._stepSpring(this.springs.furZ, tFurZ, rawDt, 76, 6.2);
-      this._furShakeVal = Math.max(0, this._stepSpring(this.springs.furShake, shakeEnergy, rawDt, 92, 7.0));
-      this._furFlutterVal = Math.max(0.12, this._stepSpring(this.springs.furFlutter, flutTgt, rawDt, 48, 7.5));
+      // Vertical lag reacts fluidly to stride bob, jumping, sitting up & lying down (on top of static shader gravity!)
+      const tFurY = clamp(-vy * 0.055 + vChestPitch * 0.00038, -0.046, 0.048);
+      const shakeEnergy = clamp(Math.abs(vRoll) * 0.00020 + Math.abs(vChestRoll) * 0.00046 + Math.abs(vYaw) * 0.00014, 0, 0.042);
+      const flutTgt = clamp(0.18 + gSpd * 0.34 + shakeEnergy * 38.0 + Math.abs(vy) * 0.85 + Math.abs(vChestPitch) * 0.008, 0.18, 1.65);
+      // Lower damping (4.6..5.2) gives genuinely fluid, silk-like secondary hair follow-through!
+      this._furInertia[0] = this._stepSpring(this.springs.furX, tFurX, rawDt, 62, 4.8);
+      this._furInertia[1] = this._stepSpring(this.springs.furY, tFurY, rawDt, 66, 4.6);
+      this._furInertia[2] = this._stepSpring(this.springs.furZ, tFurZ, rawDt, 62, 4.8);
+      this._furShakeVal = Math.max(0, this._stepSpring(this.springs.furShake, shakeEnergy, rawDt, 82, 5.6));
+      this._furFlutterVal = Math.max(0.14, this._stepSpring(this.springs.furFlutter, flutTgt, rawDt, 42, 6.0));
 
       // True 2-stage cascading floppy canine ear physics (strictly OUTSIDE skull/cheek — ZERO inward phasing!):
       //   - Mid ear (Ear_1) lifts softly outward with bounce, head roll & pitch inertia
