@@ -103,7 +103,9 @@
       <h3>Head &amp; Neck Proportions (A/B Compare)</h3>
       <div class="btns">
         <button id="propOrig" class="active">Original (1:1)</button>
-        <button id="propCompact">Smaller Head (-15%)</button>
+        <button id="propM10">-10% Head</button>
+        <button id="propM12">-12% Head</button>
+        <button id="propCompact">-15% Head</button>
       </div>
     </div>
 
@@ -188,33 +190,52 @@
   </div>
 </div>
 
-<script src="charly_anims.js?v=57"></script>
-<script src="charly_rig.js?v=57"></script>
+<script src="charly_anims.js?v=58"></script>
+<script src="charly_rig.js?v=58"></script>
 <script>
 const vpReal = document.getElementById('vpReal'), cvReal = document.getElementById('cvReal'), hudReal = document.getElementById('hudReal');
 const vpSkel = document.getElementById('vpSkel'), cvSkel = document.getElementById('cvSkel'), hudSkel = document.getElementById('hudSkel');
 const urlParams = new URLSearchParams(location.search);
-let currentHeadMode = urlParams.get('head') === 'compact' ? 'compact' : 'orig';
+const headParam = (urlParams.get('head') || '').toLowerCase();
+let currentHeadMode = headParam === 'm10' ? 'm10' : (headParam === 'm12' ? 'm12' : ((headParam === 'compact' || headParam === 'm15') ? 'compact' : 'orig'));
 const MODEL_URLS = {
   orig: {
-    real: 'models/charly_realistic.glb?v=57',
+    real: 'models/charly_realistic.glb?v=58',
     skel: 'models/charly_skeleton.glb?v=20',
     titleReal: 'Realistic Charly (1:1 Meshy Fur + Real Eyes, Eyelids & TMJ Jaw)',
     titleSkel: 'Anatomical Canine Skeleton + Translucent Flesh Shell (242 Bones · TurboSquid Style)',
   },
+  m10: {
+    real: 'models/charly_realistic_head_m10.glb?v=58',
+    skel: 'models/charly_skeleton_head_m10.glb?v=58',
+    titleReal: 'Realistic Charly — Smaller Head & Neck (-10% Proportions)',
+    titleSkel: 'Anatomical Canine Skeleton — Smaller Head & Neck (-10% Matched)',
+  },
+  m12: {
+    real: 'models/charly_realistic_head_m12.glb?v=58',
+    skel: 'models/charly_skeleton_head_m12.glb?v=58',
+    titleReal: 'Realistic Charly — Smaller Head & Neck (-12% Proportions)',
+    titleSkel: 'Anatomical Canine Skeleton — Smaller Head & Neck (-12% Matched)',
+  },
   compact: {
-    real: 'models/charly_realistic_compact_head.glb?v=57',
-    skel: 'models/charly_skeleton_compact_head.glb?v=57',
-    titleReal: 'Realistic Charly — Smaller Head & Neck (-15% Real-Life Proportions)',
+    real: 'models/charly_realistic_compact_head.glb?v=58',
+    skel: 'models/charly_skeleton_compact_head.glb?v=58',
+    titleReal: 'Realistic Charly — Smaller Head & Neck (-15% Proportions)',
     titleSkel: 'Anatomical Canine Skeleton — Smaller Head & Neck (-15% Matched)',
   },
 };
-if (currentHeadMode === 'compact') {
-  document.getElementById('propOrig').classList.remove('active');
-  document.getElementById('propCompact').classList.add('active');
-  vpReal.querySelector('.vp-title').textContent = MODEL_URLS.compact.titleReal;
-  vpSkel.querySelector('.vp-title').textContent = MODEL_URLS.compact.titleSkel;
+const HEAD_BTNS = {
+  orig: document.getElementById('propOrig'),
+  m10: document.getElementById('propM10'),
+  m12: document.getElementById('propM12'),
+  compact: document.getElementById('propCompact'),
+};
+function syncHeadButtons(mode) {
+  for (const [k, btn] of Object.entries(HEAD_BTNS)) btn.classList.toggle('active', k === mode);
+  vpReal.querySelector('.vp-title').textContent = MODEL_URLS[mode].titleReal;
+  vpSkel.querySelector('.vp-title').textContent = MODEL_URLS[mode].titleSkel;
 }
+syncHeadButtons(currentHeadMode);
 
 function fitAll() {
   for (const [vp, cv] of [[vpReal, cvReal], [vpSkel, cvSkel]]) {
@@ -261,20 +282,16 @@ rigSkel.ready.catch((err) => { hudSkel.textContent = 'Error: ' + (err.message ||
 const rigs = [rigReal, rigSkel];
 
 async function setHeadMode(mode) {
-  if (mode === currentHeadMode) return;
+  if (mode === currentHeadMode || !MODEL_URLS[mode]) return;
   currentHeadMode = mode;
-  document.getElementById('propOrig').classList.toggle('active', mode === 'orig');
-  document.getElementById('propCompact').classList.toggle('active', mode === 'compact');
+  syncHeadButtons(mode);
   const cfg = MODEL_URLS[mode];
-  vpReal.querySelector('.vp-title').textContent = cfg.titleReal;
-  vpSkel.querySelector('.vp-title').textContent = cfg.titleSkel;
   hudReal.textContent = 'Switching model...';
   hudSkel.textContent = 'Switching skeleton...';
   await Promise.all([rigReal.loadModel(cfg.real), rigSkel.loadModel(cfg.skel)]);
   if (rigReal.paused) rigs.forEach((r) => r.renderFrame(0));
 }
-document.getElementById('propOrig').onclick = () => setHeadMode('orig');
-document.getElementById('propCompact').onclick = () => setHeadMode('compact');
+for (const [k, btn] of Object.entries(HEAD_BTNS)) btn.onclick = () => setHeadMode(k);
 
 // Synchronized orbit & zoom on either viewport
 for (const vp of [vpReal, vpSkel]) {
