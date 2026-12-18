@@ -4,15 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Charly 2D Cartoon Video Model Shootout — 6 Models Side-by-Side</title>
+<title>Charly op Avontuur — New Trimmed Gemini Omni Cut &amp; Model Shootout</title>
 <style>
   :root { --bg:#f7f4ec; --ink:#2b1d12; --card:#fff; --border:#e5dac7; --accent:#d63838; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:linear-gradient(180deg,#e3f3ff 0%,var(--bg) 35%,#eef7e4 100%); color:var(--ink); padding:24px 18px 64px; }
-  header { max-width:1560px; margin:0 auto 24px; text-align:center; }
-  h1 { margin:0 0 8px; font-size:clamp(24px,2.8vw,34px); }
-  .sub { margin:0; opacity:.82; font-size:15px; }
-  .shot-block { max-width:1560px; margin:0 auto 32px; background:rgba(255,255,255,.72); border:2px solid var(--border); border-radius:20px; padding:18px; box-shadow:0 8px 22px rgba(43,29,18,.06); }
+  header { max-width:1120px; margin:0 auto 24px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:clamp(24px,3vw,36px); }
+  .sub { margin:0; opacity:.84; font-size:15px; line-height:1.5; }
+  .hero { max-width:1120px; margin:0 auto 36px; background:#fff; border:3px solid var(--accent); border-radius:22px; padding:22px; box-shadow:0 12px 32px rgba(43,29,18,.10); }
+  .hero-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .hero-head h2 { margin:0; font-size:22px; }
+  .badge-new { background:var(--accent); color:#fff; font-weight:800; font-size:12px; letter-spacing:.04em; padding:5px 12px; border-radius:999px; text-transform:uppercase; }
+  .hero video { width:100%; aspect-ratio:16/9; border-radius:14px; background:#111; display:block; }
+  .scene-list { margin-top:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; font-size:13px; }
+  .sc { background:#faf7f0; border:1px solid var(--border); border-radius:12px; padding:10px 12px; line-height:1.45; }
+  .sc b { color:#9b2222; }
+  .sc .trim { display:inline-block; font-size:11px; font-weight:700; background:#e0e7ff; color:#3730a3; padding:2px 7px; border-radius:999px; margin-left:4px; }
+  details.archive { max-width:1560px; margin:0 auto; }
+  details.archive > summary { cursor:pointer; font-weight:700; font-size:16px; padding:14px 20px; background:rgba(255,255,255,.85); border:2px solid var(--border); border-radius:14px; list-style:none; display:flex; align-items:center; justify-content:space-between; }
+  details.archive > summary::after { content:"▼ Show"; font-size:13px; opacity:.7; }
+  details.archive[open] > summary::after { content:"▲ Hide"; }
+  .shot-block { max-width:1560px; margin:18px auto 28px; background:rgba(255,255,255,.72); border:2px solid var(--border); border-radius:20px; padding:18px; box-shadow:0 8px 22px rgba(43,29,18,.06); }
   .shot-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
   .shot-head h2 { margin:0; font-size:20px; }
   .btn { border:none; background:var(--accent); color:#fff; font-weight:700; padding:8px 16px; border-radius:999px; cursor:pointer; font-size:13px; }
@@ -32,69 +45,89 @@
   .pill.vd { background:#f3e8ff; color:#7e22ce; }
   .pill.ve { background:#fef3c7; color:#b45309; }
   .pill.gm { background:#fee2e2; color:#b91c1c; }
-  video { width:100%; aspect-ratio:16/9; border-radius:10px; background:#111; }
-  .note { font-size:12px; opacity:.75; }
+  .card video { width:100%; aspect-ratio:16/9; border-radius:10px; background:#111; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Charly 2D Cartoon Model Shootout — 6 Models Side-by-Side</h1>
-  <p class="sub">Our 3 hardest multi-character stress tests (ball play, 7-animal bridge crossing, 9-animal wolf bark) across Meta Muse Video 2, Seedance 2.5, Kling 4.0, Vidu Q4, Veo 3.1 Fast, and Gemini Omni 1.2 Flash baseline.</p>
+  <h1>Charly op Avontuur — New Trimmed Cut (28.1 s)</h1>
+  <p class="sub">Generated in <b>Gemini Omni 1.2 Flash</b> using 8-second takes with richer per-character choreography (including swimming Labradors under the bridge!), cutting off the unnatural keyframe-launch beginnings and keeping only the cleanest 3-second in-motion windows — paired with your approved Variant C finale.</p>
 </header>
 
-<section class="shot-block" data-row="shot02_fr">
-  <div class="shot-head">
-    <h2>1. Shot 02 — France (3 dogs + red ball physics)</h2>
-    <div>
-      <button class="btn" onclick="playRow('shot02_fr')">▶ Play all 6 in sync</button>
-      <button class="btn sec" onclick="pauseRow('shot02_fr')">⏸ Pause</button>
-    </div>
+<section class="hero">
+  <div class="hero-head">
+    <h2>Full 28.1s Music Video — Gemini Omni 1.2 Flash (v2 Trimmed Cut · 16:9)</h2>
+    <span class="badge-new">NEW · With Music</span>
   </div>
-  <div class="grid">
-    <div class="card"><div class="mhead"><span class="mname">Meta Muse Video 2</span><span class="pill ms">Meta · NEW</span></div><video controls loop muted playsinline src="shot02_fr__muse2.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Seedance 2.5</span><span class="pill sd">ByteDance</span></div><video controls loop muted playsinline src="shot02_fr__seedance25.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Kling 4.0</span><span class="pill kl">Kuaishou</span></div><video controls loop muted playsinline src="shot02_fr__kling4.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Vidu Q4</span><span class="pill vd">Shengshu</span></div><video controls loop muted playsinline src="shot02_fr__viduq4.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Veo 3.1 Fast</span><span class="pill ve">Google</span></div><video controls loop muted playsinline src="shot02_fr__veo31.mp4"></video></div>
-    <div class="card baseline"><div class="mhead"><span class="mname">Gemini Omni 1.2 Flash</span><span class="pill gm">Old baseline</span></div><video controls loop muted playsinline src="shot02_fr__gemini_omni.mp4"></video></div>
-  </div>
-</section>
-
-<section class="shot-block" data-row="shot04_en">
-  <div class="shot-head">
-    <h2>2. Shot 04 — England (7 animals on arched wooden bridge — ghost-phasing torture test)</h2>
-    <div>
-      <button class="btn" onclick="playRow('shot04_en')">▶ Play all 6 in sync</button>
-      <button class="btn sec" onclick="pauseRow('shot04_en')">⏸ Pause</button>
-    </div>
-  </div>
-  <div class="grid">
-    <div class="card"><div class="mhead"><span class="mname">Meta Muse Video 2</span><span class="pill ms">Meta · NEW</span></div><video controls loop muted playsinline src="shot04_en__muse2.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Seedance 2.5</span><span class="pill sd">ByteDance</span></div><video controls loop muted playsinline src="shot04_en__seedance25.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Kling 4.0</span><span class="pill kl">Kuaishou</span></div><video controls loop muted playsinline src="shot04_en__kling4.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Vidu Q4</span><span class="pill vd">Shengshu</span></div><video controls loop muted playsinline src="shot04_en__viduq4.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Veo 3.1 Fast</span><span class="pill ve">Google</span></div><video controls loop muted playsinline src="shot04_en__veo31.mp4"></video></div>
-    <div class="card baseline"><div class="mhead"><span class="mname">Gemini Omni 1.2 Flash</span><span class="pill gm">Old baseline</span></div><video controls loop muted playsinline src="shot04_en__gemini_omni.mp4"></video></div>
+  <video controls playsinline preload="metadata" src="charly_videoclip_v2_trimmed_16x9.mp4"></video>
+  <div class="scene-list">
+    <div class="sc"><b>0:00–0:03 · NL</b> <span class="trim">kept 3.0–6.0s</span><br>Charly already in full bouncy trot down the brick lane + playful mid-air leap at a fluttering yellow butterfly.</div>
+    <div class="sc"><b>0:03–0:06 · FR</b> <span class="trim">kept 3.0–6.0s</span><br>True 3-dog ball game — solid red ball bounces over leaping Charly, brown Lab nudges it across, black Lab spins &amp; chases.</div>
+    <div class="sc"><b>0:06–0:09 · DE</b> <span class="trim">kept 3.0–6.0s</span><br>Bouncy Alpine parade — Charly high-steps smiling with all 4 crisp lambs (<code>a, 3, +, paint</code>) &amp; swooping blue songbirds.</div>
+    <div class="sc"><b>0:09–0:12 · EN</b> <span class="trim">kept 2.45–5.45s</span><br>Both brown &amp; black Labradors swim and splash in the brook chasing a blue dragonfly while Charly &amp; all 4 lambs cross the locked bridge!</div>
+    <div class="sc"><b>0:12–0:15 · PL Bark</b> <span class="trim">kept 2.8–5.8s</span><br>Hero team bark by all 3 dogs while both goofy wolves bump into each other and flip head-over-heels into the berry bushes!</div>
+    <div class="sc"><b>0:15–0:18 · PL Gate</b> <span class="trim">kept 4.0–7.0s</span><br>Charly waves by the open oak gate, brown Lab cheers, black Lab herds all 4 skipping lambs forward &amp; wolves zoom off the hill in dust.</div>
+    <div class="sc"><b>0:18–0:28.1 · Finale</b> <span class="trim">Approved Var C</span><br>Cozy oak-tree cuddle → European rainbow sky panorama → golden starburst 2D-to-real-Charly transformation right on <i>"Woef!"</i></div>
   </div>
 </section>
 
-<section class="shot-block" data-row="shot05_pl">
-  <div class="shot-head">
-    <h2>3. Shot 05 — Poland (9 animals — Charly barking at 2 goofy wolves)</h2>
-    <div>
-      <button class="btn" onclick="playRow('shot05_pl')">▶ Play all 6 in sync</button>
-      <button class="btn sec" onclick="pauseRow('shot05_pl')">⏸ Pause</button>
+<details class="archive">
+  <summary>Previous 6-Model Stress-Test Shootout (Seedance 2.5 · Kling 4.0 · Vidu Q4 · Veo 3.1 · Meta Muse 2 · Old Gemini Baseline)</summary>
+
+  <section class="shot-block" data-row="shot02_fr">
+    <div class="shot-head">
+      <h2>1. Shot 02 — France (3 dogs + red ball physics)</h2>
+      <div>
+        <button class="btn" onclick="playRow('shot02_fr')">▶ Play all 6 in sync</button>
+        <button class="btn sec" onclick="pauseRow('shot02_fr')">⏸ Pause</button>
+      </div>
     </div>
-  </div>
-  <div class="grid">
-    <div class="card"><div class="mhead"><span class="mname">Meta Muse Video 2</span><span class="pill ms">Meta · NEW</span></div><video controls loop muted playsinline src="shot05_pl__muse2.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Seedance 2.5</span><span class="pill sd">ByteDance</span></div><video controls loop muted playsinline src="shot05_pl__seedance25.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Kling 4.0</span><span class="pill kl">Kuaishou</span></div><video controls loop muted playsinline src="shot05_pl__kling4.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Vidu Q4</span><span class="pill vd">Shengshu</span></div><video controls loop muted playsinline src="shot05_pl__viduq4.mp4"></video></div>
-    <div class="card"><div class="mhead"><span class="mname">Veo 3.1 Fast</span><span class="pill ve">Google</span></div><video controls loop muted playsinline src="shot05_pl__veo31.mp4"></video></div>
-    <div class="card baseline"><div class="mhead"><span class="mname">Gemini Omni 1.2 Flash</span><span class="pill gm">Old baseline</span></div><video controls loop muted playsinline src="shot05_pl__gemini_omni.mp4"></video></div>
-  </div>
-</section>
+    <div class="grid">
+      <div class="card"><div class="mhead"><span class="mname">Meta Muse Video 2</span><span class="pill ms">Meta</span></div><video controls loop muted playsinline preload="none" src="shot02_fr__muse2.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Seedance 2.5</span><span class="pill sd">ByteDance</span></div><video controls loop muted playsinline preload="none" src="shot02_fr__seedance25.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Kling 4.0</span><span class="pill kl">Kuaishou</span></div><video controls loop muted playsinline preload="none" src="shot02_fr__kling4.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Vidu Q4</span><span class="pill vd">Shengshu</span></div><video controls loop muted playsinline preload="none" src="shot02_fr__viduq4.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Veo 3.1 Fast</span><span class="pill ve">Google</span></div><video controls loop muted playsinline preload="none" src="shot02_fr__veo31.mp4"></video></div>
+      <div class="card baseline"><div class="mhead"><span class="mname">Gemini Omni 1.2 Flash</span><span class="pill gm">Old 3s baseline</span></div><video controls loop muted playsinline preload="none" src="shot02_fr__gemini_omni.mp4"></video></div>
+    </div>
+  </section>
+
+  <section class="shot-block" data-row="shot04_en">
+    <div class="shot-head">
+      <h2>2. Shot 04 — England (7 animals on arched wooden bridge)</h2>
+      <div>
+        <button class="btn" onclick="playRow('shot04_en')">▶ Play all 6 in sync</button>
+        <button class="btn sec" onclick="pauseRow('shot04_en')">⏸ Pause</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="mhead"><span class="mname">Meta Muse Video 2</span><span class="pill ms">Meta</span></div><video controls loop muted playsinline preload="none" src="shot04_en__muse2.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Seedance 2.5</span><span class="pill sd">ByteDance</span></div><video controls loop muted playsinline preload="none" src="shot04_en__seedance25.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Kling 4.0</span><span class="pill kl">Kuaishou</span></div><video controls loop muted playsinline preload="none" src="shot04_en__kling4.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Vidu Q4</span><span class="pill vd">Shengshu</span></div><video controls loop muted playsinline preload="none" src="shot04_en__viduq4.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Veo 3.1 Fast</span><span class="pill ve">Google</span></div><video controls loop muted playsinline preload="none" src="shot04_en__veo31.mp4"></video></div>
+      <div class="card baseline"><div class="mhead"><span class="mname">Gemini Omni 1.2 Flash</span><span class="pill gm">Old 3s baseline</span></div><video controls loop muted playsinline preload="none" src="shot04_en__gemini_omni.mp4"></video></div>
+    </div>
+  </section>
+
+  <section class="shot-block" data-row="shot05_pl">
+    <div class="shot-head">
+      <h2>3. Shot 05 — Poland (9 animals — Charly barking at 2 goofy wolves)</h2>
+      <div>
+        <button class="btn" onclick="playRow('shot05_pl')">▶ Play all 6 in sync</button>
+        <button class="btn sec" onclick="pauseRow('shot05_pl')">⏸ Pause</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><div class="mhead"><span class="mname">Meta Muse Video 2</span><span class="pill ms">Meta</span></div><video controls loop muted playsinline preload="none" src="shot05_pl__muse2.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Seedance 2.5</span><span class="pill sd">ByteDance</span></div><video controls loop muted playsinline preload="none" src="shot05_pl__seedance25.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Kling 4.0</span><span class="pill kl">Kuaishou</span></div><video controls loop muted playsinline preload="none" src="shot05_pl__kling4.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Vidu Q4</span><span class="pill vd">Shengshu</span></div><video controls loop muted playsinline preload="none" src="shot05_pl__viduq4.mp4"></video></div>
+      <div class="card"><div class="mhead"><span class="mname">Veo 3.1 Fast</span><span class="pill ve">Google</span></div><video controls loop muted playsinline preload="none" src="shot05_pl__veo31.mp4"></video></div>
+      <div class="card baseline"><div class="mhead"><span class="mname">Gemini Omni 1.2 Flash</span><span class="pill gm">Old 3s baseline</span></div><video controls loop muted playsinline preload="none" src="shot05_pl__gemini_omni.mp4"></video></div>
+    </div>
+  </section>
+</details>
 
 <script>
   function playRow(id) {
