@@ -486,46 +486,46 @@
       vec4 worldPos = uModel * skinnedPos;
       vec3 worldNorm = normalize(mat3(uModel) * skinnedNorm);
 
-      // Real-time 60fps gravity-draped & fluid secondary-motion fur physics on ALL protruding tufts:
-      //   - True world-space gravity (0, -1, 0) projected tangent to the body surface so tufts drape DOWN
-      //     naturally in Sit, Stand, Walk, Running & Sleep (and dorsal back tufts lie flat — NEVER upright!)
-      //   - Fluid wind-drag streaming, stride/sit-up vertical inertia & traveling silky hair ripple!
+      // Real-time 60fps pure-gravity & movement-driven fur physics on ALL protruding tufts:
+      //   - Gravity pulls STRICTLY straight downward (0, -1, 0) at all times — NEVER flares tufts sideways!
+      //   - Stationary poses (Stand, Sit, resting Sleep) have ZERO random left-right flutter!
+      //   - Running, walking, jumping, sitting up & shaking drive crisp fluid inertial follow-through!
       float flex = aFurFlex.r;
       if (flex > 0.005) {
         float phase = aFurFlex.g * 6.2831853;
         float lenSc = 0.42 + 0.58 * aFurFlex.b;
-        float amp = pow(flex, 1.55) * lenSc;
+        float amp = pow(flex, 1.48) * lenSc;
 
-        // 1) Physical world-space gravity drape (tangent-projected so fur NEVER penetrates into solid body!)
-        vec3 G = vec3(0.0, -1.0, 0.0);
-        float nDotG = dot(worldNorm, G); // = -worldNorm.y
-        vec3 gravTan = G - worldNorm * min(0.0, nDotG);
-        // Gently press upward-facing dorsal back/withers tuft tips flat downward so they never stand upright!
-        float upPress = smoothstep(0.18, 0.78, worldNorm.y);
-        vec3 gravDisp = gravTan * 0.040 + G * (0.017 * upPress);
+        // 1) Pure vertical downward gravity (0, -1, 0) — zero horizontal/sideways flare!
+        //    Hanging mane/chest/side/belly/breech/tail tufts drop straight down (-44mm max);
+        //    upward-facing dorsal back/withers tips settle gently flush downward (-15mm) onto the coat!
+        float upFace = smoothstep(0.25, 0.85, worldNorm.y);
+        float gravDrop = mix(0.044, 0.015, upFace);
+        vec3 gravDisp = vec3(0.0, -gravDrop, 0.0);
 
-        // 2) Fluid multi-frequency traveling hair wave along body length & height (alive in walk, run & sit!)
-        float waveA = sin(uFurTime * 5.8 + phase + worldPos.z * 6.2 - worldPos.y * 3.8);
-        float waveB = cos(uFurTime * 4.9 + phase * 1.37 + worldPos.x * 6.4 + worldPos.z * 3.1);
-        float waveC = sin(uFurTime * 6.5 + phase * 0.83 + worldPos.y * 5.4 - worldPos.z * 4.2);
-        vec3 flutter = vec3(waveA, waveB * 0.72, waveC) * (0.0036 + uFurFlutter * 0.0190);
+        // 2) Movement-only ripple: STRICTLY 0.000 when Charly is stationary!
+        //    When moving, ripples strictly along stride/wind (vertical + fore-aft), almost zero lateral X sway!
+        vec3 flutter = vec3(0.0);
+        if (uFurFlutter > 0.002) {
+          float waveY = cos(uFurTime * 5.2 + phase * 1.37 + worldPos.z * 5.0);
+          float waveZ = sin(uFurTime * 6.0 + phase + worldPos.y * 4.8 - worldPos.z * 4.2);
+          float waveX = sin(uFurTime * 4.8 + phase * 0.83 + worldPos.y * 4.0) * 0.12;
+          flutter = vec3(waveX, waveY * 0.72, waveZ) * (uFurFlutter * 0.0135);
+        }
 
-        // 3) Combine world gravity drape + fluid inertia (running wind drag + sit-up/stride lag) + shake radial whip!
-        vec3 radial = normalize(vec3(worldNorm.x, worldNorm.y * 0.28, worldNorm.z) + vec3(0.0, 0.001, 0.0));
+        // 3) Combine pure downward gravity + movement inertia (wind drag + stride/sit-up lag) + shake whip!
+        vec3 radial = normalize(vec3(worldNorm.x, worldNorm.y * 0.25, worldNorm.z) + vec3(0.0, 0.001, 0.0));
         vec3 disp = (gravDisp + uFurInertia + flutter + radial * uFurShake) * amp;
 
-        // Solid-body skin-penetration guard: tufts drape smoothly over the outside, NEVER piercing into the torso!
-        float inward = dot(disp, worldNorm);
-        float maxIn = -(0.007 + 0.009 * upPress) * amp;
-        if (inward < maxIn) {
-          disp -= worldNorm * (inward - maxIn);
-        }
+        // Keep top-of-back downward travel bounded cleanly to tuft thickness without EVER pushing sideways!
+        float maxDown = mix(0.072, 0.022, upFace) * amp;
+        if (disp.y < -maxDown) disp.y = -maxDown;
 
         float dLen = length(disp);
         float maxD = 0.084 * amp;
         if (dLen > maxD) disp *= (maxD / dLen);
         worldPos.xyz += disp;
-        worldNorm = normalize(worldNorm + disp * 4.2);
+        worldNorm = normalize(worldNorm + disp * 2.2);
       }
 
       if (uOutlineWidth > 0.0) {
@@ -1333,26 +1333,36 @@
       this.springs.prevChestPitch = chestPitch;
       this.springs.prevChestRoll = chestRoll;
 
-      // Real-time 3D damped flexible-fur secondary-motion springs (fluid wind stream, sit-up/stride inertia & shake whip!):
-      if (rawDt > 0) this._furTime += rawDt * (1.05 + Math.min(2.8, (pose.groundSpeed || 0) * 0.55));
+      // Real-time 3D damped movement-driven fur physics (STRICTLY ZERO flutter when Charly is stationary!):
       const yawRad = curYaw * DEG;
       const fwdX = Math.sin(yawRad), fwdZ = Math.cos(yawRad);
       const rightX = Math.cos(yawRad), rightZ = -Math.sin(yawRad);
       const gSpd = pose.groundSpeed || 0;
-      const windDrag = clamp(gSpd * 0.0155 + Math.max(0, -vChestPitch) * 0.00035, 0, 0.056);
-      const latWhip = clamp((-vRoll * 0.00036 - vChestRoll * 0.00068 - vYaw * 0.00022), -0.042, 0.042);
+      // Ignore tiny idle breathing/head-sway micro-velocity so Stand/Sit stay 100% still under pure gravity!
+      const effChestVP = Math.abs(vChestPitch) > 6.0 ? vChestPitch : 0;
+      const effVy = Math.abs(vy) > 0.025 ? vy : 0;
+      const windDrag = clamp(gSpd * 0.0145 + Math.max(0, -effChestVP) * 0.00032, 0, 0.054);
+      const rawLat = -vRoll * 0.00012 - vChestRoll * 0.00020 - vYaw * 0.00010;
+      const latWhip = Math.abs(rawLat) > 0.004 ? clamp(rawLat - Math.sign(rawLat) * 0.004, -0.036, 0.036) : 0;
       const tFurX = -fwdX * windDrag + rightX * latWhip;
       const tFurZ = -fwdZ * windDrag + rightZ * latWhip;
-      // Vertical lag reacts fluidly to stride bob, jumping, sitting up & lying down (on top of static shader gravity!)
-      const tFurY = clamp(-vy * 0.055 + vChestPitch * 0.00038, -0.046, 0.048);
-      const shakeEnergy = clamp(Math.abs(vRoll) * 0.00020 + Math.abs(vChestRoll) * 0.00046 + Math.abs(vYaw) * 0.00014, 0, 0.042);
-      const flutTgt = clamp(0.18 + gSpd * 0.34 + shakeEnergy * 38.0 + Math.abs(vy) * 0.85 + Math.abs(vChestPitch) * 0.008, 0.18, 1.65);
-      // Lower damping (4.6..5.2) gives genuinely fluid, silk-like secondary hair follow-through!
-      this._furInertia[0] = this._stepSpring(this.springs.furX, tFurX, rawDt, 62, 4.8);
-      this._furInertia[1] = this._stepSpring(this.springs.furY, tFurY, rawDt, 66, 4.6);
-      this._furInertia[2] = this._stepSpring(this.springs.furZ, tFurZ, rawDt, 62, 4.8);
-      this._furShakeVal = Math.max(0, this._stepSpring(this.springs.furShake, shakeEnergy, rawDt, 82, 5.6));
-      this._furFlutterVal = Math.max(0.14, this._stepSpring(this.springs.furFlutter, flutTgt, rawDt, 42, 6.0));
+      // Vertical lag reacts ONLY to real movement (stride bob, jumping, sitting up, lying down)
+      const tFurY = clamp(-effVy * 0.052 + effChestVP * 0.00036, -0.044, 0.044);
+      // Radial shake whip triggers ONLY on genuine high-speed shaking (never during calm walking/sitting!)
+      const rawShake = Math.abs(vRoll) * 0.00018 + Math.abs(vChestRoll) * 0.00044 + Math.abs(vYaw) * 0.00012;
+      const shakeEnergy = clamp(Math.max(0, rawShake - 0.036), 0, 0.042);
+      const rawMove = gSpd * 0.34 + Math.abs(effVy) * 0.95 + Math.abs(effChestVP) * 0.008 + shakeEnergy * 30.0;
+      const flutTgt = clamp(Math.max(0, rawMove - 0.05), 0.0, 1.35);
+      // Lower damping (4.8..5.4) gives fluid follow-through during motion while settling cleanly to 0 when still!
+      this._furInertia[0] = this._stepSpring(this.springs.furX, tFurX, rawDt, 62, 5.2);
+      this._furInertia[1] = this._stepSpring(this.springs.furY, tFurY, rawDt, 66, 5.0);
+      this._furInertia[2] = this._stepSpring(this.springs.furZ, tFurZ, rawDt, 62, 5.2);
+      this._furShakeVal = Math.max(0, this._stepSpring(this.springs.furShake, shakeEnergy, rawDt, 82, 6.0));
+      this._furFlutterVal = Math.max(0.0, this._stepSpring(this.springs.furFlutter, flutTgt, rawDt, 48, 7.2));
+      if (this._furFlutterVal < 0.002 && flutTgt === 0) this._furFlutterVal = 0.0;
+      if (rawDt > 0 && this._furFlutterVal > 0.002) {
+        this._furTime += rawDt * (0.65 + Math.min(2.8, gSpd * 0.60 + this._furFlutterVal * 1.25));
+      }
 
       // True 2-stage cascading floppy canine ear physics (strictly OUTSIDE skull/cheek — ZERO inward phasing!):
       //   - Mid ear (Ear_1) lifts softly outward with bounce, head roll & pitch inertia
