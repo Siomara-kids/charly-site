@@ -1201,12 +1201,13 @@
           pose.ik.HL = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 18, down), roll: lerp(7, 6, down), weight: 1.0, useSpineFK: true };
           pose.ik.HR = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -18, down), roll: lerp(-7, -6, down), weight: 1.0, useSpineFK: true };
 
-          // Tail sweeps low & relaxed around the grounded thigh (stays cleanly ON TOP of Y = 0 on both GLBs!)
-          addRot(pose, 'Tail0',  28 * down, 26 * down, -12 * down);
-          addRot(pose, 'Tail1',  12 * down, 20 * down, -10 * down);
-          addRot(pose, 'Tail2',   8 * down, 16 * down,  -8 * down);
-          addRot(pose, 'Tail3',   6 * down, 12 * down,  -6 * down);
-          addRot(pose, 'Tail4',   4 * down,  8 * down,  -4 * down);
+          // Tail rests low & relaxed curving softly along Y = 0 behind the hips
+          // (subtracts from applySitBase's +70/+26/+14/+8 so net Tail0 is ~+52 deg instead of +98 deg — ZERO LBS candy-wrapper collapse!)
+          addRot(pose, 'Tail0', -18 * down,  -6 * down, 0);
+          addRot(pose, 'Tail1', -18 * down,   0 * down, 0);
+          addRot(pose, 'Tail2', -12 * down,   2 * down, 0);
+          addRot(pose, 'Tail3',  -8 * down,   2 * down, 0);
+          addRot(pose, 'Tail4',  -2 * down,   4 * down, 0);
 
           setMorph(pose, 'blink_L', 1.0 * down);
           setMorph(pose, 'blink_R', 1.0 * down);

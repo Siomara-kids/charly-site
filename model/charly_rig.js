@@ -664,12 +664,14 @@
         float cavAO = mix(0.93, 1.0, smoothstep(0.0, 0.48, skyAO));
         float rimVis = smoothstep(0.14, 0.48, skyAO);
 
-        vec3 hemi = mix(vec3(0.75, 0.74, 0.71), vec3(0.99, 1.00, 1.03), (N.y * 0.5 + 0.5) * (0.58 + 0.42 * sunVis));
-        vec3 sun  = vec3(1.05, 1.01, 0.96) * wrap * 0.64 * sunVis;
-        vec3 fill = vec3(0.84, 0.90, 0.98) * max(0.0, (dot(N, L2) + 0.35) / 1.35) * 0.26 * (0.72 + 0.28 * sunVis);
+        vec3 hemi = mix(vec3(0.80, 0.79, 0.76), vec3(0.99, 1.00, 1.03), (N.y * 0.5 + 0.5) * (0.58 + 0.42 * sunVis));
+        vec3 sun  = vec3(1.05, 1.01, 0.96) * wrap * 0.60 * sunVis;
+        vec3 fill = vec3(0.84, 0.90, 0.98) * max(0.0, (dot(N, L2) + 0.42) / 1.42) * 0.26 * (0.72 + 0.28 * sunVis);
+        // Outdoor grass/sky bounce light illuminating downward-facing white fur (underside of tail & folded inner thighs!)
+        vec3 bounce = vec3(0.86, 0.89, 0.85) * max(0.0, -N.y) * 0.36 * (0.68 + 0.32 * sunVis);
         // Subtle contact AO near floor plane Y = 0.000 so paws, hocks & sitting butt feel genuinely grounded
         float floorAO = mix(0.93, 1.0, smoothstep(0.0, 0.075, vWorldPos.y));
-        col = base * (hemi * 0.50 + sun + fill) * floorAO * cavAO;
+        col = base * (hemi * 0.56 + sun + fill + bounce) * floorAO * cavAO;
 
         if (furMask > 0.01) {
           // Luminous sunlit Maremma double-coat velvet sheen & warm backlit grazing fur rim (blocked inside armpits!)
