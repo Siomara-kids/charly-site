@@ -180,8 +180,8 @@
   </div>
 </div>
 
-<script src="charly_anims.js?v=64"></script>
-<script src="charly_rig.js?v=64"></script>
+<script src="charly_anims.js?v=65"></script>
+<script src="charly_rig.js?v=65"></script>
 <script>
 const vpReal = document.getElementById('vpReal'), cvReal = document.getElementById('cvReal'), hudReal = document.getElementById('hudReal');
 const vpSkel = document.getElementById('vpSkel'), cvSkel = document.getElementById('cvSkel'), hudSkel = document.getElementById('hudSkel');
@@ -198,7 +198,7 @@ fitAll();
 window.addEventListener('resize', fitAll);
 
 const rigReal = new CharlyRig(cvReal, {
-  modelUrl: 'models/charly_realistic.glb?v=64',
+  modelUrl: 'models/charly_realistic.glb?v=65',
   style: 'realistic',
   showGroundGrid: true,
   gridColor: [0.84, 0.94, 0.84],
@@ -213,7 +213,7 @@ const rigReal = new CharlyRig(cvReal, {
 rigReal.ready.catch((err) => { hudReal.textContent = 'Error: ' + (err.message || err); });
 
 const rigSkel = new CharlyRig(cvSkel, {
-  modelUrl: 'models/charly_skeleton.glb?v=64',
+  modelUrl: 'models/charly_skeleton.glb?v=65',
   style: 'realistic',
   shellOpacity: 0.38,
   showGroundGrid: true,
