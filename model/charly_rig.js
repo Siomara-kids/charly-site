@@ -867,8 +867,10 @@
 
       // Animation timeline state
       this.actionName = 'sit';
+      this.actionVariant = 'square';
+      this._variantCycle = {};
       this.actionTime = 0;
-      this.actionOpts = { loop: true };
+      this.actionOpts = { loop: true, variant: 'square' };
       this.timeScale = 1.0;
       this.prevPose = null;
       this.blendTime = 0;
@@ -1144,21 +1146,39 @@
 
     setAction(name, opts = {}) {
       const act = ANIMS.ACTIONS[name] ? name : 'sit';
+      const def = ANIMS.ACTIONS[act];
       if (this.data) {
         this.prevPose = this._evaluateCurrentPose();
         this.blendTime = 0;
-        this.blendDur = opts.blendMs != null ? opts.blendMs / 1000 : (act === 'jump' || act === 'bark' ? 0.12 : 0.22);
+        this.blendDur = opts.blendMs != null ? opts.blendMs / 1000 : (act === 'jump' || act === 'bark' ? 0.12 : 0.24);
       }
       // Energetic actions trigger a natural cute happy-pant cool-down afterwards!
-      if (/^(run|trot|jump|cheer|happy_spin|play_bow)$/.test(this.actionName) && act === 'sit') {
+      if (/^(run|trot|jump|cheer|happy_spin|play_bow|tail_chase|dig)$/.test(this.actionName) && act === 'sit') {
         this._pantCooldown = 2.6;
       }
+      let resolvedVar = null;
+      if (def.variants && def.variants.length) {
+        if (opts.variant != null && opts.variant !== 'auto') {
+          resolvedVar = ANIMS.resolveVariant(def, opts.variant);
+          const idx = def.variants.findIndex((x) => x.id === resolvedVar);
+          if (idx >= 0) this._variantCycle[act] = idx;
+        } else if (opts.cycleVariant) {
+          const nextIdx = this._variantCycle[act] == null ? 0 : (this._variantCycle[act] + 1) % def.variants.length;
+          this._variantCycle[act] = nextIdx;
+          resolvedVar = def.variants[nextIdx].id;
+        } else {
+          resolvedVar = def.variants[0].id;
+          this._variantCycle[act] = 0;
+        }
+      }
       this.actionName = act;
+      this.actionVariant = resolvedVar;
       this.actionTime = opts.startTime || 0;
       this.actionOpts = {
-        loop: opts.loop != null ? opts.loop : ANIMS.ACTIONS[act].loop,
+        loop: opts.loop != null ? opts.loop : def.loop,
         continuous: !!opts.continuous,
         facingYaw: opts.facingYaw,
+        variant: resolvedVar,
       };
       this.holdLoop = false;
       this.wakingUp = false;
@@ -1168,7 +1188,7 @@
 
     wakeUp(nextAction = 'sit') {
       const def = ANIMS.ACTIONS[this.actionName];
-      if (this.actionName === 'sleep' && def.holdRange && this.holdLoop) {
+      if (def && def.holdRange && this.holdLoop) {
         this.holdLoop = false;
         this.wakingUp = true;
         this.actionTime = def.holdRange[1];
@@ -1183,9 +1203,13 @@
     setStaticPose(name, time = 0, opts = {}) {
       this.paused = true;
       this.prevPose = null;
-      this.actionName = ANIMS.ACTIONS[name] ? name : 'sit';
+      const act = ANIMS.ACTIONS[name] ? name : 'sit';
+      const def = ANIMS.ACTIONS[act];
+      const resolvedVar = def.variants ? ANIMS.resolveVariant(def, opts.variant) : null;
+      this.actionName = act;
+      this.actionVariant = resolvedVar;
       this.actionTime = time;
-      this.actionOpts = { loop: false, continuous: !!opts.continuous, facingYaw: opts.facingYaw };
+      this.actionOpts = { loop: false, continuous: !!opts.continuous, facingYaw: opts.facingYaw, variant: resolvedVar };
       this.blinkVal = 0;
       this.renderFrame(0);
     }
@@ -1270,9 +1294,11 @@
         }
       }
 
-      // Evaluate pose + smooth crossfade from previous pose
+      // Evaluate pose + smooth crossfade from previous pose (resolve any _ikBlend before blending!)
       let pose = this._evaluateCurrentPose();
+      if (pose._ikBlend && this.data.ikGeom) ANIMS.applyPoseIK(pose, this.data.ikGeom);
       if (this.prevPose && this.blendDur > 0) {
+        if (this.prevPose._ikBlend && this.data.ikGeom) ANIMS.applyPoseIK(this.prevPose, this.data.ikGeom);
         this.blendTime += rawDt;
         const u = Math.min(1, this.blendTime / this.blendDur);
         pose = ANIMS.blendPoses(this.prevPose, pose, u);
@@ -1288,7 +1314,7 @@
       // A real Maremma holds its jaw steadily relaxed open (~17 deg) with only a tiny +/-0.9 deg breath heave
       // while the grooved tongue rests softly forward over the lower incisors and overhanging lip flaps flutter lightly!
       if (this._pantCooldown > 0 && rawDt > 0) this._pantCooldown = Math.max(0, this._pantCooldown - rawDt);
-      const mouthBlocked = this.actionName === 'sleep' || this.actionName === 'oops' || this.actionName === 'think';
+      const mouthBlocked = this.actionName === 'sleep' || this.actionName === 'oops' || this.actionName === 'think' || this.actionName === 'howl' || this.actionName === 'stretch';
       const pantAmt = mouthBlocked ? 0 : Math.max(pose.pant || 0, this.pantManual ? 0.92 : 0, Math.min(0.65, this._pantCooldown * 0.35));
       if (pantAmt > 0.12 && !this.talking && !(this.externalSpeech && this.speechLevel > 0.06)) {
         this._pantPhase += rawDt * 17.5; // ~2.8 Hz relaxed large-dog pant
@@ -1308,7 +1334,7 @@
       }
 
       // Solve real-time 2-bone analytical leg IK using THIS model's exact rest skeleton!
-      if (pose.ik && this.data.ikGeom) {
+      if ((pose.ik || pose._ikBlend) && this.data.ikGeom) {
         ANIMS.applyPoseIK(pose, this.data.ikGeom);
       }
 

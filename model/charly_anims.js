@@ -4,13 +4,15 @@
  * shared canonical 50-bone skeleton, 15 facial morph targets, and real-time
  * 2-bone analytical canine leg IK (zero paw sliding, flat ground lock!).
  *
- * 28 Actions & Emotes across 3 categories:
- *   Locomotion & Postures (6): sit, stand, walk, trot, run, sneak
- *   Core Game Actions (10):    wave, point, think, listen, pencil, cheer,
- *                              jump, oops, sleep, talk
- *   Canine Behaviors (12):     play_bow, happy_spin, scratch_ear, shake_off,
- *                              sniff, bark, nod_yes, shake_no, surprised,
- *                              love, proud, peekaboo
+ * 34 Actions & Emotes + Rich Multi-Variant Styles across 3 categories:
+ *   Locomotion & Postures (6): sit (3 variants), stand (3 variants), walk, trot, run, sneak
+ *   Core Game Actions (10):    wave (2 variants), point, think, listen, pencil, cheer,
+ *                              jump, oops, sleep (4 variants: sphinx, side_hip, side_sleep, curled), talk
+ *   Canine Behaviors (18):     play_bow (2 variants), happy_spin, scratch_ear, shake_off,
+ *                              sniff (3 variants), bark (3 variants), stretch (2 variants),
+ *                              howl (2 variants), dig (2 variants), roll_over (2 variants),
+ *                              head_tilt (2 variants), tail_chase (2 variants),
+ *                              nod_yes, shake_no, surprised, love, proud, peekaboo
  *
  * Rotation convention: Character-Space Delta Euler [pitchX, yawY, rollZ] in DEGREES
  *   +X = Charly's Left (screen-right when facing camera at +Z)
@@ -338,12 +340,33 @@
   }
 
   function applyPoseIK(pose, geom) {
-    if (!pose || !pose.ik || !geom) return pose;
+    if (!pose || !geom) return pose;
+    if (pose._ikBlend) {
+      const { a, b, u, rootLiftY } = pose._ikBlend;
+      applyPoseIK(a, geom);
+      applyPoseIK(b, geom);
+      const res = blendPoses(a, b, u);
+      if (rootLiftY) addPos(res, 'Root', 0, rootLiftY, 0);
+      res.ik = null;
+      for (const k of Object.keys(pose)) delete pose[k];
+      Object.assign(pose, res);
+      return pose;
+    }
+    if (!pose.ik) return pose;
     if (pose.groundSpeed) pose.groundSpeed *= getBodyScale(geom);
     for (const k of ['FL', 'FR', 'HL', 'HR']) {
       if (pose.ik[k] && geom[k]) solveLegIK(pose, k, pose.ik[k], geom[k], geom);
     }
     return pose;
+  }
+
+  function makeIKBlendPose(a, b, u, rootLiftY = 0) {
+    if (u <= 0.0001) return a;
+    if (u >= 0.9999) return b;
+    const out = blendPoses(a, b, u);
+    if (rootLiftY) addPos(out, 'Root', 0, rootLiftY, 0);
+    out._ikBlend = { a, b, u, rootLiftY };
+    return out;
   }
 
   /* ------------------------------------------------------------------------
@@ -751,25 +774,108 @@
     addRot(pose, 'BandanaTail_R', (streamBack * 0.7 - flutter * 0.8) * w, 0, -flutter * 0.35 * w);
   }
 
+  /* Resolve an action's variant id cleanly (supports string id, numeric index, or default 0) */
+  function resolveVariant(def, v) {
+    if (!def || !def.variants || !def.variants.length) return null;
+    if (typeof v === 'number' && def.variants[v]) return def.variants[v].id;
+    if (typeof v === 'string') {
+      const hit = def.variants.find((x) => x.id === v);
+      if (hit) return hit.id;
+    }
+    return def.variants[0].id;
+  }
+
   /* ------------------------------------------------------------------------
-   * Complete 28-Action & Emote Catalog
+   * Complete 34-Action & Multi-Variant Emote Catalog
    * ---------------------------------------------------------------------- */
   const ACTIONS = {
     // ================= LOCOMOTION & POSTURES (6) =================
     sit: {
       category: 'locomotion', label: 'Sit', duration: 5.6, loop: true,
-      evaluate(t) {
+      variants: [
+        { id: 'square', label: 'Square Sit' },
+        { id: 'sloppy', label: 'Lazy Hip Sit' },
+        { id: 'watchful', label: 'Alert Watch' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
         applySitBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.sit, opts.variant);
+        if (v === 'sloppy') {
+          // Relaxed "puppy sit / lazy hip sit": rolls casually onto right hip while front stays upright & friendly!
+          const breath = Math.sin(t * 2.15);
+          addPos(pose, 'Root', 0, -0.014, 0);
+          addRot(pose, 'Hips', 3, 4, 16);
+          addRot(pose, 'Spine0', -1, -2, -7);
+          addRot(pose, 'Spine1', -1, -2, -5);
+          addRot(pose, 'Chest', 2, 0, -4);
+          addRot(pose, 'Neck0', 2, 3, -3);
+          addRot(pose, 'Head', 0, 5, -6 + breath * 1.2);
+          // Front paws stay solidly grounded flat; left hind leg splays casually slightly wider out to the side!
+          pose.ik.FL = { dx: 0.015, dz: 0.045, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.FR = { dx: -0.015, dz: 0.045, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.HL = { dx: 0.075, dz: 0.42, dy: 0.014, absWristAngle: -88.0, pawPitch: 0, yaw: 24, roll: 14, weight: 1.0, useSpineFK: true, lockWorldX: true };
+          pose.ik.HR = { dx: -0.015, dz: 0.44, dy: 0.014, absWristAngle: -88.0, pawPitch: 0, yaw: -10, roll: -5, weight: 1.0, useSpineFK: true, lockWorldX: true };
+          addRot(pose, 'Tail0', 10, 14, 0);
+          addRot(pose, 'Tail1', 4, 10, 0);
+          setMorph(pose, 'mouth_smile', 0.45);
+          setMorph(pose, 'happy_eyes', 0.30);
+        } else if (v === 'watchful') {
+          // Noble flock-guardian sit: proud chest, perked ears, slow alert left-right horizon scan!
+          const scan = Math.sin(t * 1.12);
+          const scanSlow = Math.sin(t * 0.56);
+          addRot(pose, 'Chest', -5, scan * 5, 0);
+          addRot(pose, 'Neck0', -5, scan * 8, 0);
+          addRot(pose, 'Head', -4, scan * 18, -scan * 4);
+          addRot(pose, 'Eye_L', 0, scan * 14, 0);
+          addRot(pose, 'Eye_R', 0, scan * 14, 0);
+          addRot(pose, 'Ear_L0', -8, 8, 15 + Math.max(0, scanSlow) * 6);
+          addRot(pose, 'Ear_R0', -8, -8, -15 - Math.max(0, -scanSlow) * 6);
+          addPos(pose, 'Brow_L', 0, 0.008, 0);
+          addPos(pose, 'Brow_R', 0, 0.008, 0);
+          addRot(pose, 'Tail0', 8, scan * 6, 0);
+        }
         return pose;
       },
     },
 
     stand: {
       category: 'locomotion', label: 'Stand', duration: 4.5, loop: true,
-      evaluate(t) {
+      variants: [
+        { id: 'calm', label: 'Calm Stand' },
+        { id: 'alert', label: 'Alert Watch' },
+        { id: 'relaxed', label: 'Relaxed Idle' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
         applyStandBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.stand, opts.variant);
+        if (v === 'alert') {
+          // Attentive guardian watch: slight forward poise, ears perked, tail flagged higher, scanning left/right!
+          const scan = Math.sin(t * 1.35);
+          addRot(pose, 'Chest', -4, scan * 4, 0);
+          addRot(pose, 'Neck0', -7, scan * 7, 0);
+          addRot(pose, 'Head', -5, scan * 16, -scan * 3);
+          addRot(pose, 'Eye_L', 0, scan * 12, 0);
+          addRot(pose, 'Eye_R', 0, scan * 12, 0);
+          addRot(pose, 'Ear_L0', -10, 10, 18);
+          addRot(pose, 'Ear_R0', -10, -10, -18);
+          addRot(pose, 'Tail0', 24, scan * 6, 0);
+          addRot(pose, 'Tail1', 12, scan * 5, 0);
+          addRot(pose, 'Tail2', 6, scan * 4, 0);
+        } else if (v === 'relaxed') {
+          // Soft living idle: gentle head curiosity tilt, friendly tail wag & warm smile
+          const sway = Math.sin(t * 1.4);
+          const wag = Math.sin(t * 5.4) * 11;
+          addRot(pose, 'Neck0', 4, sway * 5, sway * 2);
+          addRot(pose, 'Head', 2, sway * 10, sway * 7);
+          addRot(pose, 'Ear_L0', 2, 0, 5 + Math.max(0, sway) * 6);
+          addRot(pose, 'Ear_R0', 2, 0, -5 - Math.max(0, -sway) * 6);
+          addRot(pose, 'Tail0', 10, wag, 0);
+          addRot(pose, 'Tail1', 6, wag * 0.85, 0);
+          addRot(pose, 'Tail2', 4, wag * 0.7, 0);
+          setMorph(pose, 'mouth_smile', 0.42);
+        }
         return pose;
       },
     },
@@ -828,28 +934,50 @@
     // ================= CORE GAME ACTIONS (10) =================
     wave: {
       category: 'core', label: 'Wave', duration: 3.40, loop: false,
-      evaluate(t) {
+      variants: [
+        { id: 'high_left', label: 'Left Paw Wave' },
+        { id: 'right_shake', label: 'Give Right Paw' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
         applySitBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.wave, opts.variant);
         const lift = rampHoldRelease(t, 0.12, 0.50, 2.80, 3.12);
         const wavePhase = clamp((t - 0.50) / 2.25, 0, 1);
-        const wagArm = Math.sin(wavePhase * Math.PI * 6) * bell(wavePhase, 0.0, 1.0);
 
-        // PHOTO-MATCHED "GIVE PAW / HIGH WAVE" (matching wave2_3.jpg):
-        //   - Straight, outstretched front leg raised high to full shoulder height (~50cm!) with crisp forward wrist
-        //   - Torso shifts slightly back/right onto planted supporting paw, happy open panting smile!
-        addRot(pose, 'Chest', -6 * lift, -6 * lift, -6 * lift);
-        addRot(pose, 'Head', -4 * lift, 6 * lift, 10 * lift + wagArm * 3.0);
-        pose.ik.FL = {
-          dz: lerp(0.045, 0.54, lift),
-          dy: (0.48 + wagArm * 0.055) * lift,
-          absWristAngle: lift > 0.05 ? lerp(-10, -58, lift) + wagArm * 12 : undefined,
-          wristPitch: 0,
-          pawPitch: 10 * lift,
-          roll: lerp(-1.5, 10 + wagArm * 12, lift),
-          yaw: 6 * lift,
-          weight: 1.0, useSpineFK: true,
-        };
+        if (v === 'right_shake') {
+          // Friendly polite right-paw handshake offer with gentle up-down bounce & opposite head tilt!
+          const shakeBob = Math.sin(wavePhase * Math.PI * 5) * bell(wavePhase, 0.0, 1.0);
+          addRot(pose, 'Chest', -4 * lift, 6 * lift, 5 * lift);
+          addRot(pose, 'Head', -3 * lift, -8 * lift, -11 * lift - shakeBob * 2.5);
+          pose.ik.FR = {
+            dz: lerp(0.045, 0.48, lift),
+            dy: (0.38 + shakeBob * 0.05) * lift,
+            absWristAngle: lift > 0.05 ? lerp(-10, -52, lift) + shakeBob * 8 : undefined,
+            wristPitch: 0,
+            pawPitch: 14 * lift,
+            roll: lerp(1.5, -8, lift),
+            yaw: -6 * lift,
+            weight: 1.0, useSpineFK: true,
+          };
+        } else {
+          const wagArm = Math.sin(wavePhase * Math.PI * 6) * bell(wavePhase, 0.0, 1.0);
+          // PHOTO-MATCHED "GIVE PAW / HIGH WAVE" (matching wave2_3.jpg):
+          //   - Straight, outstretched front leg raised high to full shoulder height (~50cm!) with crisp forward wrist
+          //   - Torso shifts slightly back/right onto planted supporting paw, happy open panting smile!
+          addRot(pose, 'Chest', -6 * lift, -6 * lift, -6 * lift);
+          addRot(pose, 'Head', -4 * lift, 6 * lift, 10 * lift + wagArm * 3.0);
+          pose.ik.FL = {
+            dz: lerp(0.045, 0.54, lift),
+            dy: (0.48 + wagArm * 0.055) * lift,
+            absWristAngle: lift > 0.05 ? lerp(-10, -58, lift) + wagArm * 12 : undefined,
+            wristPitch: 0,
+            pawPitch: 10 * lift,
+            roll: lerp(-1.5, 10 + wagArm * 12, lift),
+            yaw: 6 * lift,
+            weight: 1.0, useSpineFK: true,
+          };
+        }
 
         setMorph(pose, 'happy_eyes', 0.90 * lift);
         setMorph(pose, 'mouth_smile', 0.80 * lift);
@@ -1152,14 +1280,20 @@
 
     sleep: {
       category: 'core', label: 'Sleep', duration: 5.95, loop: false, holdRange: [2.25, 4.65],
-      evaluate(t) {
+      variants: [
+        { id: 'sphinx', label: 'Sphinx Flat' },
+        { id: 'side_hip', label: 'Side-Hip Sphinx' },
+        { id: 'side_sleep', label: 'Lateral Side Sleep' },
+        { id: 'curled', label: 'Curled Nap' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
+        const v = resolveVariant(ACTIONS.sleep, opts.variant);
         const yawn = bell(t, 0.18, 1.30);
         const down = rampHoldRelease(t, 1.15, 2.25, 4.65, 5.72);
         const sleepBreath = Math.sin((t - 2.25) * 2.4) * down;
 
-        // Smooth transition from grounded sit -> grounded big-dog SPHINX lie-down!
-        // ALL 4 limbs stay strictly locked ON TOP OF Y = 0.000 via exact spine-FK IK (ZERO floor penetration!)
+        // Smooth transition from grounded sit -> grounded big-dog sleep posture!
         applySitBase(pose, 1.0, t);
 
         if (yawn > 0.01) {
@@ -1174,40 +1308,184 @@
         }
 
         if (down > 0.001) {
-          // TRUE LOW-PROFILE GRAVITY-STRETCHED BIG-DOG SLEEP:
-          //   - Entire spine, thoracic ribcage, withers, neck & head yield fully to gravity, stretching
-          //     STRAIGHT AND FLAT along the floor with ZERO neck-base hump and ZERO sharp cervical bend!
-          //   - Scapulae (Shoulder_L/R) glide naturally upward & forward along the grounded ribcage (just like
-          //     a real dog lying flat on its elbows!), keeping UpperArm/ForeArm/Wrist/Paw cleanly ABOVE Y = 0!
-          addPos(pose, 'Root', 0, -0.105 * down, 0);
-          addRot(pose, 'Hips', 37.5 * down, 0, 0);
-          addRot(pose, 'Spine0', (3.5 + sleepBreath * 0.6) * down, 0, 0);
-          addRot(pose, 'Spine1', (5.5 + sleepBreath * 0.6) * down, 0, 0);
-          addRot(pose, 'Chest', (7.5 - sleepBreath * 0.8) * down, 0, 0);
-          // Natural canine scapular protraction/elevation when lying flat on elbows (keeps shoulder & elbow cleanly ABOVE Y = 0!)
-          addRot(pose, 'Shoulder_L', -44 * down, 0, 0);
-          addRot(pose, 'Shoulder_R', -44 * down, 0, 0);
-          // Neck flows straight, long, and completely flat out of the lowered withers right onto the floor!
-          addRot(pose, 'Neck0', 30 * down, 0, 0);
-          addRot(pose, 'Neck1', 5 * down, 0, 0);
-          addRot(pose, 'Head', (-88 + sleepBreath * 0.5) * down, 5 * down, 10 * down);
-          addRot(pose, 'Ear_L0', 6 * down, 0, 8 * down);
-          addRot(pose, 'Ear_R0', 6 * down, 0, -8 * down);
+          if (v === 'side_hip') {
+            // SIDE-HIP SPHINX (Real Maremma #1 resting posture!):
+            //   - Front chest, shoulders, neck, head & parallel front paws stay 100% STRAIGHT & FLAT on Y = 0!
+            //   - Pelvis (Hips) rolls +38° onto the right hip/butt cheek while Spine0/Spine1/Chest smoothly untwist back to 0°!
+            //   - Both hind legs sweep cleanly out to the left (+X) resting flat ON TOP of the grass (Y >= 40mm, ZERO collision!)
+            const hipPose = emptyPose();
+            const transLift = Math.sin(down * Math.PI) * 0.18;
+            addPos(hipPose, 'Root', 0, -0.605, 0);
+            addRot(hipPose, 'Hips', -3.5, 4, 38);
+            addRot(hipPose, 'Spine0', 1.5 + sleepBreath * 0.6, -2, -16);
+            addRot(hipPose, 'Spine1', 3.5 + sleepBreath * 0.6, -1, -14);
+            addRot(hipPose, 'Chest', 23.5 - sleepBreath * 0.8, -1, -8);
+            addRot(hipPose, 'Shoulder_L', -48, 0, 0);
+            addRot(hipPose, 'Shoulder_R', -48, 0, 0);
+            addRot(hipPose, 'Neck0', 47, 0, 0);
+            addRot(hipPose, 'Neck1', 13, 0, 0);
+            addRot(hipPose, 'Head', -84 + sleepBreath * 0.5, 6, 8);
+            addRot(hipPose, 'Ear_L0', 6, 0, 12);
+            addRot(hipPose, 'Ear_R0', 6, 0, -12);
 
-          // Front elbows, forearms & paws stretched neatly PARALLEL and FLAT on Y = 0 right beneath resting chin!
-          pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.78, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
-          pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.78, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
-          // Hind legs tucked low alongside the grounded flanks with ENTIRE hind foot (hock + metatarsus + paw) FLAT on Y = 0!
-          pose.ik.HL = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 18, down), roll: lerp(7, 6, down), weight: 1.0, useSpineFK: true };
-          pose.ik.HR = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -18, down), roll: lerp(-7, -6, down), weight: 1.0, useSpineFK: true };
+            // Front legs stay 100% STRAIGHT & PARALLEL flat on Y = 0 via exact spine-FK IK!
+            hipPose.ik = {
+              FL: { dx: 0.025, dz: 0.78, dy: 0.0, absWristAngle: -85, pawPitch: 0, roll: 2, weight: 1.0, useSpineFK: true, lockWorldX: true },
+              FR: { dx: -0.025, dz: 0.78, dy: 0.0, absWristAngle: -85, pawPitch: 0, roll: -2, weight: 1.0, useSpineFK: true, lockWorldX: true },
+            };
 
-          // Tail rests low & relaxed curving softly along Y = 0 behind the hips
-          // (subtracts from applySitBase's +70/+26/+14/+8 so net Tail0 is ~+52 deg instead of +98 deg — ZERO LBS candy-wrapper collapse!)
-          addRot(pose, 'Tail0', -18 * down,  -6 * down, 0);
-          addRot(pose, 'Tail1', -18 * down,   0 * down, 0);
-          addRot(pose, 'Tail2', -12 * down,   2 * down, 0);
-          addRot(pose, 'Tail3',  -8 * down,   2 * down, 0);
-          addRot(pose, 'Tail4',  -2 * down,   4 * down, 0);
+            // Bottom right hind leg (HR) tucked forward & flat out to +X on the grass (Y = 42..95mm);
+            // top left hind leg (HL) draped naturally DOWN onto the grass cleanly behind HR (ZERO stiff floating leg, ZERO HL<->HR collision!)
+            addRot(hipPose, 'Thigh_R', -88, 28, 58);
+            addRot(hipPose, 'Shin_R',   26, -38, 36);
+            addRot(hipPose, 'Hock_R',  -42, 0, 0);
+            addRot(hipPose, 'HindPaw_R', 16, 0, 0);
+
+            addRot(hipPose, 'Thigh_L',   8, -26, 22);
+            addRot(hipPose, 'Shin_L',   48, -10, 8);
+            addRot(hipPose, 'Hock_L',  -44, 0, 0);
+            addRot(hipPose, 'HindPaw_L', 18, 0, 0);
+
+            // Tail rests softly along the grass behind his right hip (Y >= 55mm)
+            addRot(hipPose, 'Tail0', 54, -2, -12);
+            addRot(hipPose, 'Tail1', 12,  2,  -4);
+            addRot(hipPose, 'Tail2',  6,  4,   0);
+            addRot(hipPose, 'Tail3',  4,  4,   0);
+            setMorph(hipPose, 'blink_L', 1.0);
+            setMorph(hipPose, 'blink_R', 1.0);
+            return makeIKBlendPose(pose, hipPose, down, transLift);
+          } else if (v === 'side_sleep') {
+            // LATERAL SIDE SLEEP (Deeply relaxed big-dog nap lying completely on his right flank!):
+            //   - Exact post-IK transition via makeIKBlendPose(sitPose, sidePose, down, transLift) -> ZERO floor dip!
+            //   - Right flank & right cheek rest gently ON TOP of Y = 0 (Chest Y~180mm, Head Y~150mm)!
+            const sidePose = emptyPose();
+            const transLift = Math.sin(down * Math.PI) * 0.15;
+            addPos(sidePose, 'Root', 0, -0.595, 0);
+            addRot(sidePose, 'Hips', -2, 0, 82);
+            addRot(sidePose, 'Spine0', 4 + sleepBreath * 0.7, -3, 0);
+            addRot(sidePose, 'Spine1', 5 + sleepBreath * 0.7, -3, 0);
+            addRot(sidePose, 'Chest', 4 - sleepBreath * 1.1, -3, 0);
+            addRot(sidePose, 'Shoulder_L', -10, 0, 0);
+            addRot(sidePose, 'Shoulder_R', -10, 0, 0);
+            addRot(sidePose, 'Neck0', 12, -10, -4);
+            addRot(sidePose, 'Neck1', 6, -6, -4);
+            addRot(sidePose, 'Head', 12 + sleepBreath * 0.5, -14, -10);
+            addRot(sidePose, 'Ear_L0', 8, 0, 4);
+            addRot(sidePose, 'Ear_R0', 26, 0, -8);
+
+            // Bottom right legs (FR, HR): stretched relaxed forward-left flat ON TOP of grass (soft limp wrists/paws!)
+            addRot(sidePose, 'UpperArm_R', -38, 0, 22);
+            addRot(sidePose, 'ForeArm_R',   30, 0, 0);
+            addRot(sidePose, 'Wrist_R',     24, 0, 0);
+            addRot(sidePose, 'Paw_R',       20, 0, 0);
+            addRot(sidePose, 'Thigh_R',    -62, 0, 24);
+            addRot(sidePose, 'Shin_R',      52, 0, 0);
+            addRot(sidePose, 'Hock_R',     -34, 0, 0);
+            addRot(sidePose, 'HindPaw_R',   22, 0, 0);
+
+            // Top left legs (FL, HL): resting softly angled downward cleanly above FR/HR (limp relaxed paws!)
+            addRot(sidePose, 'UpperArm_L', -22, 0, -6);
+            addRot(sidePose, 'ForeArm_L',   38, 0, 0);
+            addRot(sidePose, 'Wrist_L',     28, 0, 0);
+            addRot(sidePose, 'Paw_L',       22, 0, 0);
+            addRot(sidePose, 'Thigh_L',    -24, 0, -14);
+            addRot(sidePose, 'Shin_L',      44, 0, 0);
+            addRot(sidePose, 'Hock_L',     -26, 0, 0);
+            addRot(sidePose, 'HindPaw_L',   22, 0, 0);
+
+            // Tail drapes straight & relaxed behind the rump cleanly above Y = 0
+            addRot(sidePose, 'Tail0', 30, -8, -4);
+            addRot(sidePose, 'Tail1', 14, -6,  0);
+            addRot(sidePose, 'Tail2',  8, -4,  0);
+            addRot(sidePose, 'Tail3',  4,  0,  0);
+            setMorph(sidePose, 'blink_L', 1.0);
+            setMorph(sidePose, 'blink_R', 1.0);
+            return makeIKBlendPose(pose, sidePose, down, transLift);
+          } else if (v === 'curled') {
+            // CURLED DONUT NAP: cozy horizontal C-curved Maremma sleeping on the grass with tail wrapped toward his flank!
+            // Untwist Spine0 back to level (0° roll) BEFORE yawing Spine1/Chest/Neck horizontally so Chest & Head rest low on grass!
+            const curlPose = emptyPose();
+            const transLift = Math.sin(down * Math.PI) * 0.19;
+            addPos(curlPose, 'Root', 0, -0.585, 0);
+            addRot(curlPose, 'Hips', -3, 6, 38);
+            addRot(curlPose, 'Spine0', 4 + sleepBreath * 0.6, 10, -34);
+            addRot(curlPose, 'Spine1', 6 + sleepBreath * 0.6, 18, -4);
+            addRot(curlPose, 'Chest', 14 - sleepBreath * 0.9, 18, 0);
+            addRot(curlPose, 'Shoulder_L', -44, 0, 0);
+            addRot(curlPose, 'Shoulder_R', -44, 0, 0);
+            addRot(curlPose, 'Neck0', 36, 20, 0);
+            addRot(curlPose, 'Neck1', 12, 12, 0);
+            addRot(curlPose, 'Head', -70 + sleepBreath * 0.5, 18, 10);
+            addRot(curlPose, 'Ear_L0', 8, 0, 6);
+            addRot(curlPose, 'Ear_R0', 8, 0, -6);
+
+            // Front legs tucked NATURALLY forward-flat along the grass beside his curved chest/chin
+            // (smooth shoulder flow + paws resting gently parallel with ZERO chest-crease stretch!)
+            addRot(curlPose, 'UpperArm_L', -68, 10, 6);
+            addRot(curlPose, 'ForeArm_L',   12, 0, 0);
+            addRot(curlPose, 'Wrist_L',     24, 0, 0);
+            addRot(curlPose, 'Paw_L',       34, 0, 0);
+
+            addRot(curlPose, 'UpperArm_R', -70, 6, -4);
+            addRot(curlPose, 'ForeArm_R',   14, 0, 0);
+            addRot(curlPose, 'Wrist_R',     24, 0, 0);
+            addRot(curlPose, 'Paw_R',       34, 0, 0);
+
+            // Hind legs tucked horizontally out to his left (+X) resting softly DOWN on the grass cleanly separated!
+            addRot(curlPose, 'Thigh_R', -88, 28, 58);
+            addRot(curlPose, 'Shin_R',   26, -38, 36);
+            addRot(curlPose, 'Hock_R',  -42, 0, 0);
+            addRot(curlPose, 'HindPaw_R', 16, 0, 0);
+
+            addRot(curlPose, 'Thigh_L',   8, -26, 22);
+            addRot(curlPose, 'Shin_L',   48, -10, 8);
+            addRot(curlPose, 'Hock_L',  -44, 0, 0);
+            addRot(curlPose, 'HindPaw_L', 18, 0, 0);
+
+            // Tail wraps warmly forward around his left side cleanly above Y = 0!
+            addRot(curlPose, 'Tail0', 64, 22, -12);
+            addRot(curlPose, 'Tail1', 22, 22, -6);
+            addRot(curlPose, 'Tail2', 14, 22,  0);
+            addRot(curlPose, 'Tail3',  8, 20,  0);
+            addRot(curlPose, 'Tail4',  6, 16,  0);
+            setMorph(curlPose, 'blink_L', 1.0);
+            setMorph(curlPose, 'blink_R', 1.0);
+            return makeIKBlendPose(pose, curlPose, down, transLift);
+          } else {
+            // SPHINX FLAT (Default canonical v65 low-profile gravity-stretched big-dog sleep):
+            //   - Entire spine, thoracic ribcage, withers, neck & head yield fully to gravity, stretching
+            //     STRAIGHT AND FLAT along the floor with ZERO neck-base hump and ZERO sharp cervical bend!
+            //   - Scapulae (Shoulder_L/R) glide naturally upward & forward along the grounded ribcage (just like
+            //     a real dog lying flat on its elbows!), keeping UpperArm/ForeArm/Wrist/Paw cleanly ABOVE Y = 0!
+            addPos(pose, 'Root', 0, -0.105 * down, 0);
+            addRot(pose, 'Hips', 37.5 * down, 0, 0);
+            addRot(pose, 'Spine0', (3.5 + sleepBreath * 0.6) * down, 0, 0);
+            addRot(pose, 'Spine1', (5.5 + sleepBreath * 0.6) * down, 0, 0);
+            addRot(pose, 'Chest', (7.5 - sleepBreath * 0.8) * down, 0, 0);
+            // Natural canine scapular protraction/elevation when lying flat on elbows (keeps shoulder & elbow cleanly ABOVE Y = 0!)
+            addRot(pose, 'Shoulder_L', -44 * down, 0, 0);
+            addRot(pose, 'Shoulder_R', -44 * down, 0, 0);
+            // Neck flows straight, long, and completely flat out of the lowered withers right onto the floor!
+            addRot(pose, 'Neck0', 30 * down, 0, 0);
+            addRot(pose, 'Neck1', 5 * down, 0, 0);
+            addRot(pose, 'Head', (-88 + sleepBreath * 0.5) * down, 5 * down, 10 * down);
+            addRot(pose, 'Ear_L0', 6 * down, 0, 8 * down);
+            addRot(pose, 'Ear_R0', 6 * down, 0, -8 * down);
+
+            // Front elbows, forearms & paws stretched neatly PARALLEL and FLAT on Y = 0 right beneath resting chin!
+            pose.ik.FL = { dx: 0.025 * down, dz: lerp(0.045, 0.78, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(-1.5, 2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+            pose.ik.FR = { dx: -0.025 * down, dz: lerp(0.045, 0.78, down), dy: 0.0, absWristAngle: lerp(-10, -85, down), pawPitch: 0, roll: lerp(1.5, -2, down), weight: 1.0, useSpineFK: true, lockWorldX: true };
+            // Hind legs tucked low alongside the grounded flanks with ENTIRE hind foot (hock + metatarsus + paw) FLAT on Y = 0!
+            pose.ik.HL = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(13, 18, down), roll: lerp(7, 6, down), weight: 1.0, useSpineFK: true };
+            pose.ik.HR = { dz: lerp(0.44, 0.38, down), dy: 0.0, absWristAngle: -88.0, pawPitch: 0, yaw: lerp(-13, -18, down), roll: lerp(-7, -6, down), weight: 1.0, useSpineFK: true };
+
+            // Tail rests low & relaxed curving softly along Y = 0 behind the hips
+            addRot(pose, 'Tail0', -18 * down,  -6 * down, 0);
+            addRot(pose, 'Tail1', -18 * down,   0 * down, 0);
+            addRot(pose, 'Tail2', -12 * down,   2 * down, 0);
+            addRot(pose, 'Tail3',  -8 * down,   2 * down, 0);
+            addRot(pose, 'Tail4',  -2 * down,   4 * down, 0);
+          }
 
           setMorph(pose, 'blink_L', 1.0 * down);
           setMorph(pose, 'blink_R', 1.0 * down);
@@ -1253,11 +1531,18 @@
     // ================= CANINE BEHAVIORS & EMOTES (12) =================
     play_bow: {
       category: 'emote', label: 'Play Bow', duration: 3.40, loop: false,
-      evaluate(t) {
+      variants: [
+        { id: 'classic', label: 'Classic Play Bow' },
+        { id: 'pounce', label: 'Bouncy Pounce Bow' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
+        const v = resolveVariant(ACTIONS.play_bow, opts.variant);
         const k = rampHoldRelease(t, 0.14, 0.56, 2.75, 3.25);
         const wag = Math.sin(t * 17.0) * 28 * k;
-        const hop = Math.sin(t * 8.5) * 0.008 * k;
+        const pounceHop = v === 'pounce' ? (bell(t, 0.14, 0.50) + bell(t, 1.35, 1.75)) : 0;
+        const hop = Math.sin(t * 8.5) * 0.008 * k + pounceHop * 0.045;
+        const headDodge = v === 'pounce' ? Math.sin(t * 6.5) * 14 * k : 0;
 
         pose.yaw = 32 * k;
         // AUTHENTIC PHOTO-MATCHED CANINE PLAY BOW:
@@ -1265,27 +1550,27 @@
         //   - Steep ~33° downward bridge from high rump straight down to grounded elbows & forearms FLAT on the grass (zero belly-fur pull!)
         //   - Head lifted brightly forward looking up at play partner with happy panting smile & high wagging tail!
         addPos(pose, 'Root', 0, (-0.024 + hop) * k, 0);
-        addRot(pose, 'Hips', 14 * k, 0, 0);
+        addRot(pose, 'Hips', (14 - pounceHop * 6) * k, 0, 0);
         addRot(pose, 'Spine0', 8 * k, 0, 0);
         addRot(pose, 'Spine1', 7 * k, 0, 0);
-        addRot(pose, 'Chest', 5 * k, 0, 0);
-        addRot(pose, 'Neck0', -30 * k, 0, 0);
+        addRot(pose, 'Chest', (5 - pounceHop * 8) * k, headDodge * 0.25, 0);
+        addRot(pose, 'Neck0', -30 * k, headDodge * 0.4, 0);
         addRot(pose, 'Neck1', -12 * k, 0, 0);
-        addRot(pose, 'Head', -10 * k, -18 * k, 6 * k);
+        addRot(pose, 'Head', (-10 - pounceHop * 6) * k, -18 * k + headDodge, (6 + headDodge * 0.5) * k);
         addRot(pose, 'Eye_L', 0, -12 * k, 0);
         addRot(pose, 'Eye_R', 0, -12 * k, 0);
 
         for (const side of ['L', 'R']) {
           const s = side === 'L' ? 1 : -1;
           addRot(pose, `Shoulder_${side}`, -18 * k, 0, s * 4 * k);
-          addRot(pose, `Ear_${side}0`, -10 * k, 0, s * (16 + Math.abs(wag) * 0.22) * k);
-          addRot(pose, `Ear_${side}1`, 0, 0, s * 6 * k);
+          addRot(pose, `Ear_${side}0`, (-10 - pounceHop * 8) * k, 0, s * (16 + Math.abs(wag) * 0.22 + pounceHop * 14) * k);
+          addRot(pose, `Ear_${side}1`, 0, 0, s * (6 + pounceHop * 10) * k);
         }
         // Forearms & elbows stretched FLAT forward on the grass (dz=+0.31, absWristAngle=-80° -> clean elbows right on grass!)
-        const bowWrist = lerp(-12, -80, k);
+        const bowWrist = lerp(-12, -80, k * (1 - pounceHop * 0.6));
         pose.ik = {
-          FL: { dz: 0.31 * k, dy: 0.0, absWristAngle: bowWrist, pawPitch: 0, roll: 5 * k, weight: 1.0, useSpineFK: true },
-          FR: { dz: 0.31 * k, dy: 0.0, absWristAngle: bowWrist, pawPitch: 0, roll: -5 * k, weight: 1.0, useSpineFK: true },
+          FL: { dz: (0.31 - pounceHop * 0.08) * k, dy: pounceHop * 0.14, absWristAngle: bowWrist, pawPitch: pounceHop * 16, roll: 5 * k, weight: 1.0, useSpineFK: true },
+          FR: { dz: (0.31 - pounceHop * 0.08) * k, dy: pounceHop * 0.14, absWristAngle: bowWrist, pawPitch: pounceHop * 16, roll: -5 * k, weight: 1.0, useSpineFK: true },
           HL: { dz: -0.05 * k, dy: 0.0, wristPitch: 6 * k, pawPitch: 0, weight: 1.0, useSpineFK: true },
           HR: { dz: -0.05 * k, dy: 0.0, wristPitch: 6 * k, pawPitch: 0, weight: 1.0, useSpineFK: true },
         };
@@ -1451,13 +1736,40 @@
 
     sniff: {
       category: 'emote', label: 'Sniff', duration: 3.40, loop: false,
-      evaluate(t) {
+      variants: [
+        { id: 'ground', label: 'Ground Sniff' },
+        { id: 'air', label: 'Scent the Breeze' },
+        { id: 'wide_arc', label: 'Track Trail Arc' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
         applyStandBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.sniff, opts.variant);
         const k = rampHoldRelease(t, 0.14, 0.56, 2.80, 3.25);
-        const sweep = Math.sin(t * 3.2) * 20 * k;
         const sniffPulse = Math.sin(t * 24.0) * rampHoldRelease(t, 0.50, 0.68, 2.70, 2.95);
         const bob = sniffPulse * 3.5;
+
+        if (v === 'air') {
+          // SCENT THE BREEZE: proud standing pose with nose lifted high sniffing the wind left-to-right!
+          const airSweep = Math.sin(t * 2.4) * 24 * k;
+          addRot(pose, 'Chest', -5 * k, airSweep * 0.15, 0);
+          addRot(pose, 'Neck0', -16 * k, airSweep * 0.35, 0);
+          addRot(pose, 'Neck1', -10 * k, airSweep * 0.25, 0);
+          addRot(pose, 'Head', (-22 + bob * 0.7) * k, airSweep * 0.40, airSweep * 0.14);
+          addRot(pose, 'Ear_L0', -10 * k, 8 * k, 16 * k);
+          addRot(pose, 'Ear_R0', -10 * k, -8 * k, -16 * k);
+          addRot(pose, 'Flew_L', (-5 - Math.abs(sniffPulse) * 6) * k, 0, (4 + sniffPulse * 6) * k);
+          addRot(pose, 'Flew_R', (-5 - Math.abs(sniffPulse) * 6) * k, 0, (-4 - sniffPulse * 6) * k);
+          const wag = Math.sin(t * 6.5) * 10 * k;
+          addRot(pose, 'Tail0', 26 * k, wag, 0);
+          addRot(pose, 'Tail1', 14 * k, wag * 0.85, 0);
+          return pose;
+        }
+
+        const sweep = v === 'wide_arc'
+          ? (Math.sin(t * 2.2) * 32 * k)
+          : (Math.sin(t * 3.2) * 20 * k);
+        const fig8 = v === 'wide_arc' ? Math.sin(t * 4.4) * 5 * k : 0;
 
         // PHOTO-MATCHED GROUND SNIFF (matching sniff.jpg!):
         //   - ALL FOUR LEGS STAY STRAIGHT & VERTICAL (zero crumpled knees!)
@@ -1471,9 +1783,9 @@
         addRot(pose, 'Chest', 17 * k, sweep * 0.14, 0);
         addRot(pose, 'Shoulder_L', -17 * k, 0, 0);
         addRot(pose, 'Shoulder_R', -17 * k, 0, 0);
-        addRot(pose, 'Neck0', (48 + bob * 0.5) * k, sweep * 0.42, 0);
+        addRot(pose, 'Neck0', (48 + bob * 0.5 + fig8 * 0.6) * k, sweep * 0.42, 0);
         addRot(pose, 'Neck1', 14 * k, sweep * 0.25, 0);
-        addRot(pose, 'Head', (-28 + bob) * k, sweep * 0.32, 0);
+        addRot(pose, 'Head', (-28 + bob + fig8) * k, sweep * 0.32, 0);
         addRot(pose, 'Ear_L0', 8 * k, 0, 4 * k);
         addRot(pose, 'Ear_R0', 8 * k, 0, -4 * k);
         addRot(pose, 'Flew_L', (-4 - Math.abs(sniffPulse) * 5) * k, 0, (3 + sniffPulse * 5) * k);
@@ -1495,10 +1807,14 @@
 
     bark: {
       category: 'emote', label: 'Bark', duration: 2.10, loop: false,
-      evaluate(t) {
+      variants: [
+        { id: 'double', label: 'Double Woof' },
+        { id: 'play_bark', label: 'Playful Yip-Bark' },
+        { id: 'alert_deep', label: 'Deep Guard Bark' },
+      ],
+      evaluate(t, opts = {}) {
         const pose = emptyPose();
-        // AUTHENTIC PHOTO-MATCHED GUARDIAN DOUBLE-WOOF ("WOOF! WOOF!"):
-        // Coiled forward brace -> explosive upward head/chest throw + wide 36° open bark jaw + ear perk & tail flag!
+        const v = resolveVariant(ACTIONS.bark, opts.variant);
         applyStandBase(pose, 1.0, t);
 
         const ballistic = (t0, peakT, t1) => {
@@ -1506,24 +1822,52 @@
           if (t < peakT) return easeOut((t - t0) / Math.max(1e-4, peakT - t0));
           return Math.pow(1 - (t - peakT) / Math.max(1e-4, t1 - peakT), 1.5);
         };
-        const b1 = ballistic(0.24, 0.36, 0.68);
-        const b2 = ballistic(0.88, 1.00, 1.38);
-        const b = Math.max(b1, b2);
-        const bJaw = Math.max(ballistic(0.25, 0.35, 0.60), ballistic(0.89, 0.99, 1.30));
-        const prep = bell(t, 0.04, 0.27) + bell(t, 0.68, 0.92);
-        const alert = rampHoldRelease(t, 0.04, 0.22, 1.65, 2.02);
 
-        addPos(pose, 'Root', 0, (-0.032 * prep + 0.018 * b - 0.010 * alert), 0);
-        addRot(pose, 'Hips', (3 * prep - 3 * b), 0, 0);
-        addRot(pose, 'Spine1', (3 * prep - 4 * b), 0, 0);
-        addRot(pose, 'Chest', (7 * prep - 7 * b - 2 * alert), 0, 0);
-        addRot(pose, 'Neck0', (8 * prep - 6 * b - 3 * alert), 0, 0);
-        addRot(pose, 'Neck1', (4 * prep - 3 * b), 0, 0);
-        addRot(pose, 'Head', (8 * prep - 8 * b), 0, (b1 - b2) * 5);
+        let b, bJaw, prep, alert, bTilt, bowAmt = 0;
+        if (v === 'play_bark') {
+          // 3 quick happy bouncy barks in a mini play-crouch!
+          const p1 = ballistic(0.20, 0.30, 0.56);
+          const p2 = ballistic(0.64, 0.74, 1.02);
+          const p3 = ballistic(1.12, 1.24, 1.58);
+          b = Math.max(p1, p2, p3);
+          bJaw = Math.max(ballistic(0.21, 0.29, 0.50), ballistic(0.65, 0.73, 0.94), ballistic(1.13, 1.23, 1.48));
+          prep = bell(t, 0.04, 0.24) + bell(t, 0.52, 0.68) + bell(t, 0.98, 1.16);
+          alert = rampHoldRelease(t, 0.04, 0.20, 1.65, 2.02);
+          bTilt = (p1 - p2 + p3) * 8;
+          bowAmt = alert * 0.55;
+        } else if (v === 'alert_deep') {
+          // One big powerful deep Maremma flock-guardian bark with forward weight lunge!
+          const bBig = ballistic(0.38, 0.54, 1.15);
+          b = bBig * 1.15;
+          bJaw = ballistic(0.39, 0.54, 1.06) * 1.10;
+          prep = bell(t, 0.06, 0.42) * 1.25;
+          alert = rampHoldRelease(t, 0.04, 0.28, 1.60, 2.02);
+          bTilt = 0;
+        } else {
+          const b1 = ballistic(0.24, 0.36, 0.68);
+          const b2 = ballistic(0.88, 1.00, 1.38);
+          b = Math.max(b1, b2);
+          bJaw = Math.max(ballistic(0.25, 0.35, 0.60), ballistic(0.89, 0.99, 1.30));
+          prep = bell(t, 0.04, 0.27) + bell(t, 0.68, 0.92);
+          alert = rampHoldRelease(t, 0.04, 0.22, 1.65, 2.02);
+          bTilt = (b1 - b2) * 5;
+        }
 
-        const hop = Math.max(ballistic(0.26, 0.36, 0.58), ballistic(0.90, 1.00, 1.30));
-        pose.ik.FL = { dz: 0.05 * alert + 0.05 * hop, dy: 0.042 * hop, wristPitch: 18 * hop, pawPitch: 12 * hop, roll: -2 * alert, weight: 1.0, useSpineFK: true };
-        pose.ik.FR = { dz: 0.05 * alert + 0.05 * hop, dy: 0.042 * hop, wristPitch: 18 * hop, pawPitch: 12 * hop, roll:  2 * alert, weight: 1.0, useSpineFK: true };
+        addPos(pose, 'Root', 0, (-0.032 * prep + 0.018 * b - 0.010 * alert - 0.045 * bowAmt), 0);
+        addRot(pose, 'Hips', (3 * prep - 3 * b + 8 * bowAmt), 0, 0);
+        addRot(pose, 'Spine1', (3 * prep - 4 * b + 6 * bowAmt), 0, 0);
+        addRot(pose, 'Chest', (7 * prep - 7 * b - 2 * alert + 6 * bowAmt), 0, 0);
+        addRot(pose, 'Neck0', (8 * prep - 6 * b - 3 * alert - 16 * bowAmt), 0, 0);
+        addRot(pose, 'Neck1', (4 * prep - 3 * b - 6 * bowAmt), 0, 0);
+        addRot(pose, 'Head', (8 * prep - 8 * b - 6 * bowAmt), 0, bTilt);
+
+        const hop = v === 'alert_deep'
+          ? ballistic(0.40, 0.54, 0.96) * 0.55
+          : (v === 'play_bark'
+            ? Math.max(ballistic(0.20, 0.30, 0.50), ballistic(0.64, 0.74, 0.96), ballistic(1.12, 1.24, 1.50)) * 1.1
+            : Math.max(ballistic(0.26, 0.36, 0.58), ballistic(0.90, 1.00, 1.30)));
+        pose.ik.FL = { dz: 0.05 * alert + 0.05 * hop + 0.10 * bowAmt, dy: 0.042 * hop, wristPitch: 18 * hop, pawPitch: 12 * hop, roll: -2 * alert, weight: 1.0, useSpineFK: true };
+        pose.ik.FR = { dz: 0.05 * alert + 0.05 * hop + 0.10 * bowAmt, dy: 0.042 * hop, wristPitch: 18 * hop, pawPitch: 12 * hop, roll:  2 * alert, weight: 1.0, useSpineFK: true };
         pose.ik.HL = { dz: -0.02 * alert, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true };
         pose.ik.HR = { dz: -0.02 * alert, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true };
 
@@ -1536,20 +1880,353 @@
         addPos(pose, 'Brow_L', 0, 0.014 * b, 0);
         addPos(pose, 'Brow_R', 0, 0.014 * b, 0);
 
-        setMorph(pose, 'mouth_O', bJaw * 0.85);
-        setMorph(pose, 'mouth_A', bJaw * 0.95);
-        setMorph(pose, 'wide_eyes', b * 0.65);
-        addRot(pose, 'Jaw', 36 * bJaw, 0, 0);
-        addRot(pose, 'Tongue0', -6 * bJaw, 0, 0);
-        addRot(pose, 'Tongue1', 14 * bJaw, 0, 0);
-        addRot(pose, 'Flew_L', -8 * bJaw, 0, 10 * bJaw);
-        addRot(pose, 'Flew_R', -8 * bJaw, 0, -10 * bJaw);
+        setMorph(pose, 'mouth_O', clamp(bJaw * 0.85, 0, 1));
+        setMorph(pose, 'mouth_A', clamp(bJaw * 0.95, 0, 1));
+        setMorph(pose, 'wide_eyes', clamp(b * 0.65, 0, 1));
+        if (v === 'play_bark') setMorph(pose, 'mouth_smile', 0.75 * alert);
+        addRot(pose, 'Jaw', Math.min(40, 36 * bJaw), 0, 0);
+        addRot(pose, 'Tongue0', -6 * Math.min(1, bJaw), 0, 0);
+        addRot(pose, 'Tongue1', 14 * Math.min(1, bJaw), 0, 0);
+        addRot(pose, 'Flew_L', -8 * Math.min(1, bJaw), 0, 10 * Math.min(1, bJaw));
+        addRot(pose, 'Flew_R', -8 * Math.min(1, bJaw), 0, -10 * Math.min(1, bJaw));
 
-        const wag = Math.sin(t * 15) * 18 * alert;
-        addRot(pose, 'Tail0', 30 * alert + 12 * b, wag, 0);
-        addRot(pose, 'Tail1', 14 * alert + 6 * b, wag * 0.85, 0);
+        const wag = Math.sin(t * (v === 'play_bark' ? 20 : 15)) * (v === 'play_bark' ? 24 : 18) * alert;
+        addRot(pose, 'Tail0', 30 * alert + 12 * Math.min(1, b), wag, 0);
+        addRot(pose, 'Tail1', 14 * alert + 6 * Math.min(1, b), wag * 0.85, 0);
         addRot(pose, 'Tail2', 8 * alert, wag * 0.70, 0);
         return pose;
+      },
+    },
+
+    // ================= 6 NEW CANINE ACTIONS =================
+    stretch: {
+      category: 'emote', label: 'Big Stretch', duration: 4.80, loop: false,
+      variants: [
+        { id: 'morning', label: 'Full Morning Stretch' },
+        { id: 'front_deep', label: 'Deep Front Stretch' },
+      ],
+      evaluate(t, opts = {}) {
+        const pose = emptyPose();
+        applyStandBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.stretch, opts.variant);
+        const p1 = v === 'front_deep'
+          ? rampHoldRelease(t, 0.18, 0.95, 3.60, 4.55)
+          : rampHoldRelease(t, 0.15, 0.85, 2.05, 2.65);
+        const p2 = v === 'front_deep'
+          ? 0
+          : rampHoldRelease(t, 2.55, 3.10, 4.00, 4.60);
+        const yawn = v === 'front_deep' ? bell(t, 1.25, 2.85) : bell(t, 0.95, 2.10);
+
+        // Phase 1: Classic downward-dog front stretch (front paws slide far forward, elbows low, rump high, gentle hollow back!)
+        // Phase 2: Proud chest-up cobra stretch + graceful straight rearward right-hind-leg extension!
+        addPos(pose, 'Root', 0, -0.055 * p1 - 0.025 * p2, 0);
+        addRot(pose, 'Hips', 18 * p1 - 6 * p2, 0, 0);
+        addRot(pose, 'Spine0', 10 * p1 - 4 * p2, 0, 0);
+        addRot(pose, 'Spine1', 8 * p1 - 5 * p2, 0, 0);
+        addRot(pose, 'Chest', 4 * p1 - 10 * p2, 0, 0);
+        addRot(pose, 'Shoulder_L', -24 * p1 + 6 * p2, 0, 0);
+        addRot(pose, 'Shoulder_R', -24 * p1 + 6 * p2, 0, 0);
+        addRot(pose, 'Neck0', -28 * p1 - 12 * p2, 0, 0);
+        addRot(pose, 'Neck1', -10 * p1 - 6 * p2, 0, 0);
+        addRot(pose, 'Head', (-12 - 6 * yawn) * p1 - 6 * p2, 0, 4 * p1);
+
+        const sWrist = p1 > 0.02 ? lerp(-10, -82, p1) : undefined;
+        pose.ik.FL = { dz: 0.44 * p1 + 0.04 * p2, dy: 0.0, absWristAngle: sWrist, wristPitch: 0, pawPitch: 0, roll: 3 * p1, weight: 1.0, useSpineFK: true };
+        pose.ik.FR = { dz: 0.44 * p1 + 0.04 * p2, dy: 0.0, absWristAngle: sWrist, wristPitch: 0, pawPitch: 0, roll: -3 * p1, weight: 1.0, useSpineFK: true };
+        pose.ik.HL = { dz: -0.04 * p1 + 0.02 * p2, dy: 0.0, wristPitch: 5 * p1, pawPitch: 0, weight: 1.0, useSpineFK: true };
+        pose.ik.HR = {
+          dz: -0.04 * p1 - 0.44 * p2,
+          dy: 0.14 * p2,
+          absWristAngle: p2 > 0.05 ? lerp(-12, 56, p2) : undefined,
+          wristPitch: 5 * p1,
+          pawPitch: 74 * p2,
+          weight: 1.0, useSpineFK: true,
+        };
+
+        for (const side of ['L', 'R']) {
+          const s = side === 'L' ? 1 : -1;
+          addRot(pose, `Ear_${side}0`, (10 * p1 - 4 * p2), 0, s * (6 * p1 + 8 * p2));
+        }
+        addRot(pose, 'Tail0', 38 * p1 + 18 * p2, Math.sin(t * 3.5) * 8 * (p1 + p2), 0);
+        addRot(pose, 'Tail1', 16 * p1 + 10 * p2, 0, 0);
+        addRot(pose, 'Tail2', 10 * p1 + 6 * p2, 0, 0);
+
+        if (yawn > 0.01) {
+          addRot(pose, 'Jaw', 26 * yawn, 0, 0);
+          addRot(pose, 'Tongue0', -4 * yawn, 0, 0);
+          addRot(pose, 'Tongue1', 18 * yawn, 0, 0);
+          setMorph(pose, 'sleepy_eyes', 0.85 * yawn);
+          setMorph(pose, 'mouth_yawn', 0.72 * yawn);
+        } else {
+          setMorph(pose, 'happy_eyes', 0.45 * p2);
+          setMorph(pose, 'mouth_smile', 0.55 * (p1 + p2));
+        }
+        return pose;
+      },
+    },
+
+    howl: {
+      category: 'emote', label: 'Howl', duration: 4.20, loop: false,
+      variants: [
+        { id: 'classic', label: 'Skyward Howl' },
+        { id: 'double_awoo', label: 'Double Awoo' },
+      ],
+      evaluate(t, opts = {}) {
+        const pose = emptyPose();
+        applySitBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.howl, opts.variant);
+        const inhale = bell(t, 0.08, 0.62);
+        const howlEnv = v === 'double_awoo'
+          ? Math.max(rampHoldRelease(t, 0.52, 0.90, 1.75, 2.08), rampHoldRelease(t, 2.15, 2.52, 3.45, 3.98))
+          : rampHoldRelease(t, 0.52, 1.05, 3.25, 3.98);
+        const vib = Math.sin(t * 14.0) * 1.5 * howlEnv;
+
+        // Seated skyward Maremma howl: brief breath dip -> muzzle pointed skyward, ears swept softly back, rounded "O" mouth!
+        addRot(pose, 'Chest', (6 * inhale - 9 * howlEnv + vib * 0.4), 0, 0);
+        addRot(pose, 'Neck0', (10 * inhale - 22 * howlEnv), 0, 0);
+        addRot(pose, 'Neck1', (5 * inhale - 16 * howlEnv), 0, 0);
+        addRot(pose, 'Head', (10 * inhale - 28 * howlEnv + vib * 0.5), 0, Math.sin(t * 2.2) * 3 * howlEnv);
+
+        for (const side of ['L', 'R']) {
+          const s = side === 'L' ? 1 : -1;
+          addRot(pose, `Ear_${side}0`, 16 * howlEnv, 0, s * 6 * howlEnv);
+          addRot(pose, `Ear_${side}1`, 8 * howlEnv, 0, s * 4 * howlEnv);
+        }
+
+        addRot(pose, 'Jaw', (19 + vib) * howlEnv, 0, 0);
+        addRot(pose, 'Tongue0', 4 * howlEnv, 0, 0);
+        addRot(pose, 'Flew_L', 5 * howlEnv, 0, -4 * howlEnv);
+        addRot(pose, 'Flew_R', 5 * howlEnv, 0, 4 * howlEnv);
+        setMorph(pose, 'mouth_O', 1.0 * howlEnv);
+        setMorph(pose, 'sleepy_eyes', 0.82 * howlEnv);
+        addRot(pose, 'Tail0', 8 * howlEnv, Math.sin(t * 3.0) * 6 * howlEnv, 0);
+        return pose;
+      },
+    },
+
+    dig: {
+      category: 'emote', label: 'Dig', duration: 3.40, loop: false,
+      variants: [
+        { id: 'frantic', label: 'Rapid Dig' },
+        { id: 'careful', label: 'Curious Paw Dig' },
+      ],
+      evaluate(t, opts = {}) {
+        const pose = emptyPose();
+        applyStandBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.dig, opts.variant);
+        const k = rampHoldRelease(t, 0.12, 0.45, 2.85, 3.28);
+        const digEnv = rampHoldRelease(t, 0.38, 0.58, 2.75, 2.98);
+        const freq = v === 'careful' ? 2.6 : 4.6;
+        const phL = (t * freq) % 1;
+        const phR = (t * freq + 0.5) % 1;
+
+        const digPaw = (ph, sideSign) => {
+          // Circular dirt-scraping stroke: forward reach (0..0.35) -> ground scrape back (0.35..0.70) -> lift return (0.70..1.0)!
+          const ang = ph * TAU;
+          const dz = (0.08 + Math.cos(ang) * 0.16) * digEnv + 0.04 * k;
+          const dy = Math.max(0.0, (0.065 - Math.sin(ang) * 0.065) * digEnv);
+          const scrapeFlex = Math.max(0, Math.sin(ang));
+          const wristPitch = (14 + scrapeFlex * 42) * digEnv;
+          const pawPitch = (10 + scrapeFlex * 24) * digEnv;
+          return { dx: sideSign * 0.015 * k, dz, dy, wristPitch, pawPitch, roll: sideSign * 4 * k, weight: 1.0, useSpineFK: true, lockWorldX: true };
+        };
+
+        const bodyBounce = Math.sin(t * freq * TAU) * 0.010 * digEnv;
+        const chestRoll = Math.sin(t * freq * TAU) * 4.5 * digEnv;
+        addPos(pose, 'Root', 0, -0.095 * k + bodyBounce, 0);
+        addRot(pose, 'Hips', 10 * k, 0, -chestRoll * 0.4);
+        addRot(pose, 'Spine0', 6 * k, 0, 0);
+        addRot(pose, 'Spine1', 6 * k, 0, 0);
+        addRot(pose, 'Chest', 14 * k, 0, chestRoll);
+        addRot(pose, 'Shoulder_L', (-12 + Math.cos(phL * TAU) * 14 * digEnv) * k, 0, 0);
+        addRot(pose, 'Shoulder_R', (-12 + Math.cos(phR * TAU) * 14 * digEnv) * k, 0, 0);
+        addRot(pose, 'Neck0', 34 * k, 0, -chestRoll * 0.5);
+        addRot(pose, 'Neck1', 12 * k, 0, 0);
+        addRot(pose, 'Head', (-18 + Math.sin(t * freq * TAU * 2) * 3 * digEnv) * k, 0, 0);
+
+        pose.ik.FL = digPaw(phL, 1);
+        pose.ik.FR = digPaw(phR, -1);
+        pose.ik.HL = { dx: 0.0, dz: -0.02 * k, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true, lockWorldX: true };
+        pose.ik.HR = { dx: 0.0, dz: -0.02 * k, dy: 0.0, wristPitch: 0, pawPitch: 0, weight: 1.0, useSpineFK: true, lockWorldX: true };
+
+        const earFlop = Math.abs(Math.sin(t * freq * TAU)) * 12 * digEnv;
+        addRot(pose, 'Ear_L0', 8 * k, 0, (6 + earFlop) * k);
+        addRot(pose, 'Ear_R0', 8 * k, 0, -(6 + earFlop) * k);
+        const wag = Math.sin(t * 14) * 20 * k;
+        addRot(pose, 'Tail0', 30 * k, wag, 0);
+        addRot(pose, 'Tail1', 14 * k, wag * 0.85, 0);
+        addRot(pose, 'Tail2', 8 * k, wag * 0.7, 0);
+        setMorph(pose, 'mouth_smile', 0.65 * k);
+        pose.pant = 0.55 * k;
+        return pose;
+      },
+    },
+
+    roll_over: {
+      category: 'emote', label: 'Belly Rub', duration: 5.40, loop: false, holdRange: [1.65, 3.85],
+      variants: [
+        { id: 'belly_kick', label: 'Happy Belly Kick' },
+        { id: 'lazy_roll', label: 'Lazy Back Lounge' },
+      ],
+      evaluate(t, opts = {}) {
+        const sitPose = emptyPose();
+        applySitBase(sitPose, 1.0, t);
+        const v = resolveVariant(ACTIONS.roll_over, opts.variant);
+        const k = rampHoldRelease(t, 0.20, 1.45, 4.00, 5.15);
+        if (k <= 0.001) return sitPose;
+
+        const wiggle = v === 'belly_kick' ? Math.sin(t * 7.5) : Math.sin(t * 2.4) * 0.35;
+        const kickL = v === 'belly_kick' ? Math.sin(t * 9.0) : Math.sin(t * 2.2) * 0.25;
+        const kickR = v === 'belly_kick' ? Math.sin(t * 9.0 + 1.8) : Math.sin(t * 2.2 + 1.4) * 0.25;
+
+        // Clean independent Belly-Up pose (back fur rests ON TOP of Y = 0, ZERO floor clip, wide >200mm leg separation!)
+        // Mid-roll arc lifts hips smoothly during transition so hind paws & ears NEVER dip underground!
+        const backPose = emptyPose();
+        const rollLift = Math.sin(k * Math.PI) * 0.16;
+        addPos(backPose, 'Root', 0, -0.520, 0);
+        addRot(backPose, 'Hips', -2, 0, 158 + wiggle * 6);
+        addRot(backPose, 'Spine0', 1, 0, wiggle * 3);
+        addRot(backPose, 'Spine1', 1, 0, wiggle * 3);
+        addRot(backPose, 'Chest', 2 + wiggle * 2, 0, wiggle * 3);
+        addRot(backPose, 'Shoulder_L', 6, 0, 0);
+        addRot(backPose, 'Shoulder_R', 6, 0, 0);
+        addRot(backPose, 'Neck0', 30, wiggle * 4, -8);
+        addRot(backPose, 'Neck1', 16, 0, -4);
+        addRot(backPose, 'Head', 24, wiggle * 8, -12 + wiggle * 4);
+
+        // Front paws folded softly & naturally over chest paddling gently (ZERO shoulder/armpit stretch!)
+        addRot(backPose, 'UpperArm_L', -16 + kickL * 10, 0, 8);
+        addRot(backPose, 'ForeArm_L',   46 + kickL * 12, 0, 0);
+        addRot(backPose, 'Wrist_L',     40 + kickL * 8, 0, 0);
+        addRot(backPose, 'Paw_L',       24, 0, 0);
+
+        addRot(backPose, 'UpperArm_R', -16 + kickR * 10, 0, -8);
+        addRot(backPose, 'ForeArm_R',   46 + kickR * 12, 0, 0);
+        addRot(backPose, 'Wrist_R',     40 + kickR * 8, 0, 0);
+        addRot(backPose, 'Paw_R',       24, 0, 0);
+
+        // Hind legs relaxed WIDE OPEN in the air kicking gently (L = +rz outward, R = -rz outward -> ZERO crossing!)
+        addRot(backPose, 'Thigh_L', -24 + kickR * 14, -10, 26);
+        addRot(backPose, 'Shin_L',   58 - kickR * 12, 0, 0);
+        addRot(backPose, 'Hock_L',  -36 + kickR * 8, 0, 0);
+        addRot(backPose, 'HindPaw_L', 18, 0, 0);
+
+        addRot(backPose, 'Thigh_R', -24 + kickL * 14, 10, -26);
+        addRot(backPose, 'Shin_R',   58 - kickL * 12, 0, 0);
+        addRot(backPose, 'Hock_R',  -36 + kickL * 8, 0, 0);
+        addRot(backPose, 'HindPaw_R', 18, 0, 0);
+
+        // Ears drape softly along his cheeks above the grass (ZERO floor clip!); tail wags cleanly above grass!
+        addRot(backPose, 'Ear_L0', 22, 0, 6);
+        addRot(backPose, 'Ear_R0', 22, 0, -6);
+        addRot(backPose, 'Tail0', 34, Math.sin(t * 8) * 14, 0);
+        addRot(backPose, 'Tail1', 16, Math.sin(t * 8) * 10, 0);
+        addRot(backPose, 'Tail2', 10, 0, 0);
+
+        addRot(backPose, 'Jaw', 18, 0, 0);
+        addRot(backPose, 'Tongue0', -4, 0, 0);
+        addRot(backPose, 'Tongue1', 14, 0, 0);
+        setMorph(backPose, 'happy_eyes', 1.0);
+        setMorph(backPose, 'mouth_smile', 0.95);
+        setMorph(backPose, 'blush', 0.90);
+
+        return makeIKBlendPose(sitPose, backPose, k, rollLift);
+      },
+    },
+
+    head_tilt: {
+      category: 'emote', label: 'Head Tilt', duration: 3.60, loop: false,
+      variants: [
+        { id: 'left_right', label: 'Left & Right Tilt' },
+        { id: 'double_left', label: 'Deep Curious Tilt' },
+      ],
+      evaluate(t, opts = {}) {
+        const pose = emptyPose();
+        applySitBase(pose, 1.0, t);
+        const v = resolveVariant(ACTIONS.head_tilt, opts.variant);
+        let tilt = 0, env = 0;
+        if (v === 'double_left') {
+          const t1 = rampHoldRelease(t, 0.14, 0.45, 1.45, 1.75);
+          const t2 = rampHoldRelease(t, 1.85, 2.15, 3.10, 3.45);
+          tilt = -(t1 * 0.78 + t2 * 1.10);
+          env = Math.max(t1, t2);
+        } else {
+          const tL = rampHoldRelease(t, 0.14, 0.48, 1.55, 1.85);
+          const tR = rampHoldRelease(t, 1.82, 2.15, 3.12, 3.48);
+          tilt = -tL + tR * 0.95;
+          env = Math.max(tL, tR);
+        }
+
+        addRot(pose, 'Chest', -3 * env, -tilt * 4, tilt * 4);
+        addRot(pose, 'Neck0', -2 * env, -tilt * 5, tilt * 9);
+        addRot(pose, 'Head', -4 * env, -tilt * 7, tilt * 24);
+        addRot(pose, 'Eye_L', 0, tilt * 6, 0);
+        addRot(pose, 'Eye_R', 0, tilt * 6, 0);
+        addPos(pose, 'Brow_L', 0, 0.014 * env, 0);
+        addPos(pose, 'Brow_R', 0, 0.014 * env, 0);
+
+        const perkL = Math.max(0, -tilt);
+        const perkR = Math.max(0, tilt);
+        addRot(pose, 'Ear_L0', -10 * perkL + 4 * perkR, 10 * perkL, 22 * perkL + 4 * perkR);
+        addRot(pose, 'Ear_L1', 0, 0, 8 * perkL);
+        addRot(pose, 'Ear_R0', -10 * perkR + 4 * perkL, -10 * perkR, -22 * perkR - 4 * perkL);
+        addRot(pose, 'Ear_R1', 0, 0, -8 * perkR);
+
+        setMorph(pose, 'wide_eyes', 0.65 * env);
+        setMorph(pose, 'mouth_smile', 0.35 * env);
+        addRot(pose, 'Tail0', 8 * env, Math.sin(t * 6) * 10 * env, 0);
+        return pose;
+      },
+    },
+
+    tail_chase: {
+      category: 'emote', label: 'Tail Chase', duration: 3.40, loop: false,
+      variants: [
+        { id: 'clockwise', label: 'Spin Chase' },
+        { id: 'both_ways', label: 'Switch Directions' },
+      ],
+      evaluate(t, opts = {}) {
+        const v = resolveVariant(ACTIONS.tail_chase, opts.variant);
+        const k = rampHoldRelease(t, 0.08, 0.32, 2.95, 3.28);
+        let spinYaw = 0;
+        if (v === 'both_ways') {
+          const pA = smooth(clamp((t - 0.14) / 1.30, 0, 1));
+          const pB = smooth(clamp((t - 1.78) / 1.30, 0, 1));
+          spinYaw = pA * 360 - pB * 360;
+        } else {
+          spinYaw = smooth(clamp((t - 0.12) / 2.95, 0, 1)) * 540;
+        }
+        const curveEnv = v === 'both_ways'
+          ? (rampHoldRelease(t, 0.10, 0.34, 1.38, 1.62) - rampHoldRelease(t, 1.68, 1.92, 2.95, 3.22))
+          : k;
+
+        const standPose = emptyPose();
+        applyStandBase(standPose, 1.0, t);
+        if (k <= 0.001) return standPose;
+
+        const chasePose = emptyPose();
+        applyCanineGait(chasePose, 1.0, t / 0.36, 0, 'trot');
+        chasePose.yaw = spinYaw;
+
+        // Playful C-curved spine looking eagerly back toward his wagging tail (clean IK blend -> ZERO paw dip!)
+        addRot(chasePose, 'Spine0', 0, 14 * curveEnv, 0);
+        addRot(chasePose, 'Spine1', 0, 16 * curveEnv, 0);
+        addRot(chasePose, 'Chest', 2 * Math.abs(curveEnv), 18 * curveEnv, 0);
+        addRot(chasePose, 'Neck0', 4 * Math.abs(curveEnv), 22 * curveEnv, 0);
+        addRot(chasePose, 'Neck1', 2 * Math.abs(curveEnv), 14 * curveEnv, 0);
+        addRot(chasePose, 'Head', 4 * Math.abs(curveEnv), 22 * curveEnv, -8 * curveEnv);
+
+        const wag = Math.sin(t * 20) * 18;
+        addRot(chasePose, 'Tail0', 22, 18 * curveEnv + wag, 0);
+        addRot(chasePose, 'Tail1', 12, 14 * curveEnv + wag * 0.9, 0);
+        addRot(chasePose, 'Tail2', 8, 10 * curveEnv + wag * 0.75, 0);
+        setMorph(chasePose, 'happy_eyes', 0.95);
+        setMorph(chasePose, 'mouth_smile', 0.95);
+        chasePose.pant = 0.85;
+
+        const out = blendPoses(standPose, chasePose, k);
+        out.yaw = spinYaw;
+        return out;
       },
     },
 
@@ -1798,6 +2475,7 @@
         const ib = b.ik && b.ik[k];
         if (ia && ib) {
           const blended = {
+            dx: lerp(ia.dx || 0, ib.dx || 0, u),
             dz: lerp(ia.dz || 0, ib.dz || 0, u),
             dy: lerp(ia.dy || 0, ib.dy || 0, u),
             wristPitch: lerp(ia.wristPitch || 0, ib.wristPitch || 0, u),
@@ -1806,6 +2484,7 @@
             yaw: lerp(ia.yaw || 0, ib.yaw || 0, u),
             weight: lerp(ia.weight != null ? ia.weight : 1, ib.weight != null ? ib.weight : 1, u),
             useSpineFK: !!(ia.useSpineFK || ib.useSpineFK),
+            lockWorldX: !!(ia.lockWorldX && ib.lockWorldX),
             yieldToGesture: !!(ia.yieldToGesture && ib.yieldToGesture),
           };
           if (ia.absWristAngle != null || ib.absWristAngle != null) {
@@ -1823,5 +2502,5 @@
     return out;
   }
 
-  return { ACTIONS, blendPoses, emptyPose, solveLegIK, applyPoseIK };
+  return { ACTIONS, resolveVariant, blendPoses, emptyPose, solveLegIK, applyPoseIK };
 });
