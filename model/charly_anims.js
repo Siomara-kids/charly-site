@@ -1410,12 +1410,12 @@
             addRot(curlPose, 'Hips', -3, 6, 38);
             addRot(curlPose, 'Spine0', 4 + sleepBreath * 0.6, 10, -34);
             addRot(curlPose, 'Spine1', 6 + sleepBreath * 0.6, 18, -4);
-            addRot(curlPose, 'Chest', 14 - sleepBreath * 0.9, 18, 0);
-            addRot(curlPose, 'Shoulder_L', -44, 0, 0);
-            addRot(curlPose, 'Shoulder_R', -44, 0, 0);
-            addRot(curlPose, 'Neck0', 36, 20, 0);
-            addRot(curlPose, 'Neck1', 12, 12, 0);
-            addRot(curlPose, 'Head', -70 + sleepBreath * 0.5, 18, 10);
+            addRot(curlPose, 'Chest', 21 - sleepBreath * 0.9, 18, 0);
+            addRot(curlPose, 'Shoulder_L', -48, 0, 0);
+            addRot(curlPose, 'Shoulder_R', -48, 0, 0);
+            addRot(curlPose, 'Neck0', 44, 20, 0);
+            addRot(curlPose, 'Neck1', 14, 12, 0);
+            addRot(curlPose, 'Head', -82 + sleepBreath * 0.5, 18, 10);
             addRot(curlPose, 'Ear_L0', 8, 0, 6);
             addRot(curlPose, 'Ear_R0', 8, 0, -6);
 
@@ -2079,20 +2079,20 @@
         const kickL = v === 'belly_kick' ? Math.sin(t * 9.0) : Math.sin(t * 2.2) * 0.25;
         const kickR = v === 'belly_kick' ? Math.sin(t * 9.0 + 1.8) : Math.sin(t * 2.2 + 1.4) * 0.25;
 
-        // Clean independent Belly-Up pose (back fur rests ON TOP of Y = 0, ZERO floor clip, wide >200mm leg separation!)
+        // Clean independent Belly-Up pose: dorsal back, shoulders & back of skull rest FLUSH ON Y = 0 (ZERO floating!)
         // Mid-roll arc lifts hips smoothly during transition so hind paws & ears NEVER dip underground!
         const backPose = emptyPose();
-        const rollLift = Math.sin(k * Math.PI) * 0.16;
-        addPos(backPose, 'Root', 0, -0.520, 0);
-        addRot(backPose, 'Hips', -2, 0, 158 + wiggle * 6);
-        addRot(backPose, 'Spine0', 1, 0, wiggle * 3);
-        addRot(backPose, 'Spine1', 1, 0, wiggle * 3);
-        addRot(backPose, 'Chest', 2 + wiggle * 2, 0, wiggle * 3);
+        const rollLift = Math.sin(k * Math.PI) * 0.27;
+        addPos(backPose, 'Root', 0, -0.692, 0);
+        addRot(backPose, 'Hips', -3, 0, 175 + wiggle * 3);
+        addRot(backPose, 'Spine0', 1, 0, wiggle * 1.5);
+        addRot(backPose, 'Spine1', 2, 0, wiggle * 1.5);
+        addRot(backPose, 'Chest', 3 + wiggle * 1.5, 0, wiggle * 1.5);
         addRot(backPose, 'Shoulder_L', 6, 0, 0);
         addRot(backPose, 'Shoulder_R', 6, 0, 0);
-        addRot(backPose, 'Neck0', 30, wiggle * 4, -8);
-        addRot(backPose, 'Neck1', 16, 0, -4);
-        addRot(backPose, 'Head', 24, wiggle * 8, -12 + wiggle * 4);
+        addRot(backPose, 'Neck0', 44, wiggle * 4, 4);
+        addRot(backPose, 'Neck1', 18, 0, 2);
+        addRot(backPose, 'Head', 28, wiggle * 6, 8 + wiggle * 2);
 
         // Front paws folded softly & naturally over chest paddling gently (ZERO shoulder/armpit stretch!)
         addRot(backPose, 'UpperArm_L', -16 + kickL * 10, 0, 8);
@@ -2116,12 +2116,12 @@
         addRot(backPose, 'Hock_R',  -36 + kickL * 8, 0, 0);
         addRot(backPose, 'HindPaw_R', 18, 0, 0);
 
-        // Ears drape softly along his cheeks above the grass (ZERO floor clip!); tail wags cleanly above grass!
-        addRot(backPose, 'Ear_L0', 22, 0, 6);
-        addRot(backPose, 'Ear_R0', 22, 0, -6);
-        addRot(backPose, 'Tail0', 34, Math.sin(t * 8) * 14, 0);
-        addRot(backPose, 'Tail1', 16, Math.sin(t * 8) * 10, 0);
-        addRot(backPose, 'Tail2', 10, 0, 0);
+        // Ears drape naturally flat along his cheeks/grass (strictly above Y = 0 across full wiggle!); tail wags cleanly above grass!
+        addRot(backPose, 'Ear_L0', -10, 0, 12);
+        addRot(backPose, 'Ear_R0', -10, 0, -12);
+        addRot(backPose, 'Tail0', 30, Math.sin(t * 8) * 14, 0);
+        addRot(backPose, 'Tail1', 14, Math.sin(t * 8) * 10, 0);
+        addRot(backPose, 'Tail2', 8, 0, 0);
 
         addRot(backPose, 'Jaw', 18, 0, 0);
         addRot(backPose, 'Tongue0', -4, 0, 0);
