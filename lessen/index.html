@@ -1,33 +1,46 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Letters met Charly — Nederlandse Videoreeks (Aflevering 1 Pilot: m · s · a · i)</title>
+<title>Letters met / with Charly — Episode 1 (Dutch &amp; English) Ready to Upload!</title>
 <style>
   :root { --bg:#faf6ee; --ink:#241911; --muted:#5c4c3f; --card:#fff; --border:#e5d9c5; --red:#e8505b; --green:#1f8a52; --blue:#2b6cb0; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:linear-gradient(180deg,#dff1ff 0%,var(--bg) 34%,#eef7e4 100%); color:var(--ink); padding:26px 18px 72px; }
-  header { max-width:1120px; margin:0 auto 24px; text-align:center; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:linear-gradient(180deg,#dff1ff 0%,var(--bg) 32%,#eef7e4 100%); color:var(--ink); padding:26px 18px 72px; }
+  header { max-width:1360px; margin:0 auto 24px; text-align:center; }
   .kicker { display:inline-block; background:var(--red); color:#fff; font-weight:800; font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:5px 14px; border-radius:999px; margin-bottom:10px; }
-  h1 { margin:0 0 8px; font-size:clamp(26px,3.2vw,38px); }
-  .sub { margin:0 auto; max-width:820px; color:var(--muted); font-size:15px; line-height:1.55; }
-  .hero { max-width:1120px; margin:0 auto 26px; background:var(--card); border:3px solid var(--red); border-radius:22px; padding:22px; box-shadow:0 12px 32px rgba(36,25,17,.10); }
-  .hero-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
-  .hero-head h2 { margin:0; font-size:21px; }
-  .pill { background:#dcfce7; color:#166534; font-weight:800; font-size:12px; padding:5px 12px; border-radius:999px; }
-  .hero video { width:100%; aspect-ratio:16/9; border-radius:14px; background:#111; display:block; }
-  .actions { margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
-  .btn { border:none; background:var(--red); color:#fff; font-weight:700; padding:10px 18px; border-radius:999px; text-decoration:none; font-size:13.5px; display:inline-flex; align-items:center; gap:7px; }
+  h1 { margin:0 0 8px; font-size:clamp(26px,3.2vw,40px); }
+  .sub { margin:0 auto; max-width:860px; color:var(--muted); font-size:15px; line-height:1.55; }
+  .grid-2 { max-width:1360px; margin:0 auto 28px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }
+  @media (max-width:1040px) { .grid-2 { grid-template-columns:1fr; max-width:760px; } }
+  .ep-card { background:var(--card); border:3px solid var(--border); border-radius:22px; padding:20px; box-shadow:0 12px 30px rgba(36,25,17,.08); }
+  .ep-card.nl { border-color:var(--red); }
+  .ep-card.en { border-color:var(--blue); }
+  .ep-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .ep-head h2 { margin:0; font-size:21px; }
+  .pill { font-size:11.5px; font-weight:800; padding:4px 11px; border-radius:999px; }
+  .pill.nl { background:#fee2e2; color:#991b1b; }
+  .pill.en { background:#dbeafe; color:#1e40af; }
+  .ep-card video { width:100%; aspect-ratio:16/9; border-radius:14px; background:#111; display:block; }
+  .thumb-row { margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+  .thumb-preview { width:148px; aspect-ratio:16/9; border-radius:9px; border:2px solid var(--border); object-fit:cover; }
+  .btn { border:none; background:var(--red); color:#fff; font-weight:700; padding:9px 15px; border-radius:999px; text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  .btn.blue { background:var(--blue); }
+  .btn.outline { background:#fff; color:var(--ink); border:2px solid var(--border); }
   .btn:hover { filter:brightness(1.07); }
-  .grid { margin-top:16px; display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:10px; font-size:13px; }
-  .sc { background:#faf7f0; border:1px solid var(--border); border-radius:12px; padding:11px 13px; line-height:1.45; }
-  .sc b { color:#b91c1c; }
-  .panel { max-width:1120px; margin:0 auto 22px; background:var(--card); border:2px solid var(--border); border-radius:20px; padding:22px; box-shadow:0 8px 24px rgba(36,25,17,.06); }
+  .kit { margin-top:16px; border-top:1px solid var(--border); padding-top:14px; }
+  .kit h3 { margin:0 0 10px; font-size:15.5px; }
+  .field { margin-bottom:10px; }
+  .field label { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:700; margin-bottom:4px; color:var(--muted); }
+  .field input, .field textarea { width:100%; font-family:inherit; font-size:12.5px; padding:8px 10px; border:1px solid var(--border); border-radius:9px; background:#fdfbf7; color:var(--ink); }
+  .copy-btn { border:1px solid var(--border); background:#fff; color:var(--ink); font-weight:700; font-size:11.5px; padding:3px 10px; border-radius:999px; cursor:pointer; }
+  .copy-btn:hover { background:#f3ede0; }
+  .panel { max-width:1360px; margin:0 auto 22px; background:var(--card); border:2px solid var(--border); border-radius:20px; padding:22px; box-shadow:0 8px 24px rgba(36,25,17,.06); }
   .panel h3 { margin:0 0 12px; font-size:20px; }
   table { width:100%; border-collapse:collapse; font-size:13.5px; }
-  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); }
   th { background:#faf7f0; font-weight:700; }
   .badge { display:inline-block; font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
   .b-live { background:#dcfce7; color:#166534; }
@@ -36,52 +49,141 @@
 </head>
 <body>
 <header>
-  <span class="kicker">Letters met Charly · Nederlandse YouTube-serie</span>
-  <h1>Aflevering 1 (Pilot): m · s · a · i</h1>
+  <span class="kicker">Charly Learning Series · Episode 1 Ready for YouTube</span>
+  <h1>Letters met Charly (NL) &amp; Letters with Charly (EN)</h1>
   <p class="sub">
-    Volledige 24 fps 2D-animatie met de echte getekende Charly, pratende schaapjes, Marleens goedgekeurde klanken &amp; voorbeelden uit het spel
-    (<b>beginletters + midden/eind + "soms klinkt hij anders" + blokletters schrijven</b>), een interactieve <b>Schaapjes-Quiz</b> en de <b>charly.work</b> eindkaart!
+    Both Episode 1 pilots are complete, single-story school-font polished, ear-verified for pure phonics sounds, and packaged with custom 1280×720 YouTube thumbnails, chapter timestamps, ~475-character SEO tags, and real-Charly snout <code>charly.work</code> End-Screens!
   </p>
 </header>
 
-<section class="hero">
-  <div class="hero-head">
-    <h2>Aflevering 1: De eerste vier letters (m · s · a · i) — 4 min 35 s</h2>
-    <span class="pill">Pilot klaar · 100% goedgekeurde spelklanken</span>
-  </div>
-  <video controls playsinline preload="metadata" poster="poster_afl01.jpg" src="Letters_met_Charly_Afl01_m_s_a_i.mp4"></video>
-  <div class="actions">
-    <a class="btn" href="Letters_met_Charly_Afl01_m_s_a_i.mp4" download="Letters_met_Charly_Afl01_m_s_a_i.mp4">⬇ Download MP4</a>
-    <span style="font-size:13px;color:var(--muted);">Opbouw: Liedje intro (14,6 s) → Welkom → 4 samengevoegde letterlessen → Schaapjes-Quiz → Echte Charly outro</span>
-  </div>
-  <div class="grid">
-    <div class="sc"><b>0:00 – 0:14 · Intro-liedje</b><br>Het vrolijke refrein van <i>Charly op Avontuur</i> met de 2D-animatieclips en kleurrijke afleveringskaart.</div>
-    <div class="sc"><b>0:15 – 0:26 · Welkom in de wei</b><br>Charly zwaait in de zonnige polder met alle 4 de schaapjes (<code>m</code>, <code>s</code>, <code>a</code>, <code>i</code>).</div>
-    <div class="sc"><b>0:26 – 3:45 · 4 Letterlessen</b><br>Per letter: klank + <i>"Zeg maar na!"</i> → 3 beginwoorden → 2 midden/eindwoorden → evt. klank-twist (<code>wafel: a→aa</code>, <code>dino: i→ie</code>) → school-schrijfdemo → hoera!</div>
-    <div class="sc"><b>3:45 – 4:29 · Schaapjes-Quiz</b><br>4 vrolijke rondes met 3-2-1 aftelbelletje zodat kinderen kunnen roepen en wijzen — Charly springt naar het goede schaapje met confetti!</div>
-    <div class="sc"><b>4:29 – 4:35 · Echte Charly Outro</b><br>Echte Charly op de vloer, <i>"Tot de volgende keer!"</i>, schone <code>charly.work</code>-knop en ruimte voor YouTube-eindscherm.</div>
-  </div>
+<section class="grid-2">
+  <!-- DUTCH EPISODE 1 -->
+  <article class="ep-card nl">
+    <div class="ep-head">
+      <h2>🇳🇱 Nederlands · Aflevering 1: m · s · a · i</h2>
+      <span class="pill nl">4 min 35 s · Klaar voor YouTube</span>
+    </div>
+    <video controls playsinline preload="metadata" poster="thumb_nl_afl01.jpg" src="Letters_met_Charly_Afl01_m_s_a_i.mp4"></video>
+    <div class="thumb-row">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn" href="Letters_met_Charly_Afl01_m_s_a_i.mp4" download="Letters_met_Charly_Afl01_m_s_a_i.mp4">⬇ Video MP4</a>
+        <a class="btn outline" href="thumb_nl_afl01.jpg" download="Letters_met_Charly_Afl01_m_s_a_i_thumbnail.jpg">🖼 Thumbnail JPG</a>
+      </div>
+      <img class="thumb-preview" src="thumb_nl_afl01.jpg" alt="Dutch Episode 1 Thumbnail">
+    </div>
+    <div class="kit">
+      <h3>📋 YouTube Upload Kit (Nederlands)</h3>
+      <div class="field">
+        <label><span>Title</span><button class="copy-btn" onclick="copyEl('nlTitle', this)">Copy</button></label>
+        <input id="nlTitle" readonly value="Letters met Charly 🐾 Aflevering 1: m · s · a · i | Letters Leren voor Kleuters (Groep 1–3)">
+      </div>
+      <div class="field">
+        <label><span>Description (with chapters)</span><button class="copy-btn" onclick="copyEl('nlDesc', this)">Copy</button></label>
+        <textarea id="nlDesc" rows="9" readonly>Leer spelenderwijs de eerste vier letters met Charly de herdershond en zijn schaapjes! 🐾🐑
+
+In Aflevering 1 van Letters met Charly oefenen we samen de klanken m, s, a en i — precies met de zuivere Nederlandse klanken zoals op school (groep 1–3). We luisteren naar woorden aan het begin, in het midden en aan het eind, kijken goed wanneer een letter soms anders klinkt (zoals de a in wafel en de i in dino), schrijven elke blokletter stap voor stap mee én spelen aan het einde de vrolijke Schaapjes-Quiz!
+
+⏱️ Hoofdstukken:
+0:00 Charly op Avontuur (Intro-liedje)
+0:15 Welkom in de wei met Charly!
+0:26 Letter m (maan, muis, melk, oma, boom + schrijven)
+1:15 Letter s (sok, slak, ster, vis, kaas + schrijven)
+2:00 Letter a (appel, anker, arm, kat, tas, wafel + schrijven)
+2:52 Letter i (insect, inkt, inhoud, kip, lip, dino + schrijven)
+3:45 Schaapjes-Quiz! Welk schaapje hoor je?
+4:29 Tot de volgende keer met de echte Charly!
+
+✨ Speel Letters met Charly (100% reclamevrij & offline voor kinderen van 3–6 jaar):
+https://charly.work
+
+#LettersMetCharly #LettersLeren #Kleuters #LerenLezen #Groep1 #Groep2 #Groep3 #KlankenLeren #NederlandsVoorKinderen</textarea>
+      </div>
+      <div class="field">
+        <label><span>Tags (472 / 500 chars)</span><button class="copy-btn" onclick="copyEl('nlTags', this)">Copy</button></label>
+        <input id="nlTags" readonly value="Letters met Charly,Charly,letters leren,letters leren kleuters,leren lezen,klanken leren,letter m,letter s,letter a,letter i,groep 1,groep 2,groep 3,veilig leren lezen,alfabet leren kinderen,nederlandse klanken,letters schrijven kleuters,kinderliedje charly,educatieve video kleuters,spelenderwijs leren lezen,peuters letters leren,voorlezen kleuters,schooltv letters,klankzuiver lezen,reclamevrij kinderfilmpje,charly.work">
+      </div>
+    </div>
+  </article>
+
+  <!-- ENGLISH EPISODE 1 -->
+  <article class="ep-card en">
+    <div class="ep-head">
+      <h2>🇬🇧 English · Episode 1: s · a · t · i</h2>
+      <span class="pill en">5 min 00 s · Ready for YouTube</span>
+    </div>
+    <video controls playsinline preload="metadata" poster="thumb_en_ep01.jpg" src="Letters_with_Charly_Ep01_s_a_t_i.mp4"></video>
+    <div class="thumb-row">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn blue" href="Letters_with_Charly_Ep01_s_a_t_i.mp4" download="Letters_with_Charly_Ep01_s_a_t_i.mp4">⬇ Video MP4</a>
+        <a class="btn outline" href="thumb_en_ep01.jpg" download="Letters_with_Charly_Ep01_s_a_t_i_thumbnail.jpg">🖼 Thumbnail JPG</a>
+      </div>
+      <img class="thumb-preview" src="thumb_en_ep01.jpg" alt="English Episode 1 Thumbnail">
+    </div>
+    <div class="kit">
+      <h3>📋 YouTube Upload Kit (English)</h3>
+      <div class="field">
+        <label><span>Title</span><button class="copy-btn" onclick="copyEl('enTitle', this)">Copy</button></label>
+        <input id="enTitle" readonly value="Letters with Charly 🐾 Episode 1: s · a · t · i | Calm Phonics for Kids (Ages 3–6)">
+      </div>
+      <div class="field">
+        <label><span>Description (with chapters)</span><button class="copy-btn" onclick="copyEl('enDesc', this)">Copy</button></label>
+        <textarea id="enDesc" rows="9" readonly>Learn your first four phonics letter sounds with Charly the sheepdog and his playful lambs! 🐾🐑
+
+In Episode 1 of Letters with Charly, we practise pure, clear phonics sounds for s, a, t, and i — the very first letters young readers learn! Together we listen to beginning, middle, and ending sounds, discover fun sound twists (like rose, cake, thumb, and ice), trace each lowercase letter step by step, and play our interactive Sheep Quiz at the end!
+
+⏱️ Chapters:
+0:00 Charly Theme Song
+0:15 Welcome to the Meadow!
+0:25 Letter s (sun, sock, snail, bus, nest, rose + writing)
+1:21 Letter a (apple, ant, anchor, cat, hat, cake + writing)
+2:16 Letter t (tent, tiger, train, cat, boat, thumb + writing)
+3:12 Letter i (insect, ink, instrument, fish, ship, ice + writing)
+4:08 Sheep Quiz! Which sheep do you hear?
+4:54 See you next time from the real-life Charly!
+
+✨ Play Letters with Charly (100% ad-free & offline learning games for ages 3–6):
+https://charly.work
+
+#LettersWithCharly #PhonicsForKids #LearnToRead #PreschoolPhonics #LetterSounds #EarlyReading #SATIPhonics #KidsLearning</textarea>
+      </div>
+      <div class="field">
+        <label><span>Tags (477 / 500 chars)</span><button class="copy-btn" onclick="copyEl('enTags', this)">Copy</button></label>
+        <input id="enTags" readonly value="Letters with Charly,Charly,phonics for kids,letter sounds,learn to read,preschool phonics,toddler phonics,s a t i phonics,letter s sound,letter a sound,letter t sound,letter i sound,jolly phonics,phase 2 phonics,early reading for kids,calm kids learning video,how to write letters kids,alphabet sounds for toddlers,kindergarten phonics,reception phonics,pure letter sounds,kids educational dog cartoon,ad free kids learning,charly.work">
+      </div>
+    </div>
+  </article>
 </section>
 
 <section class="panel">
-  <h3>📺 Complete 10-delige Nederlandse Reeks (alle 39 klanken uit het spel!)</h3>
+  <h3>📺 Complete 10-Episode Dutch Series Roadmap (All 39 Game Sounds Audited &amp; Ready)</h3>
   <table>
     <thead>
-      <tr><th>Afl.</th><th>Letters / Klanken</th><th>Titel</th><th>Hoofdstuk-3 klank-twists inbegrepen</th><th>Status</th></tr>
+      <tr><th>Ep.</th><th>Dutch Sounds</th><th>Title</th><th>Included Chapter-3 Twists</th><th>Status</th></tr>
     </thead>
     <tbody>
-      <tr><td><b>1</b></td><td><code>m · s · a · i</code></td><td>De eerste vier letters!</td><td><code>wafel (a→aa)</code>, <code>dino (i→ie)</code></td><td><span class="badge b-live">Pilot klaar!</span></td></tr>
-      <tr><td><b>2</b></td><td><code>k · p · r · e</code></td><td>Vier nieuwe klanken!</td><td><code>kikker (e→uh)</code></td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>3</b></td><td><code>v · o · t · n</code></td><td>Op avontuur in de wei!</td><td><code>dino (o→oo)</code></td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>4</b></td><td><code>b · d · l · h</code></td><td>De vrolijke vier!</td><td><code>schaap (h→sch)</code></td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>5</b></td><td><code>j · g · f · w</code></td><td>Spelen met letters!</td><td><code>tijger (j→ij)</code>, <code>slang (g→ng)</code>, <code>mouw (w→ou)</code></td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>6</b></td><td><code>z · u · c</code></td><td>De laatste drie letters!</td><td><code>pizza (z→ts)</code>, <code>auto (u→au)</code>, <code>citroen (c→s)</code></td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>7</b></td><td><code>aa · ee · oo · uu</code></td><td>Lange klanken!</td><td>2 letters, 1 klank (begin + midden/eind + schrijven)</td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>8</b></td><td><code>ie · oe · eu · ui</code></td><td>Twee letters, één klank!</td><td>Tweeklanken deel 1 (begin + midden/eind + schrijven)</td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>9</b></td><td><code>ei · ij · ou · au</code></td><td>Tweeklanken op avontuur!</td><td>Tweeklanken deel 2 (begin + midden/eind + schrijven)</td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
-      <tr><td><b>10</b></td><td><code>sch · ch · ng · nk</code></td><td>Samenklanken — de grote finale!</td><td>Incl. verlengde <code>nk</code> &amp; Nederlandse <code>slang</code>!</td><td><span class="badge b-plan">Klaar om te renderen</span></td></tr>
+      <tr><td><b>1</b></td><td><code>m · s · a · i</code></td><td>De eerste vier letters!</td><td><code>wafel (a→aa)</code>, <code>dino (i→ie)</code></td><td><span class="badge b-live">Ready to Upload!</span></td></tr>
+      <tr><td><b>2</b></td><td><code>k · p · r · e</code></td><td>Vier nieuwe klanken!</td><td><code>kikker (e→uh)</code></td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>3</b></td><td><code>v · o · t · n</code></td><td>Op avontuur in de wei!</td><td><code>dino (o→oo)</code></td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>4</b></td><td><code>b · d · l · h</code></td><td>De vrolijke vier!</td><td><code>schaap (h→sch)</code></td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>5</b></td><td><code>j · g · f · w</code></td><td>Spelen met letters!</td><td><code>tijger (j→ij)</code>, <code>slang (g→ng)</code>, <code>mouw (w→ou)</code></td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>6</b></td><td><code>z · u · c</code></td><td>De laatste drie letters!</td><td><code>pizza (z→ts)</code>, <code>auto (u→au)</code>, <code>citroen (c→s)</code></td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>7</b></td><td><code>aa · ee · oo · uu</code></td><td>Lange klanken!</td><td>2 letters, 1 klank</td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>8</b></td><td><code>ie · oe · eu · ui</code></td><td>Twee letters, één klank!</td><td>Tweeklanken deel 1</td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>9</b></td><td><code>ei · ij · ou · au</code></td><td>Tweeklanken op avontuur!</td><td>Tweeklanken deel 2</td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
+      <tr><td><b>10</b></td><td><code>sch · ch · ng · nk</code></td><td>Samenklanken — de grote finale!</td><td>Incl. long <code>nk</code> &amp; Dutch <code>slang</code></td><td><span class="badge b-plan">Ready to batch-render</span></td></tr>
     </tbody>
   </table>
 </section>
+
+<script>
+function copyEl(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.value).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  });
+}
+</script>
 </body>
 </html>
