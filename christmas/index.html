@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Merry Christmas from Charly! — 3 Competing Video Clips (English Song · 34.6 s)</title>
+<style>
+  :root {
+    --bg: #faf6ee;
+    --ink: #241911;
+    --muted: #5c4c3f;
+    --card: #ffffff;
+    --border: #e5d9c5;
+    --red: #c62828;
+    --pine: #1b5e3a;
+    --gold: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg, #dceeff 0%, #f4f7fb 22%, var(--bg) 52%, #eef6ee 100%);
+    color: var(--ink);
+    padding: 26px 18px 72px;
+  }
+  header {
+    max-width: 1280px;
+    margin: 0 auto 24px;
+    text-align: center;
+  }
+  .kicker {
+    display: inline-block;
+    background: var(--pine);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 3.4vw, 40px);
+    line-height: 1.15;
+  }
+  .sub {
+    margin: 0 auto;
+    max-width: 860px;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .toolbar {
+    max-width: 1480px;
+    margin: 0 auto 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .btn {
+    border: none;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13.5px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+  .btn.pine { background: var(--pine); }
+  .btn.sec { background: #475569; }
+  .btn.outline {
+    background: #fff;
+    color: var(--ink);
+    border: 2px solid var(--border);
+  }
+  .grid-3 {
+    max-width: 1480px;
+    margin: 0 auto 30px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  @media (max-width: 1120px) { .grid-3 { grid-template-columns: 1fr; max-width: 820px; } }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 10px 28px rgba(36, 25, 17, .07);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card.featured {
+    border: 3px solid var(--gold);
+    box-shadow: 0 14px 34px rgba(217, 119, 6, .16);
+  }
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: 19px;
+  }
+  .pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .03em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .pill.gold { background: #fef3c7; color: #92400e; }
+  .pill.muse { background: #e0e7ff; color: #3730a3; }
+  .pill.seed { background: #dcfce7; color: #166534; }
+  .tagline {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .card video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 13px;
+    background: #111;
+    display: block;
+  }
+  .notes {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink);
+    flex: 1;
+  }
+  .notes li { margin-bottom: 5px; }
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .panel {
+    max-width: 1280px;
+    margin: 0 auto 24px;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 8px 24px rgba(36, 25, 17, .06);
+  }
+  .panel h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+  .lyrics {
+    background: #fdf9f1;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 14.5px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .lyrics .sec-lbl {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--red);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .audio-box {
+    background: #f8fafc;
+    border: 1px solid #dbe4ee;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .audio-box b { display: block; margin-bottom: 6px; font-size: 14px; }
+  .audio-box audio { width: 100%; height: 40px; }
+  .scene-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 10px;
+    font-size: 12.8px;
+  }
+  .sc {
+    background: #faf7f0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    line-height: 1.45;
+  }
+  .sc b { color: var(--red); }
+  .sc .t {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #e0f2fe;
+    color: #075985;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 4px;
+  }
+  .yt-field {
+    margin-bottom: 14px;
+  }
+  .yt-field label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+  .yt-field textarea, .yt-field input {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fdfbf7;
+    color: var(--ink);
+  }
+  .copy-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #f3ede0; }
+  details { margin-top: 10px; }
+  details summary { cursor: pointer; font-weight: 700; font-size: 13.5px; color: var(--pine); }
+  footer {
+    max-width: 1280px;
+    margin: 26px auto 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="kicker">Charly Christmas Special · 2026 · English Channel</span>
+  <h1>Merry Christmas from Charly! — 3 Competing Cuts</h1>
+  <p class="sub">
+    Same canonical 2D cast sheet (Charly, smaller Brown &amp; Black Labradors, and the 4 single-symbol lambs <code>a</code>, <code>3</code>, <code>+</code>, paint),
+    same brand-new rhyming English Christmas theme song (<code>160 BPM</code>, F major, ukulele + sleigh bells + puppy <em>"Woof!"</em>),
+    and the same 6.6-second real-Charly snout YouTube End-Screen — animated by <b>three competing video editors</b> so you can pick your favorite to publish right now!
+  </p>
+</header>
+
+<div class="toolbar">
+  <button class="btn" onclick="syncPlay('vidB')">▶ Play all 3 in sync (Version B audio)</button>
+  <button class="btn sec" onclick="pauseAll()">⏸ Pause all</button>
+  <a class="btn outline" href="#youtube-kit">📋 Jump to YouTube Title &amp; Description</a>
+</div>
+
+<section class="grid-3">
+  <!-- VERSION A -->
+  <article class="card">
+    <div class="card-top">
+      <h2>Version A · Cozy Storybook Snow</h2>
+      <span class="pill muse">Meta Muse Video 2</span>
+    </div>
+    <p class="tagline">Crisp, steady 2D storybook linework with silky-smooth snow, gentle pacing, and an adorable Charly wink right before the golden reveal.</p>
+    <video id="vidA" controls playsinline preload="metadata" poster="poster_A.jpg" src="charly_christmas_A_muse2_16x9.mp4"></video>
+    <ul class="notes">
+      <li><b>Ultra-clean 2D cel fidelity:</b> rock-solid proportions and outlines across all 9 illustrated scenes.</li>
+      <li><b>Grounded 3-paw sled wave:</b> smooth, natural puppy wave in Shot 03 with the Labs pulling the red sled.</li>
+      <li><b>Crisp golden flash:</b> playful wink in 2D Santa-hat Charly transitioning cleanly into real-life Charly on <em>"Woof!"</em></li>
+    </ul>
+    <div class="card-actions">
+      <a class="btn pine" href="charly_christmas_A_muse2_16x9.mp4" download="Charly_Christmas_A_MetaMuse2_16x9.mp4">⬇ Download MP4 (13.1 MB)</a>
+    </div>
+  </article>
+
+  <!-- VERSION B -->
+  <article class="card featured">
+    <div class="card-top">
+      <h2>Version B · Magic Winter Wonderland</h2>
+      <span class="pill gold">⭐ Top Pick · Veo 3.1 Fast</span>
+    </div>
+    <p class="tagline">Liveliest animation and a <b>true native 2D → Real-Life golden stardust morph</b> timed right on Charly's <em>"Woof!"</em></p>
+    <video id="vidB" controls playsinline preload="metadata" poster="poster_B.jpg" src="charly_christmas_B_veo31_16x9.mp4"></video>
+    <ul class="notes">
+      <li><b>Standout finale:</b> seamless AI first-to-last-frame golden stardust transformation turning 2D Charly directly into real-life Charly!</li>
+      <li><b>Bounciest kids' cartoon energy:</b> joyful doorway hop (Shot 02), lively star-bouncing lambs (Shot 04), and energetic village square bark (Shot 05).</li>
+      <li><b>YouTube-ready loudness &amp; end-screen:</b> -14.5 LUFS master audio + 6.6 s real-Charly snout outro with open Subscribe / Next Video space.</li>
+    </ul>
+    <div class="card-actions">
+      <a class="btn" href="charly_christmas_B_veo31_16x9.mp4" download="Charly_Christmas_B_Veo31_16x9.mp4">⬇ Download MP4 (19.7 MB)</a>
+    </div>
+  </article>
+
+  <!-- VERSION C -->
+  <article class="card">
+    <div class="card-top">
+      <h2>Version C · Festive Cinema Edition</h2>
+      <span class="pill seed">Seedance 2.5</span>
+    </div>
+    <p class="tagline">Warm holiday card feel featuring an opening <em>"Merry Christmas from Charly!"</em> title reveal and gentle cinematic framing.</p>
+    <video id="vidC" controls playsinline preload="metadata" poster="poster_C.jpg" src="charly_christmas_C_seedance25_16x9.mp4"></video>
+    <ul class="notes">
+      <li><b>Built-in opening holiday card title:</b> warm festive title fades in cleanly over the snowy Dutch windmill polder (0:00.2 – 0:02.7).</li>
+      <li><b>Calm storybook motion:</b> polished, unhurried character movement with a subtle warm vignette across the winter scenes.</li>
+      <li><b>Clean village &amp; bridge spacing:</b> zero clutter around the 4 symbol lambs and Labradors.</li>
+    </ul>
+    <div class="card-actions">
+      <a class="btn pine" href="charly_christmas_C_seedance25_16x9.mp4" download="Charly_Christmas_C_Seedance25_16x9.mp4">⬇ Download MP4 (11.8 MB)</a>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <h3>🎵 English Christmas Theme Song &amp; Lyrics (Matched to <em>Charly op Avontuur</em>)</h3>
+  <div class="two-col">
+    <div class="lyrics"><span class="sec-lbl">Verse · AABB (0:00 – 0:11)</span>Snowy paws and happy snout,
+A wagging tail, let's head right out!
+His red bow tied, he brings us Christmas cheer,
+The sweetest pup to wish you joy this year!
+
+<span class="sec-lbl">Chorus · CCDD + Button (0:11 – 0:28)</span>Charly! Charly! Woof, woof, hey!
+Charly! Charly! Christmas Day!
+Big and white in falling snow!
+Merry Christmas, see the starlight glow!
+Woof!</div>
+
+    <div>
+      <div class="audio-box">
+        <b>Master Song Used in All 3 Clips — Take A (28.0 s · F major · 160 BPM)</b>
+        <audio controls preload="metadata" src="charly_christmas_song_en_A.mp3"></audio>
+        <div style="margin-top:8px;">
+          <a class="copy-btn" href="charly_christmas_song_en_A.mp3" download="Charly_Christmas_Song_EN_Master.mp3" style="text-decoration:none;">⬇ Download Master MP3</a>
+        </div>
+      </div>
+      <details>
+        <summary>Listen to bonus alternate vocal takes (Take B &amp; Take C)</summary>
+        <div class="audio-box" style="margin-top:10px;">
+          <b>Alternate Take B — Clean Two-Chunk Delivery (28.0 s)</b>
+          <audio controls preload="none" src="charly_christmas_song_en_B.mp3"></audio>
+        </div>
+        <div class="audio-box">
+          <b>Alternate Take C — Extra Bright &amp; Bouncy (28.0 s)</b>
+          <audio controls preload="none" src="charly_christmas_song_en_C.mp3"></audio>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h3>🎬 10-Scene Storyboard &amp; Timing (34.6 s Total)</h3>
+  <div class="scene-list">
+    <div class="sc"><b>01 · Snowy Dutch Polder</b> <span class="t">0:00.0–0:03.2</span><br>Charly trotting forward past snow-capped windmill &amp; brick path — <em>"Snowy paws and happy snout"</em>.</div>
+    <div class="sc"><b>02 · Holly Wreath Doorway</b> <span class="t">0:03.2–0:05.8</span><br>Excited bounce at the cozy red cottage doorway — <em>"A wagging tail, let's head right out!"</em></div>
+    <div class="sc"><b>03 · Red Sled &amp; 3-Paw Wave</b> <span class="t">0:05.8–0:08.5</span><br>Charly in his festive red bow waving politely (3 paws grounded!) beside Brown &amp; Black Labs pulling the sled.</div>
+    <div class="sc"><b>04 · Four Lambs &amp; Gold Star</b> <span class="t">0:08.5–0:11.2</span><br>Lambs <code>a</code>, <code>3</code>, <code>+</code>, and paint bouncing excitedly around a giant golden Christmas tree topper.</div>
+    <div class="sc"><b>05 · Village Tree Hero Bark</b> <span class="t">0:11.2–0:13.8</span><br>Charly, both Labs, and all 4 lambs cheering under the glowing village square tree — <em>"Charly! Charly! Woof, woof, hey!"</em></div>
+    <div class="sc"><b>06 · Snowy Arched Bridge</b> <span class="t">0:13.8–0:16.5</span><br>Charly leading the single-file lambs safely over the twinkling frosted footbridge — <em>"Charly! Charly! Christmas Day!"</em></div>
+    <div class="sc"><b>07 · Cozy Hearth Cuddle</b> <span class="t">0:16.5–0:19.2</span><br>Warm snow-globe living room by the fireplace with the Labs and lambs curled close — <em>"Big and white in falling snow!"</em></div>
+    <div class="sc"><b>08 · Starlight Sky Panorama</b> <span class="t">0:19.2–0:22.0</span><br>Hilltop winter night sky glowing with twinkling constellations (<code>A B C</code>, <code>1 2 3</code>, <code>+</code>, star).</div>
+    <div class="sc"><b>09 · 2D → Real Charly Reveal</b> <span class="t">0:22.0–0:28.0</span><br>Santa-hat 2D Charly transforms into real-life Charly right on <em>"Woof!"</em> (0:24.8) with warm 3.2 s linger!</div>
+    <div class="sc"><b>10 · YouTube Snout End-Screen</b> <span class="t">0:28.0–0:34.6</span><br>Real Charly resting with his big snout, soft sleigh-bell ukulele fade-out, and open left/right zones for YouTube Subscribe &amp; Next Video cards.</div>
+  </div>
+</section>
+
+<section class="panel" id="youtube-kit">
+  <h3>📺 Ready-to-Paste YouTube Upload Kit (English Channel)</h3>
+  <div class="yt-field">
+    <label>
+      <span>Video Title</span>
+      <button class="copy-btn" onclick="copyEl('ytTitle', this)">Copy Title</button>
+    </label>
+    <input id="ytTitle" readonly value="Merry Christmas from Charly! 🎄🐾 | Official Christmas Song for Kids (Letters with Charly)">
+  </div>
+  <div class="yt-field">
+    <label>
+      <span>Video Description</span>
+      <button class="copy-btn" onclick="copyEl('ytDesc', this)">Copy Description</button>
+    </label>
+    <textarea id="ytDesc" rows="12" readonly>Merry Christmas from Charly and all his friends! 🎄❄️🐾
+
+Sing along with Charly, his playful Labrador friends, and his little letter, number, and art lambs in this festive Christmas song — and stay until the end to meet the real-life Charly!
+
+🎵 Lyrics:
+Snowy paws and happy snout,
+A wagging tail, let's head right out!
+His red bow tied, he brings us Christmas cheer,
+The sweetest pup to wish you joy this year!
+
+Charly! Charly! Woof, woof, hey!
+Charly! Charly! Christmas Day!
+Big and white in falling snow!
+Merry Christmas, see the starlight glow!
+Woof!
+
+✨ Play Letters with Charly (100% ad-free & offline learning games for ages 3–6):
+https://charly.work
+
+#Charly #MerryChristmas #ChristmasSongForKids #KidsChristmas #LettersWithCharly #ChristmasDog</textarea>
+  </div>
+  <div class="yt-field">
+    <label>
+      <span>Tags</span>
+      <button class="copy-btn" onclick="copyEl('ytTags', this)">Copy Tags</button>
+    </label>
+    <input id="ytTags" readonly value="Charly, Letters with Charly, Merry Christmas from Charly, Christmas song for kids, preschool Christmas song, kids Christmas video, animated dog Christmas, Maremma sheepdog, Christmas puppy song, toddler Christmas">
+  </div>
+</section>
+
+<footer>
+  Prepared for Siomara · <code>charly.work/christmas</code> (unlisted review page) · 100% canonical 2D cast sheet + real-life Charly finale.
+</footer>
+
+<script>
+const vids = ['vidA', 'vidB', 'vidC'].map(id => document.getElementById(id));
+
+function syncPlay(audioId) {
+  vids.forEach(v => {
+    v.pause();
+    v.currentTime = 0;
+    v.muted = (v.id !== audioId);
+  });
+  vids.forEach(v => v.play().catch(() => {}));
+}
+
+function pauseAll() {
+  vids.forEach(v => v.pause());
+}
+
+vids.forEach(v => {
+  v.addEventListener('play', () => {
+    // When playing one video manually with sound, unmute it
+    if (vids.every(other => other === v || other.paused)) {
+      v.muted = false;
+    }
+  });
+});
+
+function copyEl(id, btn) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.value).then(() => {
+    const old = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  });
+}
+</script>
+</body>
+</html>
