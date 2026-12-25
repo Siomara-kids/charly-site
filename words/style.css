@@ -1,0 +1,584 @@
+/* Woorden met Charly — Spiral-bound School Workbook CSS (zero `inset:` shorthand for older Android WebViews). */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Baloo 2', 'Andika', system-ui, sans-serif; color: #362517; background: #3eb49a; }
+
+/* Cozy desk backgrounds per theme (lightweight pure CSS, 60 fps on old tablets) */
+#desk {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  transition: background 0.35s ease;
+}
+body.theme-polder #desk {
+  background: repeating-linear-gradient(-18deg, #43be9f 0, #43be9f 44px, #3bb294 44px, #3bb294 88px);
+}
+body.theme-berry #desk {
+  background: radial-gradient(circle at 20% 25%, #ffe6ef 0, #ffd1e2 60%, #f8bbd0 100%);
+}
+body.theme-sky #desk {
+  background: linear-gradient(180deg, #74c9f7 0%, #9ee0ff 65%, #bcebff 100%);
+}
+body.theme-sunny #desk {
+  background: repeating-linear-gradient(14deg, #ffd859 0, #ffd859 48px, #ffcd3c 48px, #ffcd3c 96px);
+}
+body.theme-night #desk {
+  background: radial-gradient(circle at 75% 20%, #7d52c9 0%, #573698 55%, #3f2475 100%);
+}
+
+#stage {
+  position: fixed; left: 50%; top: 50%; width: 1280px; height: 900px;
+  transform-origin: 0 0; overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- Spiral-Bound Workbook (92% real estate!) */
+.wb-wrap {
+  position: absolute; top: 14px; left: 16px; width: 1252px; height: 872px;
+}
+.wb-book {
+  position: absolute; top: 0; left: 0; width: 1184px; height: 872px;
+  border-radius: 22px;
+  background: #2f8e48;
+  padding: 10px 10px 12px 10px;
+  box-shadow: 0 14px 32px rgba(24, 38, 32, 0.28), 0 3px 0 rgba(0, 0, 0, 0.14);
+  display: flex; flex-direction: row; align-items: stretch;
+}
+body.theme-polder .wb-book { background: #3b9d4b; }
+body.theme-berry .wb-book  { background: #e05387; }
+body.theme-sky .wb-book    { background: #d95a38; }
+body.theme-sunny .wb-book  { background: #3778d6; }
+body.theme-night .wb-book  { background: #7f4fd6; }
+
+.wb-page {
+  position: relative; flex: 1; height: 100%;
+  background: #fdfaf1;
+  overflow: hidden;
+}
+.wb-left {
+  border-radius: 14px 4px 4px 14px;
+  box-shadow: inset -12px 0 18px -12px rgba(70, 50, 20, 0.22);
+  padding: 20px 24px 18px 26px;
+}
+.wb-right {
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: inset 12px 0 18px -12px rgba(70, 50, 20, 0.22);
+  padding: 20px 26px 18px 24px;
+}
+
+/* Notebook paper patterns */
+.paper-lined {
+  background-color: #fdfaf1;
+  background-image:
+    linear-gradient(90deg, transparent 546px, rgba(226, 132, 132, 0.35) 546px, rgba(226, 132, 132, 0.35) 548px, transparent 548px),
+    repeating-linear-gradient(180deg, transparent 0, transparent 43px, rgba(120, 165, 205, 0.26) 43px, rgba(120, 165, 205, 0.26) 45px);
+}
+.paper-grid {
+  background-color: #fdfaf1;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0, transparent 35px, rgba(130, 175, 215, 0.22) 35px, rgba(130, 175, 215, 0.22) 36px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 35px, rgba(130, 175, 215, 0.22) 35px, rgba(130, 175, 215, 0.22) 36px);
+}
+.paper-plain {
+  background-color: #fdfaf1;
+}
+
+/* Spiral Wire Spine */
+.wb-spine {
+  position: relative; width: 42px; flex-shrink: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.22) 50%, rgba(0,0,0,0.12) 100%);
+  display: flex; flex-direction: column; justify-content: space-evenly; align-items: center;
+  padding: 18px 0; z-index: 6; pointer-events: none;
+}
+.spiral-ring {
+  position: relative; width: 56px; height: 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.spiral-ring .hole {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: #4e4237; box-shadow: inset 0 2px 3px rgba(0,0,0,0.45);
+}
+.spiral-ring .wire {
+  position: absolute; left: 5px; right: 5px; top: 3px; height: 11px;
+  border-radius: 12px;
+  border-top: 4px solid #e6a82e;
+  border-left: 3px solid #d4921e;
+  border-right: 3px solid #b87712;
+  box-shadow: 0 2px 3px rgba(0,0,0,0.25);
+}
+body.theme-berry .spiral-ring .wire { border-top-color: #46b5a5; border-left-color: #369e8e; border-right-color: #298274; }
+body.theme-sky .spiral-ring .wire   { border-top-color: #4c9be8; border-left-color: #3884cf; border-right-color: #2a6db0; }
+body.theme-sunny .spiral-ring .wire { border-top-color: #e65540; border-left-color: #cf422e; border-right-color: #b03321; }
+body.theme-night .spiral-ring .wire { border-top-color: #c29dff; border-left-color: #a97cf2; border-right-color: #8f60dc; }
+
+/* 5 Stitched Right-Edge Bookmark Tabs */
+.wb-tabs {
+  position: absolute; top: 76px; left: 1178px; width: 74px;
+  display: flex; flex-direction: column; gap: 14px; z-index: 8;
+}
+.wb-tab {
+  position: relative; width: 70px; height: 86px; border: none; cursor: pointer;
+  border-radius: 0 18px 18px 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 4px 5px 10px rgba(0, 0, 0, 0.22);
+  transition: transform 0.14s ease;
+  padding: 0 4px 0 8px;
+}
+.wb-tab::after {
+  content: ''; position: absolute; top: 6px; right: 6px; bottom: 6px; left: 0;
+  border: 2px dashed rgba(255, 255, 255, 0.45); border-left: none;
+  border-radius: 0 13px 13px 0; pointer-events: none;
+}
+.wb-tab svg { width: 34px; height: 34px; }
+.wb-tab.pressed { transform: translateX(4px) scale(0.96); }
+.tab-books  { background: #d6a429; }
+.tab-games  { background: #3da855; }
+.tab-help   { background: #d6802f; }
+.tab-sound  { background: #3986d1; }
+.tab-parent { background: #c94b76; }
+
+/* Minimal Page HUD (dots, hearts, listen button) */
+.wb-top-right {
+  position: absolute; top: 16px; right: 22px; z-index: 5;
+  display: flex; align-items: center; gap: 10px;
+}
+.wb-dots { display: flex; gap: 8px; align-items: center; }
+.wb-dot {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #e5dcc9; border: 2px solid #cfc2aa;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.wb-dot.now  { background: #ffc93c; border-color: #d69600; transform: scale(1.2); }
+.wb-dot.done { background: #4bbf6b; border-color: #2e8f48; }
+
+.wb-hearts {
+  position: absolute; top: 16px; left: 22px; z-index: 5;
+  display: flex; gap: 6px;
+}
+.wb-heart { width: 28px; height: 28px; transition: opacity 0.25s ease, transform 0.25s ease; }
+.wb-heart.lost { opacity: 0.22; transform: scale(0.8); }
+
+.wb-listen {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 12px 30px; border-radius: 999px; border: 3px solid #d9970a;
+  background: linear-gradient(180deg, #ffe066 0%, #ffc426 100%);
+  color: #3b2a1e; font-family: inherit; font-size: 26px; font-weight: 800;
+  box-shadow: 0 5px 0 #c98600, 0 8px 16px rgba(180, 120, 0, 0.24);
+  cursor: pointer; transition: transform 0.12s ease;
+}
+.wb-listen .ico { width: 28px; height: 28px; display: inline-flex; }
+.wb-listen.pressed { transform: translateY(3px); box-shadow: 0 2px 0 #c98600; }
+
+/* ---------------------------------------------------------------- 2D Charly (NO CSS wiggle/stretch!) */
+.charly { position: absolute; pointer-events: auto; z-index: 4; }
+.charly .inner { position: relative; width: 100%; }
+.charly canvas { display: block; width: 100%; height: auto; }
+.charly-shadow {
+  position: absolute; left: 16%; right: 16%; bottom: 4px; height: 16px;
+  border-radius: 50%; background: rgba(70, 50, 20, 0.16);
+}
+.charly-fx { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+.charly-heart { position: absolute; pointer-events: none; z-index: 30; }
+
+/* ---------------------------------------------------------------- Washi-Taped Picture Card */
+.pic-card {
+  position: relative; background: #fff; border-radius: 22px;
+  border: 3px solid #e8dec8;
+  box-shadow: 0 8px 20px rgba(70, 50, 20, 0.12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px; cursor: pointer;
+}
+.pic-card::before {
+  content: ''; position: absolute; top: -13px; left: 50%; width: 88px; height: 24px;
+  margin-left: -44px; background: rgba(255, 206, 102, 0.72);
+  border-radius: 4px; transform: rotate(-2deg);
+}
+.pic-card img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+
+/* ---------------------------------------------------------------- Sound-Block Slots & Tiles */
+.slot-row {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 18px 0;
+}
+.sound-slot {
+  min-width: 78px; height: 88px; padding: 0 14px;
+  border-radius: 18px; background: #fff;
+  border: 3px dashed #d3c5aa;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46px; font-weight: 800; color: #d8ccb8;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.06);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.sound-slot.active {
+  border-style: solid; border-color: #f2a900; background: #fff9e0;
+  transform: scale(1.06);
+}
+.sound-slot.filled {
+  border-style: solid; border-color: #2f9e52; background: #46c26e; color: #fff;
+  box-shadow: 0 5px 0 #268243;
+}
+.sound-slot.pop { animation: tilePop 0.34s cubic-bezier(.25,1.5,.5,1); }
+@keyframes tilePop { 0% { transform: scale(0.8); } 55% { transform: scale(1.16); } 100% { transform: scale(1); } }
+
+/* ---------------------------------------------------------------- Game 1: Catch the Sounds */
+.catch-arena {
+  position: absolute; top: 58px; right: 16px; bottom: 16px; left: 16px;
+  touch-action: none; overflow: hidden; border-radius: 12px;
+}
+.fall-tile {
+  position: absolute; min-width: 76px; height: 76px; padding: 0 16px;
+  border-radius: 20px; background: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 6px 14px rgba(40, 30, 10, 0.18);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px; font-weight: 800; color: #fff;
+  cursor: pointer; will-change: transform;
+}
+.fall-tile.c0 { background: #eb5768; }
+.fall-tile.c1 { background: #3b9ee8; }
+.fall-tile.c2 { background: #9b64e8; }
+.fall-tile.c3 { background: #36b37e; }
+.fall-tile.c4 { background: #f2992e; }
+
+.catcher {
+  position: absolute; bottom: 14px; left: 0; width: 156px; height: 152px;
+  pointer-events: none; will-change: transform;
+  display: flex; flex-direction: column; align-items: center;
+}
+.catcher-basket {
+  width: 132px; height: 60px; border-radius: 12px 12px 34px 34px;
+  background: repeating-linear-gradient(90deg, #b87a3d 0, #b87a3d 14px, #a0662e 14px, #a0662e 28px);
+  border: 4px solid #6e4219;
+  box-shadow: inset 0 8px 0 rgba(65, 36, 10, 0.45), 0 6px 12px rgba(0, 0, 0, 0.18);
+  z-index: 2;
+}
+.catcher-lamb {
+  width: 138px; height: 112px; margin-top: -20px; object-fit: contain;
+}
+
+/* ---------------------------------------------------------------- Game 2: Read & Pop (Bubbles) */
+.read-flashcard {
+  position: relative; width: 450px; min-height: 290px; margin: 44px auto 20px auto;
+  background: #fff; border-radius: 22px; border: 3px solid #f0dbe4;
+  box-shadow: 0 10px 24px rgba(80, 40, 60, 0.12);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; gap: 14px;
+}
+.read-flashcard::before {
+  content: ''; position: absolute; top: -14px; left: 50%; width: 100px; height: 26px;
+  margin-left: -50px; background: rgba(244, 152, 190, 0.72); border-radius: 4px;
+}
+.read-word-big {
+  font-size: 74px; font-weight: 800; color: #6c2d8f; letter-spacing: 1px; line-height: 1.05;
+}
+.read-reveal {
+  width: 144px; height: 144px; border-radius: 22px;
+  background: #f6f0f4; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.read-reveal img { width: 126px; height: 126px; object-fit: contain; opacity: 0; transform: scale(0.5); transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.2,1.5,.4,1); }
+.read-reveal.shown img { opacity: 1; transform: scale(1); }
+.read-reveal.shown { background: transparent; }
+
+.bubble-arena {
+  position: absolute; top: 58px; right: 16px; bottom: 16px; left: 16px;
+  overflow: hidden;
+}
+.pop-bubble {
+  position: absolute; width: 168px; height: 168px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.95) 0%, rgba(215,240,255,0.72) 55%, rgba(165,212,248,0.55) 100%);
+  border: 4px solid rgba(130, 190, 235, 0.75);
+  box-shadow: inset 0 -10px 18px rgba(105, 165, 225, 0.28), 0 8px 18px rgba(60, 100, 140, 0.16);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; will-change: transform;
+}
+.pop-bubble img { width: 112px; height: 112px; object-fit: contain; pointer-events: none; }
+.pop-bubble.wrong { animation: wobble 0.36s ease; }
+@keyframes wobble { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+
+/* ---------------------------------------------------------------- Game 3: Word Train (spans both pages!) */
+.train-spread {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  pointer-events: none; z-index: 7;
+}
+.train-track {
+  position: absolute; left: 18px; right: 18px; top: 536px; height: 14px;
+  background: repeating-linear-gradient(90deg, #6e4e34 0, #6e4e34 18px, #d9cbb6 18px, #d9cbb6 30px);
+  border-top: 3px solid #4c3522; border-bottom: 3px solid #4c3522;
+}
+.train-line {
+  position: absolute; left: 46px; top: 386px; height: 150px;
+  display: flex; align-items: flex-end; gap: 10px;
+  transition: transform 1.1s cubic-bezier(.35,.05,.65,1);
+}
+.train-line.depart { transform: translateX(1260px); }
+.train-engine {
+  width: 178px; height: 142px; flex-shrink: 0;
+}
+.train-wagon {
+  position: relative; min-width: 148px; height: 116px; padding: 0 12px;
+  border-radius: 16px 16px 10px 10px;
+  display: flex; align-items: center; justify-content: center;
+  border: 4px solid #3c2a1d;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14);
+  margin-bottom: 18px;
+}
+.train-wagon::before, .train-wagon::after {
+  content: ''; position: absolute; bottom: -22px; width: 32px; height: 32px;
+  border-radius: 50%; background: #d94e34; border: 4px solid #3c2a1d;
+}
+.train-wagon::before { left: 20px; }
+.train-wagon::after  { right: 20px; }
+.train-wagon.w0 { background: #f26d7d; }
+.train-wagon.w1 { background: #f59d3d; }
+.train-wagon.w2 { background: #ffd24c; }
+.train-wagon.w3 { background: #59c96c; }
+.train-wagon.active { transform: translateY(-6px); }
+
+.wagon-card {
+  min-width: 112px; height: 68px; padding: 0 14px;
+  border-radius: 12px; background: rgba(255, 255, 255, 0.55);
+  border: 3px dashed rgba(60, 42, 29, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 800; color: #362517;
+}
+.train-wagon.filled .wagon-card {
+  background: #fff; border-style: solid; border-color: #fff;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+}
+
+.train-platform {
+  position: absolute; left: 10px; right: 10px; top: 556px; bottom: 12px;
+  border-radius: 0 0 14px 14px;
+  background: linear-gradient(180deg, #ead7b7 0%, #dfc49b 100%);
+  border-top: 4px solid #c5a373;
+  display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+  padding: 20px 26px; pointer-events: auto;
+}
+.train-word-btn {
+  min-width: 138px; height: 78px; padding: 0 24px;
+  border-radius: 16px; border: 4px solid #8c5c28;
+  background: linear-gradient(180deg, #fffdf7 0%, #f5e6c8 100%);
+  color: #362517; font-family: inherit; font-size: 36px; font-weight: 800;
+  box-shadow: 0 6px 0 #8c5c28; cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.2s ease;
+}
+.train-word-btn.pressed { transform: translateY(3px); box-shadow: 0 3px 0 #8c5c28; }
+.train-word-btn.used { opacity: 0.25; pointer-events: none; }
+.train-word-btn.wrong { animation: wobble 0.34s ease; background: #ffe0e4; border-color: #d64558; }
+
+/* ---------------------------------------------------------------- Game 4: Word Search */
+.ws-targets {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  margin-top: 24px;
+}
+.ws-target {
+  background: #fff; border-radius: 18px; border: 3px solid #e4d8c0;
+  padding: 12px 14px; display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 5px 12px rgba(70, 50, 20, 0.08);
+  cursor: pointer; transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.ws-target img { width: 68px; height: 68px; object-fit: contain; flex-shrink: 0; }
+.ws-target span { font-size: 34px; font-weight: 800; color: #362517; }
+.ws-target.found {
+  border-color: #3db862; background: #eafaf0;
+}
+.ws-target.found span { color: #267d40; text-decoration: line-through; }
+
+.ws-grid-wrap {
+  position: absolute; top: 82px; right: 24px; bottom: 26px; left: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ws-grid {
+  display: grid; gap: 6px; padding: 14px;
+  background: #fff; border-radius: 22px; border: 4px solid #bfd6f2;
+  box-shadow: 0 10px 24px rgba(55, 110, 185, 0.14);
+  touch-action: none;
+}
+.ws-cell {
+  width: 74px; height: 74px; border-radius: 14px;
+  background: #f9fbff; border: 2px solid #e4edf8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; font-weight: 800; color: #2f2419;
+  cursor: pointer; transition: background 0.12s ease, transform 0.12s ease;
+}
+.ws-cell.sel { background: #ffe46b; border-color: #e6a900; transform: scale(1.06); }
+.ws-cell.found-0 { background: #b8f2c8; border-color: #42b866; }
+.ws-cell.found-1 { background: #bfe3ff; border-color: #469be8; }
+.ws-cell.found-2 { background: #ffd1e1; border-color: #e66894; }
+.ws-cell.found-3 { background: #e3c8ff; border-color: #9b64e8; }
+
+/* ---------------------------------------------------------------- Game 5: Rhyme Flip */
+.rhyme-collected {
+  display: grid; grid-template-columns: 1fr; gap: 14px;
+  margin-top: 28px;
+}
+.rhyme-slot {
+  height: 112px; border-radius: 18px;
+  border: 3px dashed #d6c8e8; background: rgba(255, 255, 255, 0.65);
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+  padding: 0 18px;
+}
+.rhyme-slot.filled {
+  border-style: solid; border-color: #48be6e; background: #f2fcf5;
+}
+.rhyme-mini {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 32px; font-weight: 800; color: #472870;
+}
+.rhyme-mini img { width: 64px; height: 64px; object-fit: contain; }
+
+.rhyme-grid {
+  position: absolute; top: 76px; right: 26px; bottom: 24px; left: 26px;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr);
+  gap: 18px;
+}
+.rhyme-card {
+  position: relative; border-radius: 22px; cursor: pointer;
+  border: 4px solid #6b42ba;
+  background: radial-gradient(circle at 30% 20%, #9266e8 0%, #6d43bd 100%);
+  box-shadow: 0 7px 0 #512f96, 0 10px 18px rgba(60, 30, 120, 0.2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.rhyme-card .back-q {
+  width: 68px; height: 68px; border-radius: 50%;
+  background: #ffd447; color: #5b31a8;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px; font-weight: 800;
+  box-shadow: 0 4px 0 #c99200;
+}
+.rhyme-card .face {
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.rhyme-card .face img { width: 114px; height: 114px; object-fit: contain; }
+.rhyme-card .face span { font-size: 38px; font-weight: 800; color: #3e216e; line-height: 1; }
+.rhyme-card.open, .rhyme-card.matched {
+  background: #fff; border-color: #9d72e8;
+  box-shadow: 0 6px 0 #d9c8f5;
+}
+.rhyme-card.open .back-q, .rhyme-card.matched .back-q { display: none; }
+.rhyme-card.open .face, .rhyme-card.matched .face { display: flex; }
+.rhyme-card.matched { border-color: #3db862; opacity: 0.45; pointer-events: none; }
+.rhyme-card.wrong { animation: wobble 0.34s ease; border-color: #e65568; }
+
+/* ---------------------------------------------------------------- Workbook Cover / Title Screen */
+.cover-book {
+  position: absolute; top: 24px; left: 100px; width: 1080px; height: 852px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #3da855 0%, #2b8a42 100%);
+  box-shadow: 0 20px 42px rgba(20, 48, 30, 0.35), inset 14px 0 0 #237035;
+  padding: 40px 56px 40px 76px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+}
+.cover-label {
+  background: #fdfaf1; border-radius: 26px; padding: 26px 56px;
+  border: 5px solid #ffd23f;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+  text-align: center;
+}
+.cover-title {
+  font-size: 68px; font-weight: 800; color: #2d5a35; line-height: 1.08; margin: 0;
+}
+.cover-sub {
+  font-size: 28px; font-weight: 700; color: #c48414; margin: 4px 0 0 0;
+}
+.cover-play {
+  display: inline-flex; align-items: center; gap: 16px;
+  padding: 20px 58px; border-radius: 999px; border: 4px solid #d48c00;
+  background: linear-gradient(180deg, #ffe26b 0%, #ffbe26 100%);
+  color: #3b2a1e; font-family: inherit; font-size: 42px; font-weight: 800;
+  box-shadow: 0 8px 0 #c47e00, 0 14px 28px rgba(0, 0, 0, 0.25);
+  cursor: pointer; transition: transform 0.14s ease;
+}
+.cover-play svg { width: 42px; height: 42px; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.18)); }
+.cover-play.pressed { transform: translateY(4px); box-shadow: 0 4px 0 #c47e00; }
+
+/* ---------------------------------------------------------------- Completion Card & Overlays */
+.done-card {
+  position: absolute; top: 180px; right: 40px; left: 40px;
+  background: #fff; border-radius: 28px; border: 4px solid #ffd23f;
+  box-shadow: 0 14px 32px rgba(80, 55, 10, 0.16);
+  padding: 44px 32px; display: flex; flex-direction: column; align-items: center; gap: 32px;
+}
+.done-stars { display: flex; gap: 18px; }
+.done-star { width: 88px; height: 88px; opacity: 0.2; }
+.done-star.lit { opacity: 1; animation: starPop 0.45s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes starPop { 0% { transform: scale(0.2) rotate(-25deg); opacity: 0; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+.done-actions { display: flex; gap: 18px; }
+.wb-action {
+  padding: 16px 34px; border-radius: 999px; border: 3px solid transparent;
+  font-family: inherit; font-size: 28px; font-weight: 800; cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.wb-action.primary {
+  background: linear-gradient(180deg, #52cf72 0%, #37ad56 100%);
+  color: #fff; border-color: #25823e; box-shadow: 0 6px 0 #25823e;
+}
+.wb-action.secondary {
+  background: #fff8e6; color: #543c22; border-color: #d6c39c; box-shadow: 0 6px 0 #cbb58a;
+}
+.wb-action.pressed { transform: translateY(3px); }
+
+/* Modal Overlay (Bookshelf, All Games, Parent Corner) */
+.wb-modal-bg {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(24, 32, 38, 0.56); z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+}
+.wb-modal {
+  position: relative; width: 1020px; max-height: 790px;
+  background: #fdfaf1; border-radius: 28px; border: 6px solid #e0c89a;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
+  padding: 28px 34px 32px 34px; overflow-y: auto;
+}
+.wb-modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.wb-modal-title { font-size: 38px; font-weight: 800; color: #362517; margin: 0; }
+.wb-close {
+  width: 52px; height: 52px; border-radius: 50%; border: 3px solid #d6c39c;
+  background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.wb-close svg { width: 26px; height: 26px; }
+
+.game-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.game-tile {
+  background: #fff; border-radius: 20px; border: 3px solid #e3d6be;
+  padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  cursor: pointer; text-align: center;
+  box-shadow: 0 5px 0 #dcd0b8; transition: transform 0.12s ease;
+}
+.game-tile.pressed { transform: translateY(3px); }
+.game-tile.locked { opacity: 0.48; cursor: default; box-shadow: none; }
+.game-tile .gt-ico { font-size: 44px; line-height: 1; }
+.game-tile .gt-name { font-size: 24px; font-weight: 800; color: #362517; }
+.game-tile .gt-stars { display: flex; gap: 4px; }
+.game-tile .gt-stars svg { width: 22px; height: 22px; }
+.game-tile .gt-soon { font-size: 16px; font-weight: 700; color: #8c7a62; }
+
+.parent-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; background: #fff; border-radius: 16px; border: 2px solid #e6dbc5;
+  margin-bottom: 12px; font-size: 24px; font-weight: 700;
+}
+.parent-row input[type="range"] { width: 220px; height: 10px; accent-color: #3da855; }
+.parent-toggle {
+  width: 68px; height: 38px; border-radius: 999px; border: none;
+  background: #d6cbb8; position: relative; cursor: pointer; transition: background 0.2s ease;
+}
+.parent-toggle::after {
+  content: ''; position: absolute; top: 4px; left: 4px; width: 30px; height: 30px;
+  border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: transform 0.2s ease;
+}
+.parent-toggle.on { background: #3da855; }
+.parent-toggle.on::after { transform: translateX(30px); }
+
+/* Particles */
+.sparkle, .confetti { position: absolute; pointer-events: none; z-index: 50; border-radius: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
