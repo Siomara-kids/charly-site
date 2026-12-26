@@ -24,6 +24,12 @@
   .pill.nl { background:#fee2e2; color:#991b1b; }
   .pill.en { background:#dbeafe; color:#1e40af; }
   .ep-card video { width:100%; aspect-ratio:16/9; border-radius:14px; background:#111; display:block; }
+  .theme-bar { max-width:1360px; margin:0 auto 22px; background:var(--card); border:2px solid var(--border); border-radius:20px; padding:18px 22px; box-shadow:0 8px 24px rgba(36,25,17,.06); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:center; }
+  @media (max-width:900px) { .theme-bar { grid-template-columns:1fr; } }
+  .theme-box { background:#faf7f0; border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
+  .theme-box h3 { margin:0 0 6px; font-size:15px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .theme-box audio { width:100%; height:36px; display:block; }
+  .theme-box small { display:block; margin-top:5px; color:var(--muted); font-size:12px; }
   .thumb-row { margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
   .thumb-preview { width:148px; aspect-ratio:16/9; border-radius:9px; border:2px solid var(--border); object-fit:cover; }
   .btn { border:none; background:var(--red); color:#fff; font-weight:700; padding:9px 15px; border-radius:999px; text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
@@ -55,6 +61,19 @@
     Both Episode 1 pilots are complete, single-story school-font polished, ear-verified for pure phonics sounds, and packaged with custom 1280×720 YouTube thumbnails, chapter timestamps, ~475-character SEO tags, and real-Charly snout <code>charly.work</code> End-Screens!
   </p>
 </header>
+
+<section class="theme-bar" aria-label="Theme Song A/B Comparison">
+  <div class="theme-box">
+    <h3><span>🇳🇱 Original Dutch Theme (28 s)</span><span class="pill nl">Exact Music Master</span></h3>
+    <audio controls preload="metadata" src="charly_theme_nl_original.mp3"></audio>
+    <small><em>Charly op Avontuur</em> — 160 BPM, F major (ukulele, marimba, acoustic bass, glockenspiel).</small>
+  </div>
+  <div class="theme-box">
+    <h3><span>🇬🇧 English Dub Over Exact Dutch Music (28 s)</span><span class="pill en">Updated In Ep. 1</span></h3>
+    <audio controls preload="metadata" src="charly_theme_en_dutch_music.mp3"></audio>
+    <small>Isolated English lead vocal dubbed onto the untouched original Dutch instrumental track.</small>
+  </div>
+</section>
 
 <section class="grid-2">
   <!-- DUTCH EPISODE 1 -->
