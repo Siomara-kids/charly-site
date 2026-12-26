@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Bella (EN) — Verify Individual Letter Sounds (s · a · t · i)</title>
+<title>Charly English Phonics — Complete A–Z Sound Verification (Bella + Azure IPA)</title>
 <style>
   :root {
     --bg: #faf6ee;
@@ -20,11 +20,11 @@
   body {
     margin: 0;
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: linear-gradient(180deg, #dff1ff 0%, var(--bg) 28%, #eef7e4 100%);
+    background: linear-gradient(180deg, #dff1ff 0%, var(--bg) 26%, #eef7e4 100%);
     color: var(--ink);
     padding: 28px 18px 80px;
   }
-  header { max-width: 1120px; margin: 0 auto 24px; text-align: center; }
+  header { max-width: 1200px; margin: 0 auto 22px; text-align: center; }
   .kicker {
     display: inline-block;
     background: var(--green);
@@ -39,237 +39,161 @@
   }
   h1 { margin: 0 0 8px; font-size: clamp(26px, 3.2vw, 38px); }
   .sub { margin: 0 auto; max-width: 820px; color: var(--muted); font-size: 15px; line-height: 1.55; }
-  .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-  .letter-card {
+  .quick-bar {
+    max-width: 1200px;
+    margin: 0 auto 24px;
     background: var(--card);
-    border: 2.5px solid var(--border);
-    border-radius: 22px;
-    padding: 20px 22px;
-    box-shadow: 0 10px 26px rgba(36, 25, 17, .07);
-  }
-  .letter-head {
+    border: 2.5px solid var(--green);
+    border-radius: 20px;
+    padding: 16px 22px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 14px;
+    box-shadow: 0 10px 26px rgba(36, 25, 17, .07);
   }
-  .badge-l {
-    display: inline-flex;
+  .quick-bar h2 { margin: 0 0 4px; font-size: 18px; }
+  .quick-bar p { margin: 0; font-size: 13px; color: var(--muted); }
+  .quick-bar audio { width: min(460px, 100%); height: 40px; }
+  .sec-title {
+    max-width: 1200px;
+    margin: 22px auto 12px;
+    font-size: 19px;
+    display: flex;
     align-items: center;
     gap: 10px;
   }
+  .grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .l-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 20px rgba(36, 25, 17, .05);
+  }
+  .l-card.ok { border-color: #86efac; background: #fbfefc; }
+  .l-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .l-left { display: flex; align-items: center; gap: 10px; }
   .tile {
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #fff;
     font-weight: 800;
-    font-size: 26px;
+    font-size: 23px;
+    flex-shrink: 0;
   }
-  .letter-head h2 { margin: 0; font-size: 21px; }
-  .sub-meta { font-size: 13px; color: var(--muted); }
-  .opt-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-  @media (max-width: 900px) { .opt-grid { grid-template-columns: 1fr; } }
-  .opt {
-    background: #faf7f0;
-    border: 1.5px solid var(--border);
-    border-radius: 16px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .opt.rec { border-color: var(--green); background: #f3fbf6; }
-  .opt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .opt-top strong { font-size: 14.5px; }
+  .l-left h3 { margin: 0; font-size: 17px; }
+  .l-left small { display: block; color: var(--muted); font-size: 12.5px; }
   .pill {
     font-size: 11px;
     font-weight: 800;
-    padding: 3px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
     background: #e5e7eb;
     color: #374151;
+    white-space: nowrap;
   }
   .pill.green { background: #dcfce7; color: #166534; }
-  .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
-  audio { width: 100%; height: 36px; }
-  .note {
-    background: #fffbeb;
-    border: 1.5px solid #f5d08a;
-    border-radius: 16px;
-    padding: 14px 18px;
-    font-size: 13.5px;
-    color: #5b4110;
-    line-height: 1.55;
+  .opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
+  @media (max-width: 560px) { .opts { grid-template-columns: 1fr; } }
+  .opt {
+    background: #faf7f0;
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+  }
+  .opt.rec { border-color: var(--green); background: #f3fbf6; }
+  .opt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .opt audio { width: 100%; height: 32px; display: block; }
 </style>
 </head>
 <body>
 <header>
-  <span class="kicker">Voice Locked: Bella (ElevenLabs, Calm Speed 0.85) · Verify Individual Sounds First</span>
-  <h1>Verify Individual Letter Sounds: s · a · t · i</h1>
+  <span class="kicker">Voice Locked: Bella (Speed 0.85) · Complete A–Z Phonics Sound Bank</span>
+  <h1>Verify All 26 English Letter Sounds (A–Z)</h1>
   <p class="sub">
-    Zero time-stretching (<code>atempo</code> completely removed — no robotic chatter!). Each letter below shows the <strong>solo sound</strong> and how it blends <strong>inside Bella's sentence</strong>, comparing Bella's unstretched raw audio against Microsoft Azure native IPA (matching American voice <code>en-US-AvaNeural</code> / <code>JennyNeural</code>). Pick one option per letter (e.g. <strong>S1, A1, T1, I1</strong>) and I'll only produce the full episode after you approve all four!
+    Every sound below is ear-audited with <strong>zero <code>atempo</code> distortion</strong>, using seamless Bella continuants + Microsoft Azure native IPA (matching American voice <code>en-US-AvaNeural</code> / <code>JennyNeural</code>). The <strong>leftmost card</strong> on every letter is our <strong>#1 Recommended</strong> pick, with an alternative on the right.
   </p>
 </header>
 
-<main class="wrap">
-  <!-- LETTER S -->
-  <section class="letter-card">
-    <div class="letter-head">
-      <div class="badge-l">
-        <span class="tile" style="background:#f29e4c;">s</span>
-        <div>
-          <h2>Letter s — Pure /s/ (sun, sock, snail, bus, nest)</h2>
-          <div class="sub-meta">Unstretched alveolar snake hiss — zero "sh", zero "tztztz" chatter.</div>
-        </div>
-      </div>
-    </div>
-    <div class="opt-grid">
-      <div class="opt rec">
-        <div class="opt-top"><strong>S1 · Bella Seamless /s/</strong><span class="pill green">Recommended</span></div>
-        <div class="lbl">Sound only (620 ms, flat seamless hiss)</div>
-        <audio controls preload="metadata" src="sounds/s_bella_snake_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/s_bella_snake_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>S2 · Azure Jenny IPA</strong><span class="pill">en-US-Jenny</span></div>
-        <div class="lbl">Sound only (540 ms, native IPA)</div>
-        <audio controls preload="metadata" src="sounds/s_azure_jenny_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/s_azure_jenny_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>S3 · Azure Ava IPA</strong><span class="pill">en-US-Ava</span></div>
-        <div class="lbl">Sound only (245 ms, crisp IPA)</div>
-        <audio controls preload="metadata" src="sounds/s_azure_ava_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/s_azure_ava_ctx.mp3?v=4"></audio>
-      </div>
-    </div>
-  </section>
-
-  <!-- LETTER A -->
-  <section class="letter-card">
-    <div class="letter-head">
-      <div class="badge-l">
-        <span class="tile" style="background:#e3a21a;">a</span>
-        <div>
-          <h2>Letter a — Short /æ/ (apple, ant, astronaut, cat, hat)</h2>
-          <div class="sub-meta">Microsoft Azure native IPA produces clean unclipped short vowels (matching your game!).</div>
-        </div>
-      </div>
-    </div>
-    <div class="opt-grid">
-      <div class="opt rec">
-        <div class="opt-top"><strong>A1 · Azure Ava IPA (/æ/)</strong><span class="pill green">Recommended</span></div>
-        <div class="lbl">Sound only (290 ms, US match)</div>
-        <audio controls preload="metadata" src="sounds/a_azure_ava_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/a_azure_ava_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>A2 · Azure Jenny IPA (/æ/)</strong><span class="pill">en-US-Jenny</span></div>
-        <div class="lbl">Sound only (475 ms, held /æ/)</div>
-        <audio controls preload="metadata" src="sounds/a_azure_jenny_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/a_azure_jenny_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>A3 · Bella Raw Unstretched</strong><span class="pill">110 ms raw</span></div>
-        <div class="lbl">Sound only (from "apple")</div>
-        <audio controls preload="metadata" src="sounds/a_bella_raw_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/a_bella_raw_ctx.mp3?v=4"></audio>
-      </div>
-    </div>
-  </section>
-
-  <!-- LETTER T -->
-  <section class="letter-card">
-    <div class="letter-head">
-      <div class="badge-l">
-        <span class="tile" style="background:#3d8eb9;">t</span>
-        <div>
-          <h2>Letter t — Crisp Unvoiced /t/ (tent, tiger, train, cat, boat)</h2>
-          <div class="sub-meta">Pure soft unvoiced burst — zero "tuh" schwa.</div>
-        </div>
-      </div>
-    </div>
-    <div class="opt-grid">
-      <div class="opt rec">
-        <div class="opt-top"><strong>T1 · Bella Raw Unstretched</strong><span class="pill green">Recommended</span></div>
-        <div class="lbl">Sound only (115 ms, untouched)</div>
-        <audio controls preload="metadata" src="sounds/t_bella_raw_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/t_bella_raw_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>T2 · Azure Jenny IPA (/t/)</strong><span class="pill">en-US-Jenny</span></div>
-        <div class="lbl">Sound only (135 ms, native IPA)</div>
-        <audio controls preload="metadata" src="sounds/t_azure_jenny_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/t_azure_jenny_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>T3 · Azure Libby IPA (/t/)</strong><span class="pill">en-GB-Libby</span></div>
-        <div class="lbl">Sound only (180 ms, crisp UK)</div>
-        <audio controls preload="metadata" src="sounds/t_azure_libby_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/t_azure_libby_ctx.mp3?v=4"></audio>
-      </div>
-    </div>
-  </section>
-
-  <!-- LETTER I -->
-  <section class="letter-card">
-    <div class="letter-head">
-      <div class="badge-l">
-        <span class="tile" style="background:#45b29d;">i</span>
-        <div>
-          <h2>Letter i — Short /ɪ/ (igloo, iguana, inchworm, fish, ship)</h2>
-          <div class="sub-meta">Pure short "ih" sound — zero long "ee".</div>
-        </div>
-      </div>
-    </div>
-    <div class="opt-grid">
-      <div class="opt rec">
-        <div class="opt-top"><strong>I1 · Azure Ava IPA (/ɪ/)</strong><span class="pill green">Recommended</span></div>
-        <div class="lbl">Sound only (180 ms, US match)</div>
-        <audio controls preload="metadata" src="sounds/i_azure_ava_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/i_azure_ava_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>I2 · Azure Libby IPA (/ɪ/)</strong><span class="pill">en-GB-Libby</span></div>
-        <div class="lbl">Sound only (183 ms, crisp IPA)</div>
-        <audio controls preload="metadata" src="sounds/i_azure_libby_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/i_azure_libby_ctx.mp3?v=4"></audio>
-      </div>
-      <div class="opt">
-        <div class="opt-top"><strong>I3 · Bella Raw Unstretched</strong><span class="pill">100 ms raw</span></div>
-        <div class="lbl">Sound only (from "it")</div>
-        <audio controls preload="metadata" src="sounds/i_bella_raw_solo.mp3?v=4"></audio>
-        <div class="lbl">Inside Bella's sentence</div>
-        <audio controls preload="metadata" src="sounds/i_bella_raw_ctx.mp3?v=4"></audio>
-      </div>
-    </div>
-  </section>
-
-  <div class="note">
-    <strong>Also fixed for the full script:</strong> <code>"Meet my four letter sheep"</code> has been rewritten to <code>"Meet my four little sheep, each with a letter."</code> so it can never be stressed as <em>"four-letter sheep"</em>! No episode lines will be recorded until you confirm your pick for each of the four sounds above.
+<section class="quick-bar">
+  <div>
+    <h2>▶ Quick End-to-End Check: All 26 #1 Picks (A → Z)</h2>
+    <p>Listen straight through all 26 leftmost recommended sounds in ~28 seconds, or inspect any individual letter below.</p>
   </div>
-</main>
+  <audio controls preload="metadata" src="bank/all_26_ranked1.mp3?v=5"></audio>
+</section>
+
+<h2 class="sec-title">✅ Episode 1 Sounds — Already Approved (s · a · t · i)</h2>
+<section class="grid" id="approvedGrid"></section>
+
+<h2 class="sec-title">🎧 Verify Remaining 22 Letters (b – z) Before Episodes 2–7</h2>
+<section class="grid" id="reviewGrid"></section>
+
+<script>
+fetch('bank/bank_manifest.json?v=5')
+  .then(r => r.json())
+  .then(rows => {
+    const app = document.getElementById('approvedGrid');
+    const rev = document.getElementById('reviewGrid');
+    for (const row of rows) {
+      const card = document.createElement('article');
+      card.className = 'l-card' + (row.approved ? ' ok' : '');
+      const optsHtml = row.opts.map((o, i) => `
+        <div class="opt ${i === 0 ? 'rec' : ''}">
+          <div class="opt-head">
+            <span>${o.id} · ${o.label}</span>
+            ${i === 0 ? '<span class="pill green">#1 Pick</span>' : '<span class="pill">Alt</span>'}
+          </div>
+          <audio controls preload="none" src="${o.file}?v=5"></audio>
+        </div>
+      `).join('');
+      card.innerHTML = `
+        <div class="l-head">
+          <div class="l-left">
+            <span class="tile" style="background:${row.color};">${row.l}</span>
+            <div>
+              <h3>Letter ${row.l}</h3>
+              <small>${row.words}</small>
+            </div>
+          </div>
+          ${row.approved ? '<span class="pill green">Approved ✓</span>' : '<span class="pill">Needs Check</span>'}
+        </div>
+        <div class="opts">${optsHtml}</div>
+      `;
+      (row.approved ? app : rev).appendChild(card);
+    }
+  });
+</script>
 </body>
 </html>
