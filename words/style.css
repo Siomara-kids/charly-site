@@ -7,34 +7,25 @@ html, body {
   color: #46301d; background: #9bc48c;
 }
 
-/* Warm sunlit storybook desk per chapter (painted wood / pastel watercolor feel, 60 fps pure CSS) */
+/* Calm, non-intrusive matte tabletop tones per chapter (zero distracting stripes, 60 fps pure CSS) */
 #desk {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0;
   transition: background 0.35s ease;
 }
 body.theme-polder #desk {
-  background:
-    radial-gradient(circle at 18% 22%, rgba(255, 245, 200, 0.32) 0, transparent 48%),
-    repeating-linear-gradient(12deg, #c9a679 0, #c9a679 44px, #c09c6e 44px, #c09c6e 88px);
+  background: radial-gradient(ellipse at 50% 45%, #efe7d8 0%, #ded3be 100%);
 }
 body.theme-berry #desk {
-  background:
-    radial-gradient(circle at 80% 20%, rgba(255, 246, 232, 0.45) 0, transparent 52%),
-    repeating-linear-gradient(-14deg, #e8b5c2 0, #e8b5c2 46px, #e0a9b8 46px, #e0a9b8 92px);
+  background: radial-gradient(ellipse at 50% 45%, #f5e6ea 0%, #e4cfd6 100%);
 }
 body.theme-sky #desk {
-  background:
-    radial-gradient(circle at 22% 18%, rgba(255, 249, 224, 0.42) 0, transparent 50%),
-    linear-gradient(180deg, #98cde8 0%, #b5def2 60%, #cbe9f8 100%);
+  background: radial-gradient(ellipse at 50% 45%, #e3f0f7 0%, #c9dfec 100%);
 }
 body.theme-sunny #desk {
-  background:
-    radial-gradient(circle at 82% 16%, rgba(255, 252, 224, 0.45) 0, transparent 48%),
-    repeating-linear-gradient(15deg, #ecc976 0, #ecc976 48px, #e4be66 48px, #e4be66 96px);
+  background: radial-gradient(ellipse at 50% 45%, #f5edd9 0%, #e5d8b8 100%);
 }
 body.theme-night #desk {
-  background:
-    radial-gradient(circle at 75% 22%, #8668b8 0%, #644a96 55%, #4d377a 100%);
+  background: radial-gradient(ellipse at 50% 45%, #6a598f 0%, #4c3d6e 100%);
 }
 
 #stage {
