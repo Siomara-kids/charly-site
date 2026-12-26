@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Letters with Charly (EN) — Speed &amp; Voice Pitch Comparison (1.00× to 0.80×)</title>
+<style>
+  :root { --bg:#faf6ee; --ink:#241911; --muted:#5c4c3f; --card:#fff; --border:#e5d9c5; --blue:#2b6cb0; --red:#e8505b; --green:#1f8a52; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:linear-gradient(180deg,#dff1ff 0%,var(--bg) 35%,#eef7e4 100%); color:var(--ink); padding:24px 18px 64px; }
+  header { max-width:1520px; margin:0 auto 22px; text-align:center; }
+  .kicker { display:inline-block; background:var(--blue); color:#fff; font-weight:800; font-size:12px; letter-spacing:.06em; text-transform:uppercase; padding:5px 14px; border-radius:999px; margin-bottom:10px; }
+  h1 { margin:0 0 8px; font-size:clamp(24px,3vw,36px); }
+  .sub { margin:0 auto 12px; max-width:860px; color:var(--muted); font-size:14.5px; line-height:1.55; }
+  .controls { display:inline-flex; flex-wrap:wrap; align-items:center; gap:14px; background:#fff; border:2px solid var(--border); padding:8px 16px; border-radius:999px; font-size:13.5px; }
+  .controls a { color:var(--blue); font-weight:700; text-decoration:none; }
+  .controls label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; }
+  .clip-section { max-width:1520px; margin:0 auto 28px; background:var(--card); border:2px solid var(--border); border-radius:22px; padding:18px 20px 22px; box-shadow:0 10px 28px rgba(36,25,17,.07); }
+  .clip-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .clip-head h2 { margin:0; font-size:20px; }
+  .clip-head p { margin:0; color:var(--muted); font-size:13.5px; }
+  .row-5 { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; }
+  @media (max-width:1280px) { .row-5 { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:780px) { .row-5 { grid-template-columns:1fr; } }
+  .speed-card { background:#fdfbf7; border:2px solid var(--border); border-radius:16px; padding:11px; transition:border-color .15s, box-shadow .15s; }
+  .speed-card.playing { border-color:var(--blue); box-shadow:0 0 0 3px rgba(43,108,176,.18); }
+  .speed-card.sweet { border-color:#8ec5a6; background:#f6fbf7; }
+  .speed-top { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; }
+  .speed-title { font-weight:800; font-size:16px; }
+  .pill { font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; background:#e2e8f0; color:#334155; }
+  .pill.sweet { background:#dcfce7; color:#166534; }
+  .pill.orig { background:#fee2e2; color:#991b1b; }
+  video { width:100%; aspect-ratio:16/9; border-radius:10px; background:#111; display:block; }
+  .meta { margin-top:7px; font-size:12px; color:var(--muted); line-height:1.4; display:flex; justify-content:space-between; gap:6px; }
+  .note { max-width:1520px; margin:0 auto; background:#fff; border:2px solid var(--border); border-radius:16px; padding:14px 18px; font-size:13.5px; color:var(--muted); line-height:1.55; }
+</style>
+</head>
+<body>
+<header>
+  <span class="kicker">English Episode 1 · Voice Pitch &amp; Pacing Check</span>
+  <h1>Compare 1.00× · 0.95× · 0.90× · 0.85× · 0.80× Side by Side</h1>
+  <p class="sub">
+    Each clip uses natural varispeed (slowing video + voice together so her pitch warms and lowers naturally without robotic artifacts). The theme song intro stays 100% untouched. Click any video — the others auto-pause for instant A/B comparison.
+  </p>
+  <div class="controls">
+    <a href="../">← Back to Episode 1 Hub</a>
+    <label><input type="checkbox" id="syncToggle"> Jump to same moment when switching clips</label>
+  </div>
+</header>
+
+<section class="clip-section" data-group="clip1">
+  <div class="clip-head">
+    <h2>Clip 1 · Welcome + Letter <code>s</code> Intro &amp; Pure Sound</h2>
+    <p>Starts immediately after the untouched theme song: <em>"Woof! Hi, I'm Charlie, the sheepdog! ... This is the letter s..."</em></p>
+  </div>
+  <div class="row-5">
+    <div class="speed-card">
+      <div class="speed-top"><span class="speed-title">1.00×</span><span class="pill orig">Current</span></div>
+      <video controls playsinline preload="metadata" src="clip1_welcome_s_100.mp4"></video>
+      <div class="meta"><span>Original pace</span><span>Pitch: 0.0 st</span></div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-top"><span class="speed-title">0.95×</span><span class="pill">−5% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip1_welcome_s_095.mp4"></video>
+      <div class="meta"><span>Slightly relaxed</span><span>Pitch: −0.9 st</span></div>
+    </div>
+    <div class="speed-card sweet">
+      <div class="speed-top"><span class="speed-title">0.90×</span><span class="pill sweet">−10% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip1_welcome_s_090.mp4"></video>
+      <div class="meta"><span>Calm &amp; warmer</span><span>Pitch: −1.8 st</span></div>
+    </div>
+    <div class="speed-card sweet">
+      <div class="speed-top"><span class="speed-title">0.85×</span><span class="pill sweet">−15% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip1_welcome_s_085.mp4"></video>
+      <div class="meta"><span>Gentle &amp; lower</span><span>Pitch: −2.8 st</span></div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-top"><span class="speed-title">0.80×</span><span class="pill">−20% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip1_welcome_s_080.mp4"></video>
+      <div class="meta"><span>Slow &amp; deep</span><span>Pitch: −3.9 st</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="clip-section" data-group="clip2">
+  <div class="clip-head">
+    <h2>Clip 2 · Letter <code>a</code> Twist (<em>cake</em>), Writing Demo &amp; Celebration</h2>
+    <p>Tests her excited &amp; instructional voice: <em>"Cake. Look closely... Now let's write it together... Hooray! Amazing, awesome job!"</em></p>
+  </div>
+  <div class="row-5">
+    <div class="speed-card">
+      <div class="speed-top"><span class="speed-title">1.00×</span><span class="pill orig">Current</span></div>
+      <video controls playsinline preload="metadata" src="clip2_write_celebrate_a_100.mp4"></video>
+      <div class="meta"><span>Original pace</span><span>Pitch: 0.0 st</span></div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-top"><span class="speed-title">0.95×</span><span class="pill">−5% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip2_write_celebrate_a_095.mp4"></video>
+      <div class="meta"><span>Slightly relaxed</span><span>Pitch: −0.9 st</span></div>
+    </div>
+    <div class="speed-card sweet">
+      <div class="speed-top"><span class="speed-title">0.90×</span><span class="pill sweet">−10% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip2_write_celebrate_a_090.mp4"></video>
+      <div class="meta"><span>Calm &amp; warmer</span><span>Pitch: −1.8 st</span></div>
+    </div>
+    <div class="speed-card sweet">
+      <div class="speed-top"><span class="speed-title">0.85×</span><span class="pill sweet">−15% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip2_write_celebrate_a_085.mp4"></video>
+      <div class="meta"><span>Gentle &amp; lower</span><span>Pitch: −2.8 st</span></div>
+    </div>
+    <div class="speed-card">
+      <div class="speed-top"><span class="speed-title">0.80×</span><span class="pill">−20% calmer</span></div>
+      <video controls playsinline preload="metadata" src="clip2_write_celebrate_a_080.mp4"></video>
+      <div class="meta"><span>Slow &amp; deep</span><span>Pitch: −3.9 st</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="note">
+  <b>How we'll apply your pick to full English Episode 1:</b> Whichever speed feels best (or a split like <code>0.88×</code> speed with slightly milder pitch), we'll apply it ONLY to the lesson body (keeping the 14.3 s theme song intro and real-Charly snout outro untouched!) — and if you'd like even more breathing pauses between words or a naturally calmer English voice altogether, we can do that too.
+</section>
+
+<script>
+const allVideos = Array.from(document.querySelectorAll('video'));
+const syncToggle = document.getElementById('syncToggle');
+const lastFracByGroup = {};
+
+allVideos.forEach(v => {
+  const sec = v.closest('.clip-section');
+  const grp = sec.dataset.group;
+  const card = v.closest('.speed-card');
+
+  v.addEventListener('play', () => {
+    allVideos.forEach(o => {
+      if (o !== v) {
+        if (!o.paused && o.closest('.clip-section').dataset.group === grp && o.duration) {
+          lastFracByGroup[grp] = o.currentTime / o.duration;
+        }
+        o.pause();
+        o.closest('.speed-card').classList.remove('playing');
+      }
+    });
+    if (syncToggle.checked && lastFracByGroup[grp] && v.duration && v.currentTime < 0.25) {
+      v.currentTime = Math.min(v.duration - 0.5, lastFracByGroup[grp] * v.duration);
+    }
+    card.classList.add('playing');
+  });
+
+  v.addEventListener('pause', () => {
+    if (v.duration) lastFracByGroup[grp] = v.currentTime / v.duration;
+    card.classList.remove('playing');
+  });
+
+  v.addEventListener('ended', () => {
+    card.classList.remove('playing');
+  });
+});
+</script>
+</body>
+</html>
