@@ -94,7 +94,7 @@
   <span class="kicker">English Episode 1 · Voice &amp; Pacing Audition</span>
   <h1>Pick Your English Narrator for Charly</h1>
   <p class="sub">
-    All four clips are natively recorded on <code>eleven_multilingual_v2</code> with calm educator parameters (<code>speed: 0.85</code>, <code>stability: 0.72</code>, <code>style: 0.10</code>, calm punctuation — zero post-processing slowdown!). Pick your favorite and I'll record the entire Episode 1 cleanly in that single voice with verified pure phonics sounds.
+    All four clips are natively recorded on <code>eleven_multilingual_v2</code> with calm educator parameters (<code>speed: 0.85</code>, <code>stability: 0.72</code>, <code>style: 0.10</code>) — and every isolated letter sound (<strong>/s/</strong>, <strong>/æ/</strong>, <strong>/t/</strong>, <strong>/ɪ/</strong>) is surgically extracted from that same voice's own words so you hear <strong>zero "sh"</strong>, <strong>zero "ee"</strong>, and <strong>zero "tuh" schwa</strong>!
   </p>
 </header>
 
@@ -105,7 +105,7 @@
       <span class="pill green">Recommended · UK Phonics</span>
     </div>
     <p class="desc">Warm, clear CBeebies/Montessori teacher cadence. British English keeps short <strong>a</strong> (<em>apple, ant, cat</em>) and short <strong>i</strong> (<em>igloo, iguana, fish</em>) crystal-pure with zero American vowel raising.</p>
-    <audio controls preload="metadata" src="alice_uk_educator.mp3"></audio>
+    <audio controls preload="metadata" src="alice_uk_educator.mp3?v=2"></audio>
     <div class="meta">model=eleven_multilingual_v2 · speed=0.85 · stability=0.72 · style=0.10</div>
   </article>
 
@@ -115,7 +115,7 @@
       <span class="pill">Soft · Velvety UK</span>
     </div>
     <p class="desc">Gentle, unhurried picture-book reading voice — extra soothing and cozy for 3–5-year-olds, with pure British short vowel clarity.</p>
-    <audio controls preload="metadata" src="lily_uk_storybook.mp3"></audio>
+    <audio controls preload="metadata" src="lily_uk_storybook.mp3?v=2"></audio>
     <div class="meta">model=eleven_multilingual_v2 · speed=0.85 · stability=0.72 · style=0.10</div>
   </article>
 
@@ -125,7 +125,7 @@
       <span class="pill gold">Warm · Mature US</span>
     </div>
     <p class="desc">Steady, friendly American teacher voice — noticeably calmer, fuller, and lower-pitched than original Jessica while keeping an American accent.</p>
-    <audio controls preload="metadata" src="bella_us_educator.mp3"></audio>
+    <audio controls preload="metadata" src="bella_us_educator.mp3?v=2"></audio>
     <div class="meta">model=eleven_multilingual_v2 · speed=0.85 · stability=0.72 · style=0.10</div>
   </article>
 
@@ -135,22 +135,22 @@
       <span class="pill">Original Voice · Calmed</span>
     </div>
     <p class="desc">Same narrator from the first draft, but natively slowed &amp; stabilized via API parameters (no <code>!</code> hype spam) so you can compare parameter-fix vs switching voice.</p>
-    <audio controls preload="metadata" src="jessica_us_calm.mp3"></audio>
+    <audio controls preload="metadata" src="jessica_us_calm.mp3?v=2"></audio>
     <div class="meta">model=eleven_multilingual_v2 · speed=0.85 · stability=0.74 · style=0.08</div>
   </article>
 </main>
 
 <section class="script-box">
-  <h3>Audition Script Read by All Four Voices</h3>
+  <h3>True Pure-Phonics Audition Script (Same-Voice Extracted Sounds)</h3>
   <p style="margin:0;">
     “Hi there. I am Charly, the sheepdog. Meet my four letter sheep. Let's learn their sounds together.<br>
-    This is the letter s. Listen closely to the gentle snake sound… sssss. Say it with me… sssss. Sun, sock, and snail all start with that sound. And in bus and nest, you hear it too.<br>
-    Now let's meet the letter a. It makes a short sound, as in apple, ant, astronaut, and cat.<br>
-    And here is the letter i. It makes a short sound, as in igloo, iguana, fish, and ship.<br>
-    Now let's write it together. Watch closely, and trace it in the air with your finger.”
+    This is the letter S. Listen closely: <strong>[pure /s/]</strong> … <strong>[pure /s/]</strong> … as in sun, sock, and bus.<br>
+    This is the letter A. It makes a short sound: <strong>[pure /æ/]</strong> … <strong>[pure /æ/]</strong> … as in apple, ant, and cat.<br>
+    This is the letter T. It makes a quick, soft sound: <strong>[pure /t/]</strong> … <strong>[pure /t/]</strong> … as in tent, tiger, and boat.<br>
+    This is the letter I. It makes a short sound: <strong>[pure /ɪ/]</strong> … <strong>[pure /ɪ/]</strong> … as in igloo, iguana, and fish.”
   </p>
   <p style="margin:8px 0 0;font-size:12.5px;color:#7a6552;">
-    <em>Note:</em> Listen for overall warmth, tone, accent, and unhurried pace — in the full Episode 1 recording, each isolated phonics sound (<code>/s/</code>, <code>/æ/</code>, <code>/t/</code>, <code>/ɪ/</code>) is extracted and ear-verified separately from your chosen voice so every single sound is 100% pure and schwa-free.
+    <em>Fixed!</em> Earlier draft had typed <code>"gentle snake sound... sssss"</code> inline, which caused ElevenLabs to whisper <code>"shhh"</code>. Every <code>/s/</code>, <code>/æ/</code>, <code>/t/</code>, and <code>/ɪ/</code> above is now extracted cleanly from each narrator's own spoken words (<code>Hiss</code>, <code>Apple</code>, <code>Boat</code>, <code>It</code>) — 100% pure alveolar <code>/s/</code>, pure short <code>/æ/</code>, unvoiced <code>/t/</code>, and pure short <code>/ɪ/</code>.
   </p>
 </section>
 
