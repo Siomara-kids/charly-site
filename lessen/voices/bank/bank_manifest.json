@@ -1,19 +1,24 @@
 [
   {
-    "l": "s",
-    "words": "sun, sock, bus",
-    "color": "#f29e4c",
-    "approved": true,
+    "l": "f",
+    "words": "fish, frog, fox \u00b7 Pure labiodental /f/ (re-recorded \u2014 zero spit/click!)",
+    "color": "#ec4899",
+    "approved": false,
     "opts": [
       {
-        "id": "S1",
-        "label": "Bella Seamless /s/",
-        "file": "bank/s_1.mp3"
+        "id": "F1",
+        "label": "Azure Jenny Pure /f/ (510ms natural)",
+        "file": "bank/f_1.mp3"
       },
       {
-        "id": "S2",
-        "label": "Azure Jenny /s/",
-        "file": "bank/s_2.mp3"
+        "id": "F2",
+        "label": "Azure Ava Warm /f/ (from 'Off')",
+        "file": "bank/f_2.mp3"
+      },
+      {
+        "id": "F3",
+        "label": "Game Studio /f/ (490ms natural)",
+        "file": "bank/f_3.mp3"
       }
     ]
   },
@@ -36,20 +41,110 @@
     ]
   },
   {
-    "l": "t",
-    "words": "tent, tiger, boat",
-    "color": "#3d8eb9",
+    "l": "b",
+    "words": "ball, bear, web",
+    "color": "#e8505b",
     "approved": true,
     "opts": [
       {
-        "id": "T1",
-        "label": "Bella Crisp /t/",
-        "file": "bank/t_1.mp3"
+        "id": "B1",
+        "label": "Azure Jenny /b/",
+        "file": "bank/b_1.mp3"
       },
       {
-        "id": "T2",
-        "label": "Azure Jenny /t/",
-        "file": "bank/t_2.mp3"
+        "id": "B2",
+        "label": "Azure Ava /b/",
+        "file": "bank/b_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "c",
+    "words": "cat, cup, car",
+    "color": "#f59e0b",
+    "approved": true,
+    "opts": [
+      {
+        "id": "C1",
+        "label": "Azure Ava /k/",
+        "file": "bank/c_1.mp3"
+      },
+      {
+        "id": "C2",
+        "label": "Azure Jenny /k/",
+        "file": "bank/c_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "d",
+    "words": "dog, duck, bed",
+    "color": "#3b82f6",
+    "approved": true,
+    "opts": [
+      {
+        "id": "D1",
+        "label": "Azure Ava /d/",
+        "file": "bank/d_1.mp3"
+      },
+      {
+        "id": "D2",
+        "label": "Azure Jenny /d/",
+        "file": "bank/d_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "e",
+    "words": "egg, elephant, bed",
+    "color": "#10b981",
+    "approved": true,
+    "opts": [
+      {
+        "id": "E1",
+        "label": "Azure Ava /\u025b/",
+        "file": "bank/e_1.mp3"
+      },
+      {
+        "id": "E2",
+        "label": "Azure Jenny /\u025b/",
+        "file": "bank/e_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "g",
+    "words": "goat, grapes, dog",
+    "color": "#8b5cf6",
+    "approved": true,
+    "opts": [
+      {
+        "id": "G1",
+        "label": "Azure Ava /g/",
+        "file": "bank/g_1.mp3"
+      },
+      {
+        "id": "G2",
+        "label": "Azure Jenny /g/",
+        "file": "bank/g_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "h",
+    "words": "hat, house, horse",
+    "color": "#f97316",
+    "approved": true,
+    "opts": [
+      {
+        "id": "H1",
+        "label": "Azure Ava /h/",
+        "file": "bank/h_1.mp3"
+      },
+      {
+        "id": "H2",
+        "label": "Azure Ava Soft",
+        "file": "bank/h_2.mp3"
       }
     ]
   },
@@ -72,136 +167,10 @@
     ]
   },
   {
-    "l": "b",
-    "words": "ball, bear, web",
-    "color": "#e8505b",
-    "approved": false,
-    "opts": [
-      {
-        "id": "B1",
-        "label": "Azure Jenny /b/",
-        "file": "bank/b_1.mp3"
-      },
-      {
-        "id": "B2",
-        "label": "Azure Ava /b/",
-        "file": "bank/b_2.mp3"
-      }
-    ]
-  },
-  {
-    "l": "c",
-    "words": "cat, cup, car",
-    "color": "#f59e0b",
-    "approved": false,
-    "opts": [
-      {
-        "id": "C1",
-        "label": "Azure Ava /k/",
-        "file": "bank/c_1.mp3"
-      },
-      {
-        "id": "C2",
-        "label": "Azure Jenny /k/",
-        "file": "bank/c_2.mp3"
-      }
-    ]
-  },
-  {
-    "l": "d",
-    "words": "dog, duck, bed",
-    "color": "#3b82f6",
-    "approved": false,
-    "opts": [
-      {
-        "id": "D1",
-        "label": "Azure Ava /d/",
-        "file": "bank/d_1.mp3"
-      },
-      {
-        "id": "D2",
-        "label": "Azure Jenny /d/",
-        "file": "bank/d_2.mp3"
-      }
-    ]
-  },
-  {
-    "l": "e",
-    "words": "egg, elephant, bed",
-    "color": "#10b981",
-    "approved": false,
-    "opts": [
-      {
-        "id": "E1",
-        "label": "Azure Ava /\u025b/",
-        "file": "bank/e_1.mp3"
-      },
-      {
-        "id": "E2",
-        "label": "Azure Jenny /\u025b/",
-        "file": "bank/e_2.mp3"
-      }
-    ]
-  },
-  {
-    "l": "f",
-    "words": "fish, frog, puff",
-    "color": "#ec4899",
-    "approved": false,
-    "opts": [
-      {
-        "id": "F1",
-        "label": "Azure Ava /f/",
-        "file": "bank/f_1.mp3"
-      },
-      {
-        "id": "F2",
-        "label": "Azure Ava Held /f/",
-        "file": "bank/f_2.mp3"
-      }
-    ]
-  },
-  {
-    "l": "g",
-    "words": "goat, grapes, dog",
-    "color": "#8b5cf6",
-    "approved": false,
-    "opts": [
-      {
-        "id": "G1",
-        "label": "Azure Ava /g/",
-        "file": "bank/g_1.mp3"
-      },
-      {
-        "id": "G2",
-        "label": "Azure Jenny /g/",
-        "file": "bank/g_2.mp3"
-      }
-    ]
-  },
-  {
-    "l": "h",
-    "words": "hat, house, horse",
-    "color": "#f97316",
-    "approved": false,
-    "opts": [
-      {
-        "id": "H1",
-        "label": "Azure Ava /h/",
-        "file": "bank/h_1.mp3"
-      },
-      {
-        "id": "H2",
-        "label": "Azure Ava Soft",
-        "file": "bank/h_2.mp3"
-      }
-    ]
-  },
-  {
     "l": "j",
     "words": "jam, jump, jellyfish",
     "color": "#14b8a6",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "J1",
@@ -219,7 +188,7 @@
     "l": "k",
     "words": "kite, king, duck",
     "color": "#eab308",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "K1",
@@ -237,7 +206,7 @@
     "l": "l",
     "words": "lion, leaf, ball",
     "color": "#22c55e",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "L1",
@@ -255,7 +224,7 @@
     "l": "m",
     "words": "moon, mouse, milk",
     "color": "#e8505b",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "M1",
@@ -273,7 +242,7 @@
     "l": "n",
     "words": "nest, nose, sun",
     "color": "#6366f1",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "N1",
@@ -291,7 +260,7 @@
     "l": "o",
     "words": "octopus, fox, dog",
     "color": "#f59e0b",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "O1",
@@ -309,7 +278,7 @@
     "l": "p",
     "words": "pig, pear, cup",
     "color": "#ec4899",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "P1",
@@ -325,13 +294,13 @@
   },
   {
     "l": "q",
-    "words": "queen, quilt, quack",
-    "color": "#8b5cf6",
-    "approved": false,
+    "words": "qu: queen, quilt, quail \u00b7 Ep. 17 teaches q+u combined /kw/ first",
+    "color": "#d946a8",
+    "approved": true,
     "opts": [
       {
         "id": "Q1",
-        "label": "Azure Ava /kw/",
+        "label": "Azure Ava /kw/ (qu combined)",
         "file": "bank/q_1.mp3"
       },
       {
@@ -345,7 +314,7 @@
     "l": "r",
     "words": "rabbit, rain, red",
     "color": "#ef4444",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "R1",
@@ -360,10 +329,46 @@
     ]
   },
   {
+    "l": "s",
+    "words": "sun, sock, bus",
+    "color": "#f29e4c",
+    "approved": true,
+    "opts": [
+      {
+        "id": "S1",
+        "label": "Bella Seamless /s/",
+        "file": "bank/s_1.mp3"
+      },
+      {
+        "id": "S2",
+        "label": "Azure Jenny /s/",
+        "file": "bank/s_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "t",
+    "words": "tent, tiger, boat",
+    "color": "#3d8eb9",
+    "approved": true,
+    "opts": [
+      {
+        "id": "T1",
+        "label": "Bella Crisp /t/",
+        "file": "bank/t_1.mp3"
+      },
+      {
+        "id": "T2",
+        "label": "Azure Jenny /t/",
+        "file": "bank/t_2.mp3"
+      }
+    ]
+  },
+  {
     "l": "u",
     "words": "umbrella, sun, cup",
     "color": "#0ea5e9",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "U1",
@@ -381,7 +386,7 @@
     "l": "v",
     "words": "van, violin, hive",
     "color": "#a855f7",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "V1",
@@ -399,7 +404,7 @@
     "l": "w",
     "words": "water, web, wolf",
     "color": "#3b82f6",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "W1",
@@ -417,7 +422,7 @@
     "l": "x",
     "words": "box, fox, six",
     "color": "#f97316",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "X1",
@@ -435,7 +440,7 @@
     "l": "y",
     "words": "yellow, yak, yes",
     "color": "#eab308",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "Y1",
@@ -453,7 +458,7 @@
     "l": "z",
     "words": "zebra, zoo, buzz",
     "color": "#10b981",
-    "approved": false,
+    "approved": true,
     "opts": [
       {
         "id": "Z1",

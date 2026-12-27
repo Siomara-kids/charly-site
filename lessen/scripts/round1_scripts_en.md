@@ -2,7 +2,7 @@
 > [!NOTE]
 > **Series Format:** 1 focused lowercase letter per episode (~4 min 30 s – 4 min 45 s, 1080p HD, 24 fps, -14.5 LUFS) in the **Charly Lost His Sheep** growing-flock story arc. Every episode follows the approved Episode 1 (`a`) rhythm: untouched English-dubbed theme song (28.15 s), meadow continuity welcome, 3× echo pure-sound practice, Beginning Words, **Quiz 1: Picture Pick** (3 rounds × 3.5 s `3–2–1` think countdown), Middle/End Words, **Quiz 2: Spot the Letter-Sheep** (2 rounds × 3.5 s countdown with lively waiting animations), **Charly-style matching-color felt-tip marker writing + air-tracing**, and the hopping-home rescue finale + real-life Charly snout outro.
 > [!IMPORTANT]
-> **Voice & Production Gate:** Narration by **Calm Bella** (`hpp4J3VqNfWAUOO0d1Us`, `eleven_multilingual_v2`, `speed=0.85`, `stability=0.78`, `similarity_boost=0.90`, `previous_text` lock) spliced cleanly with `[0.20 s]` air buffers around each pure phonics clip from `phonics_bank/ranked/{a..z}.mp3`. **Episodes 2–26 remain queued for audio recording & rendering until Siomara signs off on the remaining sounds (`b–z`) at https://charly.work/lessen/voices/ and approves these scripts.**
+> **Voice & Production Gate:** Narration by **Calm Bella** (`hpp4J3VqNfWAUOO0d1Us`, `eleven_multilingual_v2`, `speed=0.85`, `stability=0.78`, `similarity_boost=0.90`, `previous_text` lock) spliced cleanly with `[0.20 s]` air buffers around each pure phonics clip from `phonics_bank/ranked/{a..z}.mp3`. **25 of 26 English sounds (`a–e, g–z` #1 Picks) are approved; only `f` is pending final check at https://charly.work/lessen/voices/ before batch-producing Episodes 2–26.**
 ## Round 1 Overview & Production Readiness Matrix
 | Ep. | Letter | Pure Sound | Marker & Sheep Colour | Focus Words (Begin / Mid-End) | Missing Art / Shapes | Status |
 |---:|:---:|:---:|:---|:---|:---|:---|
@@ -22,7 +22,7 @@
 | **14** | **`n`** | `/n/` | Polder Blue (`#2c82c9`) | nest, nose, nuts · *sun, pan, pen* | None (100% ready) | Script Ready |
 | **15** | **`o`** | `/ɒ/` | Pumpkin Orange (`#d35400`) | octopus, otter, olive · *dog, frog, pot* | None (100% ready) | Script Ready |
 | **16** | **`p`** | `/p/` | Plum Purple (`#8e44ad`) | pen, penguin, pizza · *cup, ship, apple* | None (100% ready) | Script Ready |
-| **17** | **`q`** | `/kw/` | Royal Magenta (`#d946a8`) | queen, quilt, quail · *squirrel, aquarium, squid* | `quail`, `queen`, `quilt`, `squid`, `SHAPES.q` | Script Ready (Needs 5 new illustrations + lowercase q in SHAPES) |
+| **17** | **`q`** | `/kw/ (qu)` | Royal Magenta (`#d946a8`) | queen, quilt, quail · *squirrel, aquarium, squid* | `quail`, `queen`, `quilt`, `squid`, `SHAPES.q` | Script Ready (Needs 5 new illustrations + lowercase q in SHAPES) |
 | **18** | **`r`** | `/r/` | Rocket Red (`#e74c3c`) | rocket, rainbow, rabbit · *carrot, frog, bread* | None (100% ready) | Script Ready |
 | **19** | **`s`** | `/s/` | Sunny Orange (`#f29e4c`) | sun, sock, snail · *bus, mouse, nest* | None (100% ready) | Script Ready |
 | **20** | **`t`** | `/t/` | Tiger Orange (`#e67e22`) | tiger, tent, train · *cat, hat, boat* | None (100% ready) | Script Ready |
@@ -1442,9 +1442,9 @@
 
 ---
 
-## Episode 17: Letter `q` (`/kw/`) — Royal Magenta (`#d946a8`)
+## Episode 17: Letter `q` (`/kw/ (qu)`) — Royal Magenta (`#d946a8`)
 - **YouTube Title:** `Letters with Charly 🐾 Episode 17: Letter q | Rescue Our Q Sheep! (Calm Phonics, Ages 3–6)`
-- **Pure Sound Spec:** `/kw/` — crisp royal 'kw' blend (as in queen — q and u are best friends!) (`phonics_bank/ranked/q.mp3`)
+- **Pure Sound Spec:** `/kw/ (qu)` — combined 'qu' sound /kw/ (Q appears almost exclusively together with U — /kw/ is their combined sound!) (`phonics_bank/ranked/q.mp3`)
 - **Meadow Continuity (`prevSheep`):** 16 rescued (`m`, `n`, `o`, `p` visible by fence) + `?` mystery silhouette for `q` (Sixteen sheep safe! Sheep m, n, o, p wait curiously behind the fence beside the '?' silhouette for royal 'q'.)
 - **Visual Palette:** Uniform `0.290` `q` sheep & chunky Charly paw-print felt-tip marker in **Royal Magenta (`#d946a8`)**
 - **Word Art:** Begin/Main: **queen** (`w_queen.png` **[NEW ART]**), **quilt** (`w_quilt.png` **[NEW ART]**), **quail** (`w_quail.png` **[NEW ART]**) | Mid/Extra: **squirrel** (`w_eekhoorn.png`), **aquarium** (`w_aquarium.png`), **squid** (`w_squid.png` **[NEW ART]**)
@@ -1458,45 +1458,45 @@
 - **Charly Action:** `wave` on greeting → `think` when explaining the lost sheep.
 - **Narrator (Calm Bella):**
   > "Hi there. I am Charly, the sheepdog. Oh no, all my little sheep wandered off and got lost in the big meadow." *(0.30 s)*
-  > "Sixteen little sheep are home already! Today, let's rescue sheep number seventeen — the royal letter Q sheep! Fun secret: in words, Q almost always holds hands with its best friend U."
+  > "Sixteen little sheep are home already! Today, let's rescue sheep number seventeen — the royal letter Q sheep! And Q has a very important secret: in English words, the letter Q appears almost exclusively together with its best friend U!"
 
-### Scene 2 · 0:52 – 1:22 · Meet the Pure Sound `q` (Earns Star 1 ★)
-- **Visual:** Cream stage card (`Listen closely!`, Royal Magenta border). Left: giant school-font `q` inside pulsing acoustic sound-wave rings. Right: large `q` sheep grounded with contact shadow — hops and smiles (`baa`) when speaking `[SOUND: q]`, then tilts head, blinks, and perks ears during the 3 echo pauses! Orange pulsing pill `Say it with me! ● ○ ○`.
-- **Charly Action:** `listen` during every sound & kid repeat pause.
+### Scene 2 · 0:52 – 1:26 · Meet `q` + `u` → Combined Sound `qu` (`/kw/`) (Earns Star 1 ★)
+- **Visual:** Cream stage card (`Q + U = qu`, Royal Magenta border). Left: giant school-font `q` appears **first** on its own, then letter `u` slides warmly beside it (`q` + `u` → **`qu`**) inside pulsing acoustic sound-wave rings **before** the `/kw/` sound ever plays! Right: large `q` sheep grounded with contact shadow (with a small buddy `u` badge beside it when speaking the combined sound) — hops and smiles (`baa`) on `[SOUND: q]`, then tilts head, blinks, and perks ears during the 3 echo pauses! Orange pulsing pill `Say qu with me! ● ○ ○`.
+- **Charly Action:** `point` (while introducing the `q` + `u` rule) → `listen` during every sound & kid repeat pause.
 - **Narrator (Calm Bella):**
-  > "This is the letter Q. It usually sounds like this:" `[0.22s]` **`[SOUND: q]`** `[0.38s]` "Put a crisp little click and a quick round 'w' together in one smooth breath! Listen closely:" `[0.20s]` **`[SOUND: q]`**
-  > "Say it with me:" `[0.20s]` **`[SOUND: q]`** → **`[2.2 s KID ECHO PAUSE]`**
-  > "Now let's say it nice and softly." `[0.20s]` **`[SOUND: q]`** → **`[2.0 s KID ECHO PAUSE]`**
-  > "One more big, clear time, so our little letter-sheep can hear us." `[0.20s]` **`[SOUND: q]`** → **`[2.0 s KID ECHO PAUSE]`**
+  > "This is the letter Q. Before we hear its sound, here is something very important to know: in English words, the letter Q appears almost exclusively together with the letter U — like this: Q and U! And together, Q and U make one combined sound:" `[0.22s]` **`[SOUND: q]`** `[0.38s]` "Put a crisp little click and a quick round 'w' together in one smooth breath — that is the combined sound of Q and U! Listen closely:" `[0.20s]` **`[SOUND: q]`**
+  > "Say their combined sound with me:" `[0.20s]` **`[SOUND: q]`** → **`[2.2 s KID ECHO PAUSE]`**
+  > "Now let's say the combined Q-and-U sound nice and softly." `[0.20s]` **`[SOUND: q]`** → **`[2.0 s KID ECHO PAUSE]`**
+  > "One more big, clear time, so our little letter-Q sheep can hear us." `[0.20s]` **`[SOUND: q]`** → **`[2.0 s KID ECHO PAUSE]`**
 
 ### Scene 3 · 1:22 – 1:38 · Words at the Beginning (Star 1 ★)
-- **Visual:** Stage card (`At the beginning`). Top-left `q` badge. Three crisp 2×-supersampled polaroid cards pop in sequentially with non-overlapping Royal Magenta focus pills around `q`: `queen`, `quilt`, `quail`.
+- **Visual:** Stage card (`At the beginning`). Top-left `qu` badge. Three crisp 2×-supersampled polaroid cards pop in sequentially with non-overlapping Royal Magenta focus pills around `qu`: `queen`, `quilt`, `quail`.
 - **Charly Action:** `point`.
 - **Narrator (Calm Bella):**
-  > "What starts with" `[0.18s]` **`[SOUND: q]`** "?"
-  > *(Pop SFX, Card `queen`)* **`[SOUND: q]`** `[0.18s]` "...as in **queen**!" *(1.05 s settle)*
+  > "Which words start with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** "?"
+  > *(Pop SFX, Card `queen`)* **`[SOUND: q]`** `[0.18s]` "...as in **queen**! Look — Q and U right together!" *(1.05 s settle)*
   > *(Pop SFX, Card `quilt`)* **`[SOUND: q]`** `[0.18s]` "...as in **quilt**!" *(1.05 s settle)*
   > *(Pop SFX, Card `quail`)* **`[SOUND: q]`** `[0.18s]` "...as in **quail**!" *(1.05 s settle)*
 
 ### Scene 4 · 1:38 – 2:38 · Quiz 1: Picture Pick — 3 Interactive Rounds (Earns Star 2 ★ ★)
-- **Visual:** Blue quiz stage card (`Quiz 1: Which picture starts with q?`), round pill (`1/3`, `2/3`, `3/3`). Cards show **neutral un-highlighted words** during thinking so nothing gives the answer away! Orange pill `Point to the right picture!` + pulsing red `3 → 2 → 1` countdown circle (3.50 s with soft marimba ticks at 0.85 s, 1.75 s, 2.65 s). On reveal: green border + checkmark badge + highlighted `q` block on winner, non-winners dim softly, crisp confetti bursts inside the card!
+- **Visual:** Blue quiz stage card (`Quiz 1: Which picture starts with qu?`), round pill (`1/3`, `2/3`, `3/3`). Cards show **neutral un-highlighted words** during thinking so nothing gives the answer away! Orange pill `Point to the right picture!` + pulsing red `3 → 2 → 1` countdown circle (3.50 s with soft marimba ticks at 0.85 s, 1.75 s, 2.65 s). On reveal: green border + checkmark badge + highlighted `qu` block on winner, non-winners dim softly, crisp confetti bursts inside the card!
 - **Charly Action:** `point` (question) → `think` (3.5 s countdown) → `jump` (reveal celebration).
-- **Quiz Intro:** "Now it is time for our first game. Look closely at the pictures, and point to the one that starts with" `[0.18s]` **`[SOUND: q]`**.
+- **Quiz Intro:** "Now it is time for our first game. Look closely at the pictures, and point to the one that starts with our combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`**.
 - **Round 1/3** (**queen** ✓ vs cat):
-  > "Which picture starts with" `[0.18s]` **`[SOUND: q]`** `[0.32s]` "Is it queen, or cat? Take a moment and point." → **`[3.5 s THINK COUNTDOWN: 3 · 2 · 1]`**
-  > *(Fanfare + Confetti)* "Yes, queen starts with" `[0.18s]` **`[SOUND: q]`** "! Quite wonderful! A sparkling crown."
+  > "Which picture starts with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** `[0.32s]` "Is it queen, or cat? Take a moment and point." → **`[3.5 s THINK COUNTDOWN: 3 · 2 · 1]`**
+  > *(Fanfare + Confetti)* "Yes, queen starts with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** "! Quite wonderful! A sparkling crown."
 - **Round 2/3** (ball vs **quilt** ✓):
-  > "Let's try another one. Which picture starts with" `[0.18s]` **`[SOUND: q]`** `[0.32s]` "Is it ball, or quilt? Point to the right picture." → **`[3.5 s THINK COUNTDOWN: 3 · 2 · 1]`**
-  > *(Fanfare + Confetti)* "Yes, quilt starts with" `[0.18s]` **`[SOUND: q]`** "! Quick thinking! Soft and patchwork cosy."
+  > "Let's try another one. Which picture starts with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** `[0.32s]` "Is it ball, or quilt? Point to the right picture." → **`[3.5 s THINK COUNTDOWN: 3 · 2 · 1]`**
+  > *(Fanfare + Confetti)* "Yes, quilt starts with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** "! Quick thinking! Soft and patchwork cosy."
 - **Round 3/3** (fish vs **quail** ✓ vs hat):
-  > "Now for a tricky one with three pictures. Which picture starts with" `[0.18s]` **`[SOUND: q]`** `[0.32s]` "Is it fish, quail, or hat? Listen carefully." → **`[3.5 s THINK COUNTDOWN: 3 · 2 · 1]`**
-  > *(Fanfare + Confetti)* "Yes, quail starts with" `[0.18s]` **`[SOUND: q]`** "! Hooray! Quite brilliant — all three right!"
+  > "Now for a tricky one with three pictures. Which picture starts with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** `[0.32s]` "Is it fish, quail, or hat? Listen carefully." → **`[3.5 s THINK COUNTDOWN: 3 · 2 · 1]`**
+  > *(Fanfare + Confetti)* "Yes, quail starts with the combined Q-and-U sound" `[0.18s]` **`[SOUND: q]`** "! Hooray! Quite brilliant — all three right!"
 
 ### Scene 5 · 2:38 – 3:02 · Words in the Middle & End (Earns Star 3 ★ ★ ★)
-- **Visual:** Blue-accent stage card (`In the middle`). Three new polaroid cards flip in sequentially with `q` highlighted inside its crisp focus pill: `squirrel`, `aquarium`, `squid`.
+- **Visual:** Blue-accent stage card (`In the middle`). Three new polaroid cards flip in sequentially with `qu` highlighted inside its crisp focus pill: `squirrel`, `aquarium`, `squid`.
 - **Charly Action:** `point`.
 - **Narrator (Calm Bella):**
-  > "Listen closely — you can also hear that special sound hiding right inside these words!" `[0.18s]` **`[SOUND: q]`**.
+  > "Listen closely — you can also spot Q and U together and hear their combined sound hiding right inside these words!" `[0.18s]` **`[SOUND: q]`**.
   > *(Pop SFX, Card `squirrel`)* "In the word **squirrel**, you hear" `[0.18s]` **`[SOUND: q]`** `[0.18s]` "right in the middle!" *(1.05 s)*
   > *(Pop SFX, Card `aquarium`)* "In the word **aquarium**, you hear" `[0.18s]` **`[SOUND: q]`** `[0.18s]` "in the middle too!" *(1.05 s)*
   > *(Pop SFX, Card `squid`)* "In the word **squid**, you hear" `[0.18s]` **`[SOUND: q]`** `[0.18s]` "right in the middle!" *(1.05 s)*
@@ -1520,12 +1520,13 @@
   > **Stroke 1/2:** *(marker glides in & touches down on Start Dot 1)* "First, draw a neat round circle." *(sparkle chime on stroke finish)*
   > **Stroke 2/2:** *(parabolic pen-lift arc onto Start Dot 2)* "Now pull a long straight stick down on the right below the line, with a tiny flick at the bottom!" *(sparkle chime on stroke finish)*
   > **Pass 2 (Air-Trace):** "Now lift your finger and trace the letter Q in the air with me!" *(2.75 s calm full marker repeat + soft golden completion halo)*
+  > **Q+U Reminder:** "And remember — whenever you write Q in a word, its best friend U almost always comes right after it!"
 
 ### Scene 8 · 4:08 – 4:44 · Rescue Finale (5/5 Stars) & Real-Charly Outro
 - **Visual:** Full sunny meadow (`Call our q sheep home!` → `Hooray! Our q sheep is home!`). All 5 stars shine gold! During the 2.25 s call-out pause, the `?` silhouette pulses; on arrival, our `q` sheep hops joyfully in from the right in three parabolic bounds, lands squarely in the grass beside the growing flock with golden spotlight & sky confetti, and every rescued sheep hops and smiles (`baa`)! Crossfades (`0.60 s`) into the real-life Charly snout endscreen (`See you next time!` + `charly.work`, clean space for YouTube Subscribe / Next Episode cards).
 - **Charly Action:** `wave` → `listen` (call pause) → `cheer` (reunion celebration!).
 - **Narrator (Calm Bella):**
-  > "We earned all five stars! Let's call our letter Q sheep home together. Say the sound nice and clear:" `[0.22s]` **`[SOUND: q]`** → **`[2.25 s KID CALL-OUT PAUSE]`**
+  > "We earned all five stars! Let's call our letter Q sheep home together. Say the combined Q-and-U sound nice and clear:" `[0.22s]` **`[SOUND: q]`** → **`[2.25 s KID CALL-OUT PAUSE]`**
   > *(Whoosh + Fanfare + Sheep Hops Home!)* "Hooray, you did it! Look, our letter Q sheep heard you and came hopping right back to the meadow. Seventeen happy sheep in our polder! Next time, let's bring home the rolling letter R sheep together. Thank you so much for learning with me."
 
 ---
