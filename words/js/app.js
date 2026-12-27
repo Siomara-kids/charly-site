@@ -537,12 +537,18 @@ const Sound = (() => {
     },
   };
 
+  const rawBytesCache = new Map();
+  function fetchBytes(url) {
+    if (!rawBytesCache.has(url)) {
+      rawBytesCache.set(url, fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+    }
+    return rawBytesCache.get(url);
+  }
   function loadBuffer(url) {
     if (!ctx) return Promise.resolve(null);
     if (packCache.has(url)) return packCache.get(url);
-    const p = fetch(url)
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
-      .then((ab) => (ab && ctx ? ctx.decodeAudioData(ab) : null))
+    const p = fetchBytes(url)
+      .then((ab) => (ab && ctx ? ctx.decodeAudioData(ab.slice(0)) : null))
       .catch(() => null);
     packCache.set(url, p);
     packOrder.push(url);
@@ -620,9 +626,9 @@ const Sound = (() => {
   }
 
   function preload(refs) {
-    if (!ctx || !refs) return;
+    if (!refs) return;
     const urls = new Set(refs.filter(Boolean).map((r) => r.split('#')[0]));
-    urls.forEach((u) => loadBuffer(u));
+    urls.forEach((u) => { fetchBytes(u); if (ctx) loadBuffer(u); });
   }
 
   function setMusicVol(v) {
@@ -1294,6 +1300,8 @@ const Workbook = (() => {
     const btnNext = el('button.wb-action.primary', { html: I18N.t('next') });
     onTap(btnNext, () => { Sound.fx.tap(); launchSet(nextSet); });
     const card = el('div.done-card', {},
+      el('div.done-glow', { 'aria-hidden': 'true' }),
+      el('div.done-banner', {}, I18N.t('done')),
       starRow,
       el('div.done-actions', {}, btnAgain, btnNext)
     );
@@ -1624,6 +1632,15 @@ function CatchScene(root, set) {
   rightPage.appendChild(topRight);
 
   const arena = el('div.catch-arena');
+  const meadowSvg = `<svg viewBox="0 0 540 96" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 44 Q135 20 270 38 T540 34 L540 96 L0 96 Z" fill="#a8d18d" opacity="0.72"/>
+    <path d="M0 62 Q150 42 310 58 T540 50 L540 96 L0 96 Z" fill="#82b869" opacity="0.88"/>
+    <circle cx="56" cy="64" r="5" fill="#fffdf5"/><circle cx="56" cy="64" r="2.2" fill="#f5c638"/>
+    <circle cx="148" cy="74" r="4.5" fill="#ffe169"/>
+    <circle cx="386" cy="68" r="5" fill="#fffdf5"/><circle cx="386" cy="68" r="2.2" fill="#f5c638"/>
+    <circle cx="474" cy="76" r="4.5" fill="#f7b2c4"/>
+  </svg>`;
+  arena.appendChild(el('div.catch-meadow', { html: meadowSvg, 'aria-hidden': 'true' }));
   rightPage.appendChild(arena);
 
   const BASKET_SVG = `<svg class="catcher-basket-svg" viewBox="0 0 160 72" aria-hidden="true">
@@ -1860,9 +1877,10 @@ function PopScene(root, set) {
   const heartsRow = Settings.get('challengeMode') ? Workbook.makeHearts(hearts) : null;
   if (heartsRow) leftPage.appendChild(heartsRow);
 
-  // Left page: washi-taped flashcard (word visible, picture hidden until solved!)
+  // Left page: washi-taped flashcard (word visible, charming golden '?' mystery badge until solved!)
   const revealImg = el('img', { decoding: 'async', draggable: 'false' });
-  const revealBox = el('div.read-reveal', {}, revealImg);
+  const mysteryBadge = el('div.read-mystery', { 'aria-hidden': 'true' }, '?');
+  const revealBox = el('div.read-reveal', {}, mysteryBadge, revealImg);
   const wordBig = el('div.read-word-big');
   const flashcard = el('div.read-flashcard', {}, revealBox, wordBig);
   leftPage.appendChild(flashcard);
@@ -1880,7 +1898,17 @@ function PopScene(root, set) {
   rightPage.appendChild(topRight);
 
   const arena = el('div.bubble-arena');
-  rightPage.appendChild(arena);
+  // Subtle rising ambient mini-bubbles so the right page feels alive
+  const ambient = el('div.bubble-ambient', { 'aria-hidden': 'true' });
+  for (let i = 0; i < 6; i++) {
+    const mb = el('span.mini-bub');
+    mb.style.left = (10 + i * 16) + '%';
+    mb.style.width = mb.style.height = (18 + (i % 3) * 10) + 'px';
+    mb.style.animationDuration = (6.5 + (i % 3) * 1.8) + 's';
+    mb.style.animationDelay = (-i * 1.3) + 's';
+    ambient.appendChild(mb);
+  }
+  rightPage.append(ambient, arena);
 
   let bubbles = [];
   let t0 = performance.now();
@@ -2042,6 +2070,10 @@ function TrainScene(root, set) {
   const topRight = el('div.wb-top-right');
   rightPage.appendChild(topRight);
 
+  // Illustrated countryside train-station sky & hills backdrop spanning the upper spread
+  const backdrop = el('div.train-backdrop', { 'aria-hidden': 'true' });
+  book.insertBefore(backdrop, leftPage);
+
   // Train overlay spanning both pages across the spiral spine!
   const spread = el('div.train-spread');
   const track = el('div.train-track');
@@ -2056,16 +2088,23 @@ function TrainScene(root, set) {
   bubble = Workbook.makeBubble(book, { x: 244, y: 566, w: 320 });
   bubble.el.style.zIndex = '12';
 
-  const ENGINE_SVG = `<svg class="train-engine" viewBox="0 0 180 144" aria-hidden="true">
-    <rect x="24" y="22" width="24" height="36" rx="4" fill="#3c2a1d"/>
-    <rect x="18" y="16" width="36" height="12" rx="4" fill="#d94e34" stroke="#3c2a1d" stroke-width="3"/>
-    <rect x="18" y="54" width="96" height="58" rx="14" fill="#f26d7d" stroke="#3c2a1d" stroke-width="4"/>
-    <rect x="102" y="32" width="60" height="80" rx="10" fill="#4aa3e8" stroke="#3c2a1d" stroke-width="4"/>
-    <rect x="114" y="46" width="36" height="30" rx="6" fill="#d7f3ff" stroke="#3c2a1d" stroke-width="3"/>
-    <polygon points="4,112 24,84 24,112" fill="#ffd24c" stroke="#3c2a1d" stroke-width="3.5"/>
-    <circle cx="46" cy="118" r="18" fill="#ffd24c" stroke="#3c2a1d" stroke-width="4"/>
-    <circle cx="92" cy="118" r="18" fill="#ffd24c" stroke="#3c2a1d" stroke-width="4"/>
-    <circle cx="138" cy="118" r="20" fill="#d94e34" stroke="#3c2a1d" stroke-width="4"/>
+  const ENGINE_SVG = `<svg class="train-engine" viewBox="0 0 184 146" aria-hidden="true">
+    <rect x="24" y="20" width="24" height="38" rx="4" fill="#4c331f"/>
+    <rect x="17" y="14" width="38" height="12" rx="5" fill="#d95240" stroke="#4c331f" stroke-width="3.5"/>
+    <circle cx="72" cy="48" r="10" fill="#ffd44f" stroke="#4c331f" stroke-width="3"/>
+    <rect x="18" y="54" width="96" height="58" rx="14" fill="#e66473" stroke="#4c331f" stroke-width="4"/>
+    <rect x="22" y="64" width="88" height="10" rx="5" fill="#f79aa5" opacity="0.55"/>
+    <rect x="102" y="30" width="64" height="82" rx="11" fill="#4f9cd9" stroke="#4c331f" stroke-width="4"/>
+    <rect x="96" y="24" width="76" height="12" rx="5" fill="#d95240" stroke="#4c331f" stroke-width="3.5"/>
+    <rect x="114" y="44" width="40" height="32" rx="7" fill="#dff5ff" stroke="#4c331f" stroke-width="3"/>
+    <circle cx="14" cy="70" r="8" fill="#ffe878" stroke="#4c331f" stroke-width="3"/>
+    <polygon points="4,112 24,84 24,112" fill="#ffd24c" stroke="#4c331f" stroke-width="3.5"/>
+    <circle cx="46" cy="118" r="18" fill="#ffd24c" stroke="#4c331f" stroke-width="4"/>
+    <circle cx="46" cy="118" r="6" fill="#d95240"/>
+    <circle cx="92" cy="118" r="18" fill="#ffd24c" stroke="#4c331f" stroke-width="4"/>
+    <circle cx="92" cy="118" r="6" fill="#d95240"/>
+    <circle cx="138" cy="118" r="21" fill="#d95240" stroke="#4c331f" stroke-width="4"/>
+    <circle cx="138" cy="118" r="7" fill="#ffd24c"/>
   </svg>`;
 
   let wagonEls = [];
@@ -2157,6 +2196,7 @@ function TrainScene(root, set) {
         if (roundIdx + 1 < items.length) startRound(roundIdx + 1);
         else {
           spread.remove();
+          backdrop.remove();
           charly.root.style.zIndex = '4';
           Workbook.showSetComplete(leftPage, rightPage, set, { stars: hearts >= 4 ? 3 : hearts >= 2 ? 2 : 1 });
         }
@@ -2289,6 +2329,11 @@ function SearchScene(root, set) {
   }
 
   const matrix = buildGrid();
+  const dirHint = el('div.ws-dir-pill', {
+    html: '<span>→</span><span>↓</span>',
+    'aria-hidden': 'true',
+  });
+  rightPage.appendChild(dirHint);
   const gridWrap = el('div.ws-grid-wrap');
   const gridEl = el('div.ws-grid', { style: { gridTemplateColumns: `repeat(${N}, 68px)` } });
   const cellEls = [];
@@ -2418,10 +2463,14 @@ function RhymeScene(root, set) {
   });
   const { leftPage, rightPage } = shell;
 
-  // Left page: 3 rhyme-pair collection slots + 2D Charly + Listen
+  // Left page: 3 rhyme-pair collection slots with subtle pair silhouettes so kids see how pairs fit
   const collected = el('div.rhyme-collected');
   const slotEls = pairs.map(() => {
-    const s = el('div.rhyme-slot');
+    const s = el('div.rhyme-slot', {},
+      el('div.rhyme-ghost', { 'aria-hidden': 'true' },
+        el('span.rg-box'), el('span.rg-heart', {}, '♥'), el('span.rg-box')
+      )
+    );
     collected.appendChild(s);
     return s;
   });
@@ -2491,6 +2540,7 @@ function RhymeScene(root, set) {
       a.el.classList.add('matched');
       b.el.classList.add('matched');
       const slot = slotEls[matchedCount];
+      slot.innerHTML = '';
       slot.classList.add('filled');
       slot.append(
         el('div.rhyme-mini', {}, WordPic.imgEl(a.word), el('span', {}, a.word)),
