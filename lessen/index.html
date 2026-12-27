@@ -16,6 +16,9 @@
   .grid-2 { max-width:1360px; margin:0 auto 28px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:start; }
   @media (max-width:1040px) { .grid-2 { grid-template-columns:1fr; max-width:760px; } }
   .ep-card { background:var(--card); border:3px solid var(--border); border-radius:22px; padding:20px; box-shadow:0 12px 30px rgba(36,25,17,.08); }
+  .ep-card.cinema { border-color: #d97706; background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%); box-shadow: 0 18px 44px rgba(140, 78, 16, .14); max-width: 1360px; margin: 0 auto 28px; }
+  .pill.gold { background: #fef3c7; color: #92400e; }
+  .beat-strip { margin-top: 14px; border-radius: 14px; width: 100%; display: block; border: 2px solid var(--border); }
   .ep-card.nl { border-color:var(--red); }
   .ep-card.en { border-color:var(--blue); }
   .ep-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
@@ -55,13 +58,47 @@
 </head>
 <body>
 <header>
-  <span class="kicker">Charly Learning Series · 1-Letter Alphabetical Rescue Format (Ep. 1: Letter a)</span>
-  <h1>Letters met Charly (NL) &amp; Letters with Charly (EN)</h1>
+  <span class="kicker">NEW · Holistic Animated TV-Show Pilot (Episode 1: Letter a)</span>
+  <h1>Letters with Charly — Cinema Episode 1 Pilot</h1>
   <p class="sub">
-    Now rebuilt in alphabetical order with <b>one focused letter per episode</b>, the full <b>Charly Lost His Sheep</b> rescue arc (each episode brings one more sheep back to the meadow!), two interactive quizzes with a <b>3.5-second think countdown</b> before every reveal, guided air-tracing with Charly's colored felt-tip marker, lively waiting sheep, and spinning Dutch windmill blades!
+    Completely reimagined from the ground up as a <b>true hand-painted animated TV episode</b> at full <em>Charly op Avontuur</em> videoclip caliber — featuring <b>16 brand-new Meta Muse 2 cinema clips</b>, <b>Real-Life Charly</b> walking across the screen and celebrating with real <b>Flip &amp; Folly</b>, all <b>6 words animated with Charly in action</b>, living painted meadow backdrops, rustic oak meadow easel writing with smooth camera push-in zoom, and golden fairy-sparkle transitions.
   </p>
-  <p style="margin:12px 0 0;"><a class="btn blue" href="scripts/">📖 Read All 49 Round 1 Scripts (EN Ep. 1–26 &amp; NL Afl. 1–23)</a></p>
+  <p style="margin:12px 0 0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+    <a class="btn blue" href="scripts/">📖 All 49 Round 1 Scripts (EN &amp; NL)</a>
+    <a class="btn outline" href="voices/">🎧 All 26 Approved English Letter Sounds (A–Z)</a>
+  </p>
 </header>
+
+<!-- HERO FEATURE: NEW HOLISTIC CINEMA TV-SHOW PILOT -->
+<article class="ep-card cinema">
+  <div class="ep-head">
+    <h2>🎬 NEW · Episode 1: Letter a — Holistic Animated TV-Show Pilot (English)</h2>
+    <span class="pill gold">4 min 44 s · 16 Meta Muse 2 Clips · Real-Life Charly + Flip &amp; Folly · Zero Game UI</span>
+  </div>
+  <video controls playsinline preload="metadata" poster="thumb_en_ep01_a_cinema.jpg" src="Letters_with_Charly_Ep01_a_cinema.mp4"></video>
+  <div class="thumb-row">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="btn" style="background:#d97706;" href="Letters_with_Charly_Ep01_a_cinema.mp4" download="Letters_with_Charly_Ep01_a_cinema.mp4">⬇ Web Preview MP4 (720p)</a>
+      <a class="btn outline" href="thumb_en_ep01_a_cinema.jpg" download="Letters_with_Charly_Ep01_a_cinema_thumbnail.jpg">🖼 Cinema Thumbnail JPG</a>
+    </div>
+    <img class="thumb-preview" src="thumb_en_ep01_a_cinema.jpg" alt="Cinema Episode 1 Letter a Thumbnail">
+  </div>
+  <details style="margin-top:14px;">
+    <summary style="cursor:pointer;font-weight:800;font-size:14px;color:#92400e;">🎞 View 16-Beat Cinema Storyboard Overview (Zero Game Screenshots)</summary>
+    <img class="beat-strip" src="qa_cinema_ep01_16grid.jpg" alt="16-beat cinema overview of Episode 1">
+  </details>
+  <div class="kit">
+    <h3>📋 What Changed Holistically (TV Episode vs Previous Game-Style Cut Below)</h3>
+    <p style="margin:0;font-size:13.5px;color:var(--muted);line-height:1.6;">
+      <b>1. Real-Life Charly Magic Beats:</b> Real-life Charly walks cheerfully across the sunlit Dutch meadow path with golden fairy sparkles in Scene 1, celebrates Quiz 1 with real Flip &amp; Folly, and returns after the sheep reunion.<br>
+      <b>2. Flip &amp; Folly Actively Helping:</b> Investigating the open pasture gate, chasing the orchard apple, hosting &amp; cheering during Quiz 1 &amp; Quiz 2, and cheering by the fence during the <code>a</code>-sheep forehead-nuzzle reunion.<br>
+      <b>3. All 6 Words Animated Full-Screen:</b> <code>apple</code> (orchard bow), <code>ant</code> (daisy macro), <code>astronaut</code> (twilight cardboard rocket), <code>cat</code> (farmyard fence), <code>hat</code> (lavender path + butterfly), and <code>lamp</code> (cozy cottage nook).<br>
+      <b>4. Holistic Easel Drawing &amp; Storybook UI:</b> Charly introduces a rustic wooden meadow easel, camera zooms smoothly onto cold-press watercolor paper with sepia-dashed ruling lines over a living moving polder backdrop, and every static PNG Charly sticker is replaced by a live 24fps circular animated Charly cameo.
+    </p>
+  </div>
+</article>
+
+<h2 style="max-width:1360px;margin:10px auto 14px;font-size:19px;color:var(--muted);">📼 Previous Game-Style Pilot Cuts (For Direct Before/After Comparison)</h2>
 
 <section class="theme-bar" aria-label="Theme Song A/B Comparison">
   <div class="theme-box">
