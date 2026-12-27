@@ -1146,10 +1146,9 @@ const Workbook = (() => {
     helpHandler = onHelp;
     root.innerHTML = '';
 
-    const rings = Array.from({ length: 12 }, () => '<div class="spiral-ring"><span class="hole hole-l"></span><span class="wire"></span><span class="hole hole-r"></span></div>').join('');
-
     const leftPage = el('div.wb-page.wb-left');
-    const spine = el('div.wb-spine', { html: rings, 'aria-hidden': 'true' });
+    // Painted brass rings are already part of book_open_bg.webp; keep spacer gutter clean
+    const spine = el('div.wb-spine', { 'aria-hidden': 'true' });
     const rightPage = el('div.wb-page.wb-right.paper-' + rightPaper);
     const ribbon = el('div.wb-ribbon', { 'aria-hidden': 'true' });
     const book = el('div.wb-book.page-open', {}, leftPage, spine, rightPage);
@@ -1454,8 +1453,8 @@ function BuildScene(root, set) {
   listenWrap.appendChild(listenBtn);
   leftPage.appendChild(listenWrap);
 
-  const charly = new Charly(leftPage, { x: 18, y: 540, w: 230, pose: 'sit', quietTap: true });
-  bubble = Workbook.makeBubble(leftPage, { x: 236, y: 530, w: 296 });
+  const charly = new Charly(leftPage, { x: 10, y: 526, w: 214, pose: 'sit', quietTap: true });
+  bubble = Workbook.makeBubble(leftPage, { x: 218, y: 518, w: 276 });
 
   // Right page: progress dots + sound-block slots + chunky tappable wooden/crayon tiles
   const topRight = el('div.wb-top-right');
@@ -1618,8 +1617,8 @@ function CatchScene(root, set) {
   listenWrap.appendChild(listenBtn);
   leftPage.appendChild(listenWrap);
 
-  const charly = new Charly(leftPage, { x: 18, y: 540, w: 224, pose: 'sit', quietTap: true });
-  bubble = Workbook.makeBubble(leftPage, { x: 232, y: 530, w: 300 });
+  const charly = new Charly(leftPage, { x: 10, y: 526, w: 210, pose: 'sit', quietTap: true });
+  bubble = Workbook.makeBubble(leftPage, { x: 214, y: 518, w: 280 });
 
   const topRight = el('div.wb-top-right');
   rightPage.appendChild(topRight);
@@ -1627,9 +1626,16 @@ function CatchScene(root, set) {
   const arena = el('div.catch-arena');
   rightPage.appendChild(arena);
 
+  const BASKET_SVG = `<svg class="catcher-basket-svg" viewBox="0 0 160 72" aria-hidden="true">
+    <path d="M12 18 Q80 6 148 18 L136 56 Q80 68 24 56 Z" fill="#c78b4a" stroke="#4c331f" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M22 34 Q80 42 138 34 M26 48 Q80 56 134 48" fill="none" stroke="#8f5a24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M46 16 L42 58 M80 14 L80 62 M114 16 L118 58" fill="none" stroke="#8f5a24" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="80" cy="17" rx="68" ry="10" fill="#804c1d" stroke="#4c331f" stroke-width="4"/>
+    <ellipse cx="80" cy="17" rx="56" ry="5" fill="#593310"/>
+  </svg>`;
   const lambImg = el('img.catcher-lamb', { src: 'img/sheep_body.webp', alt: '', decoding: 'async', draggable: 'false' });
   const catcher = el('div.catcher', {},
-    el('div.catcher-basket'),
+    el('div.catcher-basket-wrap', { html: BASKET_SVG }),
     lambImg
   );
   arena.appendChild(catcher);
@@ -1866,8 +1872,8 @@ function PopScene(root, set) {
   listenWrap.appendChild(listenBtn);
   leftPage.appendChild(listenWrap);
 
-  const charly = new Charly(leftPage, { x: 18, y: 540, w: 230, pose: 'sit', quietTap: true });
-  bubble = Workbook.makeBubble(leftPage, { x: 236, y: 530, w: 296 });
+  const charly = new Charly(leftPage, { x: 10, y: 526, w: 214, pose: 'sit', quietTap: true });
+  bubble = Workbook.makeBubble(leftPage, { x: 218, y: 518, w: 276 });
 
   // Right page: progress dots + gently bobbing bubbles
   const topRight = el('div.wb-top-right');
@@ -2224,8 +2230,8 @@ function SearchScene(root, set) {
   listenWrap.appendChild(listenBtn);
   leftPage.appendChild(listenWrap);
 
-  const charly = new Charly(leftPage, { x: 18, y: 540, w: 230, pose: 'sit', quietTap: true });
-  bubble = Workbook.makeBubble(leftPage, { x: 236, y: 530, w: 296 });
+  const charly = new Charly(leftPage, { x: 10, y: 526, w: 214, pose: 'sit', quietTap: true });
+  bubble = Workbook.makeBubble(leftPage, { x: 218, y: 518, w: 276 });
   bubble.speakIntro(introId, charly);
 
   // Right page: progress dots + 6×6 grid
@@ -2284,7 +2290,7 @@ function SearchScene(root, set) {
 
   const matrix = buildGrid();
   const gridWrap = el('div.ws-grid-wrap');
-  const gridEl = el('div.ws-grid', { style: { gridTemplateColumns: `repeat(${N}, 74px)` } });
+  const gridEl = el('div.ws-grid', { style: { gridTemplateColumns: `repeat(${N}, 68px)` } });
   const cellEls = [];
 
   for (let r = 0; r < N; r++) {
@@ -2429,8 +2435,8 @@ function RhymeScene(root, set) {
   listenWrap.appendChild(listenBtn);
   leftPage.appendChild(listenWrap);
 
-  const charly = new Charly(leftPage, { x: 18, y: 540, w: 230, pose: 'sit', quietTap: true });
-  bubble = Workbook.makeBubble(leftPage, { x: 236, y: 530, w: 296 });
+  const charly = new Charly(leftPage, { x: 10, y: 526, w: 214, pose: 'sit', quietTap: true });
+  bubble = Workbook.makeBubble(leftPage, { x: 218, y: 518, w: 276 });
   bubble.speakIntro(introId, charly);
 
   // Right page: progress dots + 6 starry cards (2×3)
