@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Charly English Phonics — Fix Letter F &amp; Complete A–Z Sound Bank</title>
+<title>Charly English Phonics — All 26 A–Z Letter Sounds Locked &amp; Approved</title>
 <style>
   :root {
     --bg: #faf6ee;
@@ -153,53 +153,48 @@
 </head>
 <body>
 <header>
-  <span class="kicker">25 / 26 Approved · Final Check on Fixed Letter F</span>
-  <h1>Verify Fixed Letter <code>f</code> + Complete A–Z Phonics Bank</h1>
+  <span class="kicker">26 / 26 Locked &amp; Approved ✓ · Voice: Calm Bella (0.85) + A–Z Bank</span>
+  <h1>All 26 English Letter Sounds (A–Z) — Locked &amp; Approved</h1>
   <p class="sub">
-    Both previous <code>f</code> clips were derived from a broken Ava spit-click — replaced below with <strong>3 ear-audited, pure labiodental <code>/f/</code> candidates</strong> (zero spit/click, zero <code>atempo</code>, zero loop distortion). All other <strong>25 letters (<code>#1 Pick</code>)</strong> are locked &amp; approved!
+    Every single letter sound from <strong>A to Z</strong> is now locked and approved (including the natural <strong>Game Studio <code>/f/</code></strong> locked as <code>F1</code>). Ready for Round 1 English episode production!
   </p>
   <div class="nav-pills">
     <a class="nav-pill" href="../">← Back to Episode 1 Videos</a>
-    <a class="nav-pill pink" href="../scripts/#ep-en-17">📜 View Updated Ep. 17 (q + u → qu /kw/) Script →</a>
+    <a class="nav-pill pink" href="../scripts/">📜 Open Round 1 Production Scripts (EN &amp; NL) →</a>
   </div>
 </header>
 
-<h2 class="sec-title">🔧 Verify Re-Recorded Letter <code>f</code> (1 of 26 Remaining)</h2>
-<section class="focus-wrap" id="reviewGrid"></section>
-
 <section class="quick-bar">
   <div>
-    <h2>▶ Updated End-to-End Check: All 26 #1 Picks (A → Z, with New F1)</h2>
-    <p>Listen straight through all 26 leftmost recommended sounds in ~28 seconds (now featuring the clean new <strong>F1</strong> right between E and G).</p>
+    <h2>▶ Complete Approved A → Z Strip (All 26 Locked #1 Picks)</h2>
+    <p>Listen straight through all 26 locked letter sounds in ~28 seconds (with approved <strong>Game Studio <code>/f/</code></strong> in place).</p>
   </div>
-  <audio controls preload="metadata" src="bank/all_26_ranked1.mp3?v=6"></audio>
+  <audio controls preload="metadata" src="bank/all_26_ranked1.mp3?v=7"></audio>
 </section>
 
-<h2 class="sec-title">✅ Approved — 25 of 26 English Letter Sounds (#1 Pick Locked)</h2>
+<h2 class="sec-title">✅ All 26 English Letter Sounds — Locked &amp; Approved (A → Z)</h2>
 <section class="grid" id="approvedGrid"></section>
 
 <script>
-const V = '6';
+const V = '7';
 fetch('bank/bank_manifest.json?v=' + V)
   .then(r => r.json())
   .then(rows => {
     const app = document.getElementById('approvedGrid');
-    const rev = document.getElementById('reviewGrid');
     for (const row of rows) {
       const card = document.createElement('article');
-      card.className = 'l-card ' + (row.approved ? 'ok' : 'focus');
-      const colsClass = row.opts.length >= 3 ? 'opts cols3' : 'opts';
+      card.className = 'l-card ok';
       const optsHtml = row.opts.map((o, i) => `
         <div class="opt ${i === 0 ? 'rec' : ''}">
           <div class="opt-head">
             <span>${o.id} · ${o.label}</span>
-            ${i === 0 ? '<span class="pill green">#1 Pick</span>' : '<span class="pill">Alt</span>'}
+            ${i === 0 ? '<span class="pill green">Locked #1</span>' : '<span class="pill">Alt</span>'}
           </div>
           <audio controls preload="none" src="${o.file}?v=${V}"></audio>
         </div>
       `).join('');
       const extraNote = row.l === 'q'
-        ? `<a class="note-link" href="../scripts/#ep-en-17">📜 Ep. 17 script updated: explicitly teaches q + u (qu) combined /kw/ sound first →</a>`
+        ? `<a class="note-link" href="../scripts/#ep-en-17">📜 Ep. 17 script: explicitly teaches q + u (qu) combined /kw/ sound first →</a>`
         : '';
       card.innerHTML = `
         <div class="l-head">
@@ -210,12 +205,12 @@ fetch('bank/bank_manifest.json?v=' + V)
               <small>${row.words}</small>
             </div>
           </div>
-          ${row.approved ? '<span class="pill green">Approved ✓</span>' : '<span class="pill pink">Verify New F</span>'}
+          <span class="pill green">Approved ✓</span>
         </div>
-        <div class="${colsClass}">${optsHtml}</div>
+        <div class="opts">${optsHtml}</div>
         ${extraNote}
       `;
-      (row.approved ? app : rev).appendChild(card);
+      app.appendChild(card);
     }
   });
 </script>

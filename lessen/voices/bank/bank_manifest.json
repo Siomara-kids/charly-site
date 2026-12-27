@@ -1,28 +1,5 @@
 [
   {
-    "l": "f",
-    "words": "fish, frog, fox \u00b7 Pure labiodental /f/ (re-recorded \u2014 zero spit/click!)",
-    "color": "#ec4899",
-    "approved": false,
-    "opts": [
-      {
-        "id": "F1",
-        "label": "Azure Jenny Pure /f/ (510ms natural)",
-        "file": "bank/f_1.mp3"
-      },
-      {
-        "id": "F2",
-        "label": "Azure Ava Warm /f/ (from 'Off')",
-        "file": "bank/f_2.mp3"
-      },
-      {
-        "id": "F3",
-        "label": "Game Studio /f/ (490ms natural)",
-        "file": "bank/f_3.mp3"
-      }
-    ]
-  },
-  {
     "l": "a",
     "words": "apple, ant, cat",
     "color": "#e3a21a",
@@ -109,6 +86,24 @@
         "id": "E2",
         "label": "Azure Jenny /\u025b/",
         "file": "bank/e_2.mp3"
+      }
+    ]
+  },
+  {
+    "l": "f",
+    "words": "fish, frog, fox",
+    "color": "#ec4899",
+    "approved": true,
+    "opts": [
+      {
+        "id": "F1",
+        "label": "Game Studio /f/ (490ms natural)",
+        "file": "bank/f_1.mp3"
+      },
+      {
+        "id": "F2",
+        "label": "Game Studio /f/ (600ms alt)",
+        "file": "bank/f_2.mp3"
       }
     ]
   },
