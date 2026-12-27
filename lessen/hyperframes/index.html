@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Letters with Charly — Ep 1 (a) HyperFrames Prototype</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8f1dc;
+      color: #452b1c;
+      padding: 16px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #fffdf5;
+      border: 3px solid #452b1c;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 6px 0 rgba(69, 43, 28, 0.18);
+    }
+    h1 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+    p.sub {
+      font-size: 0.9rem;
+      color: #6e543d;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    video {
+      width: 100%;
+      border-radius: 14px;
+      border: 3px solid #452b1c;
+      background: #000;
+      display: block;
+    }
+    .jumps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button {
+      appearance: none;
+      background: #97764b;
+      color: #fff8e6;
+      border: 2.5px solid #452b1c;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+    .direct {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #734c28;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Episode 1 (a) — HyperFrames Prototype</h1>
+    <p class="sub">41.5s mobile preview (720p, 6.6 MB) · Smooth cel-shaded boards, live Charly cameos, Bella + pure phonics, and SVG stroke-by-stroke writing.</p>
+    <video id="vid" controls playsinline preload="metadata" src="ep01_a_hyperframes_mobile.mp4"></video>
+    <div class="jumps">
+      <button onclick="jump(0)">1. Meet Sound 'a' (0:00)</button>
+      <button onclick="jump(11.5)">2. Word: apple (0:11)</button>
+      <button onclick="jump(16.0)">3. Quiz 1 Board (0:16)</button>
+      <button onclick="jump(28.5)">4. Easel SVG Write (0:28)</button>
+    </div>
+    <a class="direct" href="ep01_a_hyperframes_mobile.mp4">Direct MP4 link ↗</a>
+  </div>
+  <script>
+    function jump(t) {
+      const v = document.getElementById('vid');
+      v.currentTime = t;
+      v.play();
+    }
+  </script>
+</body>
+</html>
