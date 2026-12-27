@@ -7,25 +7,10 @@ html, body {
   color: #46301d; background: #9bc48c;
 }
 
-/* Calm, non-intrusive matte tabletop tones per chapter (zero distracting stripes, 60 fps pure CSS) */
+/* One consistent, calm matte tabletop across the whole workbook (never jarring color jumps!) */
 #desk {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0;
-  transition: background 0.35s ease;
-}
-body.theme-polder #desk {
   background: radial-gradient(ellipse at 50% 45%, #efe7d8 0%, #ded3be 100%);
-}
-body.theme-berry #desk {
-  background: radial-gradient(ellipse at 50% 45%, #f5e6ea 0%, #e4cfd6 100%);
-}
-body.theme-sky #desk {
-  background: radial-gradient(ellipse at 50% 45%, #e3f0f7 0%, #c9dfec 100%);
-}
-body.theme-sunny #desk {
-  background: radial-gradient(ellipse at 50% 45%, #f5edd9 0%, #e5d8b8 100%);
-}
-body.theme-night #desk {
-  background: radial-gradient(ellipse at 50% 45%, #6a598f 0%, #4c3d6e 100%);
 }
 
 #stage {
@@ -78,12 +63,12 @@ body.theme-sky .wb-book    { background: #d16e4b; }
 body.theme-sunny .wb-book  { background: #4e87c7; }
 body.theme-night .wb-book  { background: #7c5cb8; }
 
-/* Woven ribbon bookmark peeking out from the bottom of the book */
+/* Woven ribbon bookmark peeking out from BEHIND the open book spine */
 .wb-ribbon {
-  position: absolute; bottom: -14px; left: 562px; width: 34px; height: 42px;
-  background: #e25757; border: 3px solid #4c331f; border-top: none;
-  border-radius: 0 0 6px 6px; z-index: 3; pointer-events: none;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.18);
+  position: absolute; bottom: -16px; left: 575px; width: 34px; height: 48px;
+  background: #d95252; border: 3px solid #4c331f; border-top: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  z-index: 0; pointer-events: none;
 }
 
 .wb-page {
@@ -620,56 +605,37 @@ body.theme-night .spiral-ring .wire { border-top-color: #c8a8fa; border-left-col
 .rhyme-card.matched { border-color: #3f9c54; opacity: 0.45; pointer-events: none; }
 .rhyme-card.wrong { animation: wobble 0.34s ease; border-color: #cf4a5c; }
 
-/* ---------------------------------------------------------------- Hand-Drawn Storybook Cover */
+/* ---------------------------------------------------------------- Illustrated Hardcover Storybook Cover */
+.cover-wrap {
+  position: absolute; top: 20px; left: 86px; width: 1108px; height: 846px;
+}
 .cover-book {
-  position: absolute; top: 24px; left: 96px; width: 1088px; height: 852px;
-  border-radius: 26px 30px 30px 26px;
-  background:
-    radial-gradient(circle at 76% 24%, rgba(255, 245, 195, 0.16) 0, transparent 48%),
-    linear-gradient(145deg, #5da856 0%, #448c44 100%);
-  border: 5px solid #4c331f;
-  box-shadow: 0 22px 44px rgba(48, 32, 16, 0.36), 0 8px 0 #3a2617;
-  padding: 40px 56px 40px 104px;
+  position: relative; width: 100%; height: 100%; z-index: 2;
+  border-radius: 14px 24px 24px 14px;
+  background: #6c8a66 url(img/cover_bg.webp) center / cover no-repeat;
+  border: 4px solid #4c331f;
+  box-shadow: 0 22px 44px rgba(48, 32, 16, 0.34), 0 8px 0 #3a2617;
+  padding: 102px 56px 26px 96px;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
 }
-.cover-spine {
-  position: absolute; top: 0; bottom: 0; left: 0; width: 68px;
-  background: #e6d5b3;
-  border-right: 4px solid #4c331f;
-  border-radius: 20px 0 0 20px;
-  box-shadow: inset -6px 0 12px rgba(76, 51, 31, 0.16);
-}
-.cover-spine::after {
-  content: ''; position: absolute; top: 18px; bottom: 18px; right: 12px; width: 0;
-  border-right: 3px dashed #9e7f55;
-}
+/* Ribbon sits BEHIND .cover-book (z-index: 1) so it visibly emerges from inside the book pages! */
 .cover-ribbon {
-  position: absolute; bottom: -18px; right: 136px; width: 40px; height: 52px;
-  background: #e25757; border: 3.5px solid #4c331f; border-top: none;
-  border-radius: 0 0 8px 8px;
-}
-.cover-corner {
-  position: absolute; width: 42px; height: 42px;
-  background: linear-gradient(135deg, #f5cf64 0%, #d49c24 100%);
-  border: 3.5px solid #4c331f; pointer-events: none;
-}
-.cover-corner.tr { top: -4px; right: -4px; border-radius: 0 28px 0 18px; }
-.cover-corner.br { bottom: -4px; right: -4px; border-radius: 18px 0 28px 0; }
-.cover-sun {
-  position: absolute; top: 32px; right: 56px; width: 112px; height: 112px;
-  object-fit: contain; pointer-events: none;
+  position: absolute; bottom: -26px; right: 164px; width: 40px; height: 54px;
+  background: #d95252; border: 3.5px solid #4c331f; border-top: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  z-index: 1; pointer-events: none;
 }
 .cover-stars {
-  position: absolute; top: 34px; left: 96px;
+  position: absolute; top: 28px; right: 34px;
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 6px 18px 6px 12px;
-  background: #fffdf7; border: 3px solid #4c331f; border-radius: 999px;
-  font-size: 26px; font-weight: 800; color: #46301d;
+  padding: 5px 16px 5px 11px;
+  background: rgba(255, 253, 245, 0.94); border: 3px solid #4c331f; border-radius: 999px;
+  font-size: 24px; font-weight: 800; color: #46301d;
   box-shadow: 0 4px 0 rgba(76, 51, 31, 0.22);
 }
-.cover-stars svg { width: 28px; height: 28px; }
+.cover-stars svg { width: 26px; height: 26px; }
 .cover-lamb {
-  position: absolute; left: 774px; top: 470px; width: 168px; height: 150px;
+  position: absolute; left: 684px; top: 472px; width: 164px; height: 144px;
   cursor: pointer; z-index: 6;
 }
 .cover-lamb-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
@@ -684,38 +650,55 @@ body.theme-night .spiral-ring .wire { border-top-color: #c8a8fa; border-left-col
 }
 .cover-label {
   position: relative;
-  background: #fbf5e6;
-  border-radius: 26px 22px 28px 20px / 22px 26px 20px 28px;
-  padding: 22px 54px;
-  border: 4px solid #4c331f;
-  box-shadow: 0 8px 0 rgba(76, 51, 31, 0.22);
+  background: rgba(253, 248, 234, 0.94);
+  border-radius: 24px 20px 26px 18px / 20px 24px 18px 26px;
+  padding: 16px 46px;
+  border: 3.5px solid #4c331f;
+  box-shadow: 0 7px 0 rgba(76, 51, 31, 0.22);
   text-align: center;
 }
 .cover-title {
-  font-size: 64px; font-weight: 800; color: #365e32; line-height: 1.08; margin: 0;
+  font-size: 56px; font-weight: 800; color: #365e32; line-height: 1.06; margin: 0;
 }
 .cover-sub {
-  font-size: 26px; font-weight: 700; color: #bd7c1a; margin: 4px 0 0 0;
+  font-size: 23px; font-weight: 700; color: #bd7c1a; margin: 2px 0 0 0;
 }
+/* Hidden until Charly is actually speaking so kids never stare at silent unread text */
 .cover-bubble {
-  position: absolute; left: 500px; top: 296px; width: 420px;
+  position: absolute; left: 646px; top: 288px; width: 380px;
   background: #fffdf7; border: 3.5px solid #4c331f;
   border-radius: 26px 22px 24px 20px / 22px 26px 20px 24px;
-  padding: 18px 22px;
-  font-size: 22px; font-weight: 700; line-height: 1.35; color: #46301d;
+  padding: 16px 20px;
+  font-size: 21px; font-weight: 700; line-height: 1.35; color: #46301d;
   box-shadow: 0 7px 0 rgba(76, 51, 31, 0.22);
-  cursor: pointer; z-index: 6;
+  pointer-events: none; z-index: 7;
+  opacity: 0; transform: scale(0.92) translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
+.cover-bubble.show { opacity: 1; transform: scale(1) translateY(0); }
 .cover-bubble::before {
-  content: ''; position: absolute; left: -16px; top: 52px;
+  content: ''; position: absolute; left: -16px; top: 46px;
   border-top: 11px solid transparent; border-bottom: 11px solid transparent;
   border-right: 16px solid #4c331f;
 }
 .cover-bubble::after {
-  content: ''; position: absolute; left: -11px; top: 55px;
+  content: ''; position: absolute; left: -11px; top: 49px;
   border-top: 8px solid transparent; border-bottom: 8px solid transparent;
   border-right: 12px solid #fffdf7;
 }
+.cover-actions {
+  display: flex; align-items: center; gap: 20px;
+}
+.cover-listen {
+  width: 82px; height: 82px; border-radius: 50%;
+  border: 4px solid #4c331f;
+  background: #fffdf7;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 7px 0 #4c331f; cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.cover-listen .ico { width: 38px; height: 38px; display: inline-flex; }
+.cover-listen.pressed { transform: translateY(3px); box-shadow: 0 4px 0 #4c331f; }
 
 .cover-play {
   display: inline-flex; align-items: center; gap: 16px;

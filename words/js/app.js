@@ -565,8 +565,11 @@ const Sound = (() => {
       dur = parts[1] || 0;
       gain = parts[2] || 1;
     }
-    return loadBuffer(url).then((buf) => {
+    return loadBuffer(url).then(async (buf) => {
       if (!buf || asleep || STIL || Settings.get('muted')) return;
+      if (ctx.state === 'suspended') {
+        try { await ctx.resume(); } catch (e) {}
+      }
       return new Promise((resolve) => {
         const src = ctx.createBufferSource();
         src.buffer = buf;
@@ -1149,7 +1152,7 @@ const Workbook = (() => {
     const spine = el('div.wb-spine', { html: rings, 'aria-hidden': 'true' });
     const rightPage = el('div.wb-page.wb-right.paper-' + rightPaper);
     const ribbon = el('div.wb-ribbon', { 'aria-hidden': 'true' });
-    const book = el('div.wb-book.page-open', {}, leftPage, spine, rightPage, ribbon);
+    const book = el('div.wb-book.page-open', {}, leftPage, spine, rightPage);
 
     // Subtle hand-drawn watercolor chapter header pill + per-theme storybook corner sticker
     if (chapterTitle) {
@@ -1188,7 +1191,7 @@ const Workbook = (() => {
       makeTab('tab-parent', ICON.gear, I18N.t('tabs.parent'), () => Overlays.openParent())
     );
 
-    const wrap = el('div.wb-wrap', {}, book, tabs);
+    const wrap = el('div.wb-wrap', {}, ribbon, book, tabs);
     root.appendChild(wrap);
     return { wrap, book, leftPage, rightPage, setHelp: (fn) => { helpHandler = fn; } };
   }
@@ -1307,39 +1310,44 @@ const Workbook = (() => {
 
 
 /* --- js/scene_cover.js --- */
-/* Woorden met Charly — Hand-drawn Storybook Workbook Cover with Charly, Lamb Buddy & Smiling Sun. */
+/* Woorden met Charly — Illustrated Hardcover Storybook Cover (clean, uncluttered, narrated on tap/Start). */
 'use strict';
 
 function CoverScene(root) {
   Workbook.setTheme('polder');
   root.innerHTML = '';
 
-  const cover = el('div.cover-book');
-  const stitchSpine = el('div.cover-spine', { 'aria-hidden': 'true' });
+  const wrap = el('div.cover-wrap');
+  // Ribbon bookmark sits BEHIND the hardcover so it visibly emerges from inside the book pages!
   const ribbon = el('div.cover-ribbon', { 'aria-hidden': 'true' });
-  const cornerTR = el('div.cover-corner.tr', { 'aria-hidden': 'true' });
-  const cornerBR = el('div.cover-corner.br', { 'aria-hidden': 'true' });
-  const sun = el('img.cover-sun', { src: 'img/bg_sun_face.webp', alt: '', decoding: 'async', draggable: 'false' });
+  const cover = el('div.cover-book');
 
   const label = el('div.cover-label', {},
     el('h1.cover-title', {}, I18N.t('title')),
     el('p.cover-sub', {}, I18N.t('subtitle'))
   );
 
-  // Total stars badge if the child has already earned stars
   const totalStars = Progress.totalStars();
   const starBadge = totalStars > 0
     ? el('div.cover-stars', { html: `${ICON.star}<span>${totalStars}</span>` })
     : null;
 
-  // Warm speech bubble on cover so kids immediately feel welcomed by Charly
-  const bubble = el('div.cover-bubble', {},
-    (typeof INTRO_TEXTS === 'object' && INTRO_TEXTS.cover_welcome)
+  // Speech bubble only appears WHILE Charly is actively speaking (never silent unread text!)
+  const bubble = el('div.cover-bubble');
+  let hideTimer = 0;
+  async function speakWelcome() {
+    clearTimeout(hideTimer);
+    const txt = (typeof INTRO_TEXTS === 'object' && INTRO_TEXTS.cover_welcome)
       ? INTRO_TEXTS.cover_welcome
-      : 'Woef! Hoi! Ik ben Charly! Tik maar op Start!'
-  );
+      : 'Woef! Hoi! Ik ben Charly! Tik maar op Start!';
+    bubble.textContent = txt;
+    bubble.classList.add('show');
+    charly.pose('wave');
+    await Voice.sayIntro('cover_welcome');
+    hideTimer = setTimeout(() => bubble.classList.remove('show'), 1200);
+  }
 
-  // Interactive lamb buddy from Letters met Charly (tap to baa & bounce!)
+  // Interactive lamb buddy grazing on the right meadow (tap to baa & bounce!)
   const lambImg = el('img.cover-lamb-img', { src: 'img/sheep_body.webp', alt: 'Schaapje', decoding: 'async', draggable: 'false' });
   const lamb = el('div.cover-lamb', {}, lambImg);
   onTap(lamb, () => {
@@ -1347,7 +1355,7 @@ function CoverScene(root) {
     lambImg.src = 'img/sheep_baa.webp';
     replayClass(lamb, 'hop');
     const note = el('div.lamb-note', {}, '♪');
-    pos(note, 860, 496, 36, 36);
+    pos(note, 760, 444, 36, 36);
     cover.appendChild(note);
     note.animate([
       { transform: 'translateY(0) scale(0.6)', opacity: 1 },
@@ -1356,38 +1364,47 @@ function CoverScene(root) {
     setTimeout(() => { if (lambImg.isConnected) lambImg.src = 'img/sheep_body.webp'; }, 620);
   });
 
+  // Listen button + Start button at bottom of cover
+  const listenBtn = el('button.cover-listen', {
+    html: `<span class="ico">${ICON.speaker}</span>`,
+    'aria-label': I18N.t('listen'),
+  });
+  onTap(listenBtn, () => { Sound.fx.tap(); speakWelcome(); });
+
   const playBtn = el('button.cover-play', {
     html: `${ICON.play}<span>${I18N.t('play')}</span>`,
     'aria-label': I18N.t('play'),
   });
   onTap(playBtn, () => {
+    Sound.init();
+    Voice.unlock();
     Sound.fx.goed();
     Sound.stopIntro();
     Voice.hush();
-    const lastId = Progress.lastSet();
-    const startSet = (lastId && Progress.starsOf(lastId) > 0) ? DATA_WORDS.byId(lastId) : DATA_WORDS.SETS[0];
-    Workbook.launchSet(startSet);
+    const firstUnfinished = DATA_WORDS.SETS.find((s) => Progress.starsOf(s.id) === 0);
+    Workbook.launchSet(firstUnfinished || DATA_WORDS.SETS[0]);
   });
 
-  const greet = () => {
-    charly.pose('wave');
-    Voice.sayIntro('cover_welcome');
-  };
-  onTap(bubble, greet);
+  const actionRow = el('div.cover-actions', {}, listenBtn, playBtn);
 
-  cover.append(stitchSpine, ribbon, cornerTR, cornerBR, sun, label, bubble, lamb, playBtn);
+  cover.append(label, bubble, lamb, actionRow);
   if (starBadge) cover.appendChild(starBadge);
-  root.appendChild(cover);
+  wrap.append(ribbon, cover);
+  root.appendChild(wrap);
 
-  // 2D painted Charly on the cover (never CSS-wiggled!)
-  const charly = new Charly(cover, { x: 186, y: 274, w: 300, pose: 'wave', quietTap: true });
-  onTap(charly.root, greet);
+  // 2D painted Charly grounded on the painted meadow (never CSS-wiggled!)
+  const charly = new Charly(cover, { x: 356, y: 318, w: 285, pose: 'wave', quietTap: true });
+  onTap(charly.root, speakWelcome);
 
   CharlySheets.preload();
   WordPic.preload(DATA_WORDS.SETS[0].items.map((x) => x.id));
+  if (typeof VOICE_INTROS === 'object' && VOICE_INTROS.cover_welcome) {
+    Sound.preload([VOICE_INTROS.cover_welcome]);
+  }
 
   return {
     leave() {
+      clearTimeout(hideTimer);
       Sound.stopIntro();
       charly.destroy();
     },
