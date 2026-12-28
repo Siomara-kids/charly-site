@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Letters with Charly — Full Episode 1 (a)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8f1dc;
+      color: #452b1c;
+      padding: 16px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #fffdf5;
+      border: 3px solid #452b1c;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 6px 0 rgba(69, 43, 28, 0.18);
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 6px; }
+    p.sub { font-size: 0.9rem; color: #6e543d; margin-bottom: 14px; line-height: 1.4; }
+    video {
+      width: 100%;
+      border-radius: 14px;
+      border: 3px solid #452b1c;
+      background: #000;
+      display: block;
+    }
+    .jumps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button {
+      appearance: none;
+      background: #97764b;
+      color: #fff8e6;
+      border: 2.5px solid #452b1c;
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+    .direct {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #734c28;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Letters with Charly — Full Episode 1 (Letter a)</h1>
+    <p class="sub">Full 4m 44s episode (720p mobile preview) · Untouched EN theme intro + HyperFrames cel-shaded lesson (all 6 words, Quiz 1 &amp; 2, SVG writing + air-trace, reunion finale) + Real-Life Charly snout outro.</p>
+    <video id="vid" controls playsinline preload="metadata" src="ep01_a_full_mobile.mp4"></video>
+    <div class="jumps">
+      <button onclick="jump(0)">0. Theme Song (0:00)</button>
+      <button onclick="jump(28)">1. Story Opener (0:28)</button>
+      <button onclick="jump(53)">2. Meet Sound 'a' (0:53)</button>
+      <button onclick="jump(83)">3. Begin Words (1:23)</button>
+      <button onclick="jump(97)">4. Quiz 1 · 3 Rounds (1:37)</button>
+      <button onclick="jump(159)">5. Middle Words (2:39)</button>
+      <button onclick="jump(184)">6. Quiz 2 · Sheep (3:04)</button>
+      <button onclick="jump(227)">7. Write 'a' + Trace (3:47)</button>
+      <button onclick="jump(247)">8. Reunion Finale (4:07)</button>
+      <button onclick="jump(277)">9. Snout Outro (4:37)</button>
+    </div>
+    <a class="direct" href="ep01_a_full_mobile.mp4">Direct MP4 link ↗</a>
+  </div>
+  <script>
+    function jump(t) {
+      const v = document.getElementById('vid');
+      v.currentTime = t;
+      v.play();
+    }
+  </script>
+</body>
+</html>
