@@ -1324,7 +1324,7 @@ function CoverScene(root) {
   Workbook.setTheme('polder');
   root.innerHTML = '';
 
-  const wrap = el('div.cover-wrap');
+  const wrap = el('div.cover-wrap.cover-loading');
   // Ribbon bookmark sits BEHIND the hardcover so it visibly emerges from inside the book pages!
   const ribbon = el('div.cover-ribbon', { 'aria-hidden': 'true' });
   const cover = el('div.cover-book');
@@ -1382,12 +1382,15 @@ function CoverScene(root) {
     html: `${ICON.play}<span>${I18N.t('play')}</span>`,
     'aria-label': I18N.t('play'),
   });
-  onTap(playBtn, () => {
+  onTap(playBtn, async () => {
     Sound.init();
     Voice.unlock();
     Sound.fx.goed();
     Sound.stopIntro();
     Voice.hush();
+    // Smooth book-opening zoom transition before entering Chapter 1
+    wrap.classList.add('cover-opening');
+    await wait(reducedMotion() ? 10 : 280);
     const firstUnfinished = DATA_WORDS.SETS.find((s) => Progress.starsOf(s.id) === 0);
     Workbook.launchSet(firstUnfinished || DATA_WORDS.SETS[0]);
   });
@@ -1403,6 +1406,36 @@ function CoverScene(root) {
   const charly = new Charly(cover, { x: 356, y: 318, w: 285, pose: 'wave', quietTap: true });
   onTap(charly.root, speakWelcome);
 
+  // Decode key cover visuals BEFORE revealing so Charly & the lamb NEVER float in empty space,
+  // then trigger the smooth cinematic camera push-in toward the book!
+  const decodeImg = (src) => new Promise((res) => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = src;
+    if (im.decode) im.decode().then(res, res);
+    else { im.onload = res; im.onerror = res; }
+  });
+  let revealed = false;
+  const reveal = () => {
+    if (revealed || !wrap.isConnected) return;
+    revealed = true;
+    const desk = document.getElementById('desk');
+    if (desk) { desk.classList.remove('desk-zoom'); requestAnimationFrame(() => desk.classList.add('desk-zoom')); }
+    wrap.classList.remove('cover-loading');
+    wrap.classList.add('cover-enter');
+  };
+  Promise.race([
+    Promise.all([
+      decodeImg('img/desk_bg.webp'),
+      decodeImg('img/cover_bg.webp'),
+      decodeImg('img/sheep_body.webp'),
+      decodeImg(CHARLY_ANIM.neutral),
+    ]),
+    wait(950),
+  ]).then(reveal);
+
+  // Warm-cache the open book spread, Charly sit cels, Chapter 1 pics & voice pack in the background
+  decodeImg('img/book_open_bg.webp?v=2');
   CharlySheets.preload();
   WordPic.preload(DATA_WORDS.SETS[0].items.map((x) => x.id));
   if (typeof VOICE_INTROS === 'object' && VOICE_INTROS.cover_welcome) {

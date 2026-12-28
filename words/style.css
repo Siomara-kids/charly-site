@@ -11,6 +11,14 @@ html, body {
 #desk {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0;
   background: #d8bd94 url(img/desk_bg.webp) center / cover no-repeat;
+  will-change: transform;
+}
+#desk.desk-zoom {
+  animation: deskApproach 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes deskApproach {
+  0%   { transform: scale(1.07); }
+  100% { transform: scale(1); }
 }
 
 #stage {
@@ -33,11 +41,11 @@ html, body {
   overflow: hidden;
 }
 .wb-book.page-open {
-  animation: bookOpen 0.28s cubic-bezier(.22,1.1,.36,1);
+  animation: bookOpen 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes bookOpen {
-  0% { transform: scale(0.985); opacity: 0.85; }
-  100% { transform: scale(1); opacity: 1; }
+  0%   { transform: scale(0.93) translateY(14px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
 }
 .wb-chapter-pill {
   position: absolute; top: 14px; left: 20px; z-index: 6;
@@ -649,6 +657,26 @@ body.theme-night .wb-book { background-color: #5c8759; }
 /* ---------------------------------------------------------------- Illustrated Hardcover Storybook Cover */
 .cover-wrap {
   position: absolute; top: 20px; left: 86px; width: 1108px; height: 846px;
+  will-change: transform, opacity;
+}
+/* Hidden until desk + cover art + Charly + lamb are decoded (zero floating-in-space pop-in!) */
+.cover-wrap.cover-loading {
+  opacity: 0;
+  transform: scale(0.84) translateY(28px);
+}
+/* Cinematic smooth camera push-in toward the storybook on the wooden table */
+.cover-wrap.cover-enter {
+  animation: coverApproach 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes coverApproach {
+  0%   { opacity: 0; transform: scale(0.84) translateY(28px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+/* Smooth zoom-into-pages transition when tapping Start */
+.cover-wrap.cover-opening {
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.26s ease;
+  transform: scale(1.06);
+  opacity: 0;
 }
 .cover-book {
   position: relative; width: 100%; height: 100%; z-index: 2;
