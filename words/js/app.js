@@ -2625,7 +2625,7 @@ const Overlays = (() => {
       const list = el('div.chapter-list');
       DATA_WORDS.SETS.forEach((set, idx) => {
         const thumb = el('img.ch-thumb', {
-          src: `img/thumb_${set.game}.webp`,
+          src: `img/thumb_${set.id}.webp`,
           alt: set.title,
           decoding: 'async',
           draggable: 'false',
