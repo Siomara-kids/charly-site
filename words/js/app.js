@@ -2622,21 +2622,27 @@ const Overlays = (() => {
 
   function openChapters() {
     openModal(I18N.t('tabs.chapters'), (modal) => {
-      const grid = el('div.game-grid');
-      DATA_WORDS.SETS.forEach((set) => {
-        const tile = el('button.game-tile', {},
-          el('div.gt-ico', {}, set.icon),
-          el('div.gt-name', {}, set.title),
-          starStrip(Progress.starsOf(set.id))
+      const list = el('div.chapter-list');
+      DATA_WORDS.SETS.forEach((set, idx) => {
+        const thumb = el('img.ch-thumb', {
+          src: `img/thumb_${set.game}.webp`,
+          alt: set.title,
+          decoding: 'async',
+          draggable: 'false',
+        });
+        const info = el('div.ch-info', {},
+          el('div.ch-kicker', {}, `${idx + 1}. ${I18N.t('games.' + set.game)}`),
+          el('div.ch-name', {}, set.title)
         );
-        onTap(tile, () => {
+        const row = el('button.chapter-row', {}, thumb, info, starStrip(Progress.starsOf(set.id)));
+        onTap(row, () => {
           Sound.fx.tap();
           close();
           Workbook.launchSet(set);
         });
-        grid.appendChild(tile);
+        list.appendChild(row);
       });
-      modal.appendChild(grid);
+      modal.appendChild(list);
     });
   }
 
