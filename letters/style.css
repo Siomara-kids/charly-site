@@ -1,0 +1,571 @@
+/* Letters met Charly */
+:root {
+  --ink: #3b2a1e;
+  --ink-soft: #6d5a4a;
+  --cream: #fffaf0;
+  --card: #ffffff;
+  --red: #e8505b;
+  --green: #4caf50;
+  --green-dark: #2e7d32;
+  --sky1: #7cc8f0;
+  --sky2: #d8f1ff;
+  --grass1: #a5dc6e;
+  --grass2: #74c24a;
+  --gold: #ffc93c;
+  --shadow: 0 10px 0 rgba(59, 42, 30, 0.12), 0 18px 30px rgba(59, 42, 30, 0.18);
+  --font-title: 'Baloo 2', 'Arial Rounded MT Bold', 'Avenir Next', system-ui, sans-serif;
+  --font-letter: 'Andika', 'Avenir Next', system-ui, sans-serif;
+}
+/* The game is a picture book: it looks the same in dark mode on purpose. */
+:root[data-theme="dark"], :root:not([data-theme="light"]) { color-scheme: light; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--sky2);
+  font-family: var(--font-title); color: var(--ink);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: none; overscroll-behavior: none;
+}
+img { -webkit-user-drag: none; user-select: none; pointer-events: none; }
+
+/* ---------- scenery (full-bleed, locked vertically to the scaled stage so Charly and the sheep never drift off the fence) */
+#scenery {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    #4ba5e7 0%,
+    #5db3ee var(--sc-top, 12%),
+    #5db3ee 50%,
+    #88a833 50%,
+    #88a833 var(--sc-bot, 88%),
+    #719127 100%
+  );
+  contain: strict;
+}
+#scenery .scenery-frame { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); }
+/* Soft edge feathering on tall / non-16:9 screens so the polder sky & meadow melt invisibly into the extended sky/grass. */
+#scenery.letterboxed .scenery-frame::before,
+#scenery.letterboxed .scenery-frame::after {
+  content: ''; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 2;
+}
+#scenery.letterboxed .scenery-frame::before {
+  top: -1px; height: 46px;
+  background: linear-gradient(to bottom, #5db3ee 0%, rgba(93, 179, 238, 0.55) 42%, rgba(93, 179, 238, 0) 100%);
+}
+#scenery.letterboxed .scenery-frame::after {
+  bottom: -1px; height: 56px;
+  background: linear-gradient(to top, #88a833 0%, rgba(136, 168, 51, 0.62) 42%, rgba(136, 168, 51, 0) 100%);
+}
+#scenery .scenery-bg {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+  object-fit: cover; object-position: 50% 100%; display: block;
+  transform: translateZ(0); pointer-events: none;
+}
+#scenery .scenery-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 3; overflow: hidden; pointer-events: none; }
+.sc-cloud { position: absolute; left: 0; width: 12.5%; height: auto; will-change: transform; animation: driftCloud linear infinite; }
+@keyframes driftCloud { from { transform: translate3d(-20vw, 0, 0); } to { transform: translate3d(115vw, 0, 0); } }
+.sc-windmill { position: absolute; left: 32.031%; top: 45.556%; width: 9.25%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.sc-windmill .sc-windmill-img, .sc-windmill svg { width: 100%; height: 100%; display: block; will-change: transform; animation: spin 28s linear infinite; }
+.sc-sun { position: absolute; left: 86.875%; top: calc(13.333% + var(--sc-crop-top, 0px)); width: 18.25%; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.sc-sun-glow {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgba(255,244,184,.82) 0%, rgba(255,226,122,.34) 46%, rgba(255,226,122,0) 100%);
+  opacity: .92; transition: transform .5s ease, opacity .5s ease; will-change: transform, opacity;
+}
+.sc-sun-rays { position: absolute; top: 9%; right: 9%; bottom: 9%; left: 9%; width: 82%; height: 82%; display: block; will-change: transform; animation: spin 40s linear infinite; }
+.sc-sun-face { position: absolute; left: 28%; top: 28%; width: 44%; height: 44%; object-fit: contain; will-change: transform; animation: sunNod 7s ease-in-out infinite; }
+@keyframes sunNod { 0%,100% { transform: rotate(-2deg) scale(1); } 50% { transform: rotate(2.5deg) scale(1.03); } }
+#scenery.sun-celebrate .sc-sun-glow { transform: scale(1.22); opacity: 1; }
+#scenery.sun-celebrate .sc-sun-rays { animation-duration: 9s; }
+#scenery.sun-celebrate .sc-sun-face { animation: sunBeamFace 1.6s ease-in-out; }
+@keyframes sunBeamFace { 0%,100% { transform: scale(1); } 35% { transform: scale(1.14) rotate(6deg); } 70% { transform: scale(1.06) rotate(-4deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.scenery-ambient { transition: opacity .6s ease; }
+body.in-lesson .scenery-ambient { opacity: 0; }
+
+/* ---------- stage: a fixed 1280×900 design, scaled to fit */
+#stage { position: fixed; left: 50%; top: 50%; width: 1280px; height: 900px; transform-origin: 0 0; }
+.scene { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+/* a layer inside a scene (the lesson's cards, the balloon field) must never catch taps with its empty space:
+   the home button and other buttons underneath stay tappable; only what is drawn in it is */
+.scene .scene { pointer-events: none; }
+.scene .scene > * { pointer-events: auto; }
+.scene.enter { animation: sceneIn .34s cubic-bezier(.2,.9,.3,1.15) both; }
+.scene.leaving { pointer-events: none !important; animation: sceneOut .22s ease-out both; }
+@keyframes sceneIn { from { opacity: 0; transform: scale(.965); } to { opacity: 1; transform: none; } }
+@keyframes sceneOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.02); } }
+
+/* phone held upright: the scenery turns with the stage (fitStage sets its size) */
+body.turned #scenery { right: auto; bottom: auto; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+
+/* ---------- buttons */
+.btn {
+  position: absolute; border: none; cursor: pointer; font: inherit; color: white;
+  display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7fe07f, var(--green) 60%, var(--green-dark));
+  box-shadow: 0 8px 0 #22662a, 0 14px 24px rgba(0,0,0,.25);
+  transition: transform .12s;
+}
+.btn:active, .btn.pressed { transform: translateY(6px) scale(.97); box-shadow: 0 2px 0 #22662a, 0 6px 12px rgba(0,0,0,.25); }
+.btn svg { width: 55%; height: 55%; }
+.btn.round-s { width: 88px; height: 88px; }
+.btn.white { background: radial-gradient(circle at 35% 30%, #fff, #f3ece0); box-shadow: 0 7px 0 #d7c8b3, 0 12px 20px rgba(0,0,0,.18); color: var(--ink); }
+.btn.white:active { box-shadow: 0 2px 0 #d7c8b3; }
+.btn.pulse { will-change: transform; animation: btnPulse 1.4s ease-in-out infinite; }
+/* the title's play button: big, with a white rim and a soft white halo, so a child sees at once what to tap (parent, 5 Dec 2026) */
+.btn.big-play { border: 7px solid #fff; box-shadow: 0 10px 0 #22662a, 0 0 0 14px rgba(255,255,255,.35), 0 18px 30px rgba(0,0,0,.28); overflow: hidden; }
+.btn.big-play::after {
+  content: ''; position: absolute; top: -20%; left: 0; width: 52%; height: 140%;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.46) 50%, rgba(255,255,255,0) 100%);
+  will-change: transform, opacity; animation: playShimmer 3.8s ease-in-out infinite; pointer-events: none;
+}
+@keyframes playShimmer {
+  0%, 62% { transform: translate3d(-160%, 0, 0) skewX(-18deg); opacity: 0; }
+  70% { opacity: 1; }
+  92% { transform: translate3d(270%, 0, 0) skewX(-18deg); opacity: 1; }
+  100% { transform: translate3d(270%, 0, 0) skewX(-18deg); opacity: 0; }
+}
+.btn.big-play:active { box-shadow: 0 3px 0 #22662a, 0 0 0 14px rgba(255,255,255,.35), 0 8px 14px rgba(0,0,0,.25); }
+.btn.big-play svg { width: 52%; height: 52%; }
+.btn.pulse:active { animation: none; }
+@keyframes btnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+.home-btn { left: 28px; top: 24px; }
+
+/* ---------- Charly */
+.charly { position: absolute; transform-origin: 50% 100%; }
+.charly-shadow {
+  position: absolute; left: 12%; right: 22%; bottom: -4px; height: 26px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(49, 71, 38, .34) 0%, rgba(49, 71, 38, 0) 72%);
+  pointer-events: none; transition: transform .25s ease, opacity .25s ease;
+}
+.charly[data-act="jump"] .charly-shadow { animation: shadowJump .78s ease-in-out; }
+.charly[data-act="cheer"] .charly-shadow { animation: shadowJump .9s ease-in-out; }
+@keyframes shadowJump { 0%,100% { transform: scale(1); opacity: 1; } 45% { transform: scale(.62); opacity: .4; } }
+.charly img, .charly canvas { width: 104.4%; height: auto; max-width: none; margin: -7.3% 0 0 -10%; display: block; } /* flipbook frames have room around Charly for his poses; no drop-shadow filter (avoids 24fps Gaussian blur — .charly-shadow grounds him) */
+.charly .inner { transform-origin: 50% 100%; } /* authentic hand-drawn 24 fps cel animations, zero artificial CSS wobble */
+.charly-fx { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; overflow: visible; }
+.fx-listen { position: absolute; right: 2%; top: 10%; width: 58px; height: 58px; }
+.fx-listen svg { width: 100%; height: 100%; overflow: visible; }
+.fx-listen .lw1 { animation: listenWave 1.3s ease-in-out infinite; }
+.fx-listen .lw2 { animation: listenWave 1.3s ease-in-out .22s infinite; }
+.fx-listen .lw3 { animation: listenWave 1.3s ease-in-out .44s infinite; }
+@keyframes listenWave { 0%,100% { opacity: .22; transform: scale(.88); } 45% { opacity: 1; transform: scale(1.06); } }
+.fx-think {
+  position: absolute; right: 14%; top: -8px; width: 46px; height: 46px; border-radius: 50%;
+  background: #fff; color: var(--ink); font: 800 30px/46px var(--font-title); text-align: center;
+  box-shadow: 0 4px 0 #e3d5bf, 0 8px 16px rgba(59,42,30,.18);
+  animation: thinkBob 1.6s ease-in-out infinite;
+}
+@keyframes thinkBob { 0%,100% { transform: translateY(0) rotate(-6deg) scale(1); } 50% { transform: translateY(-10px) rotate(6deg) scale(1.08); } }
+.fx-zzz { position: absolute; left: 26%; top: 8%; pointer-events: none; }
+.fx-zzz span {
+  position: absolute; left: 0; top: 0; font: 800 36px var(--font-title); color: #fff;
+  -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--ink); opacity: 0;
+  animation: zzzFloat 2.8s ease-out infinite;
+}
+.fx-zzz span:nth-child(2) { font-size: 44px; animation-delay: .9s; }
+.fx-zzz span:nth-child(3) { font-size: 52px; animation-delay: 1.8s; }
+@keyframes zzzFloat {
+  0% { transform: translate(0, 12px) scale(.5) rotate(-10deg); opacity: 0; }
+  20% { opacity: 1; }
+  65% { transform: translate(18px, -42px) scale(1) rotate(8deg); opacity: .9; }
+  100% { transform: translate(-4px, -88px) scale(1.15) rotate(-8deg); opacity: 0; }
+}
+.charly-heart { position: absolute; pointer-events: none; z-index: 45; }
+.charly-heart svg { width: 100%; height: 100%; }
+.paw-puff { position: absolute; border-radius: 50%; pointer-events: none; z-index: 25; }
+/* speech bubble: a soft white sticker with the same bottom lip as the buttons, its tail pointing down at Charly;
+   it pops from the tail when something new is said */
+.bubble {
+  position: absolute; background: white; border-radius: 32px; padding: 16px 34px 20px 26px;
+  font: 700 36px/1.25 var(--font-title); box-shadow: 0 6px 0 #e3d5bf, 0 16px 30px rgba(59,42,30,.16); max-width: 520px; color: var(--ink);
+  opacity: 0; transform: scale(.8); transform-origin: 50px calc(100% + 24px); transition: opacity .18s, transform .22s cubic-bezier(.3,1.6,.5,1);
+  pointer-events: none; text-wrap: pretty; overflow-wrap: break-word; word-break: break-word;
+}
+.bubble-wave {
+  position: absolute; right: 13px; bottom: 11px; display: flex; gap: 3px; align-items: flex-end; height: 14px;
+  opacity: 0; transition: opacity .18s; pointer-events: none;
+}
+.bubble.speaking .bubble-wave { opacity: 1; }
+.bubble-wave i { display: block; width: 4px; height: 14px; border-radius: 3px; background: #f2a93b; transform-origin: bottom; transform: scaleY(.35); }
+.bubble.speaking .bubble-wave i { will-change: transform, opacity; animation: speakBar .56s ease-in-out infinite alternate; }
+.bubble.speaking .bubble-wave i:nth-child(2) { animation-delay: .16s; }
+.bubble.speaking .bubble-wave i:nth-child(3) { animation-delay: .32s; }
+@keyframes speakBar { from { transform: scaleY(.3); opacity: .55; } to { transform: scaleY(1); opacity: 1; } }
+.bubble.show { opacity: 1; transform: scale(1); }
+/* the map's bubble: beside Charly, under the letter stones; its tail points left at him */
+.bubble.side { transform-origin: -24px 60px; }
+.bubble.side::before, .bubble.side::after { left: -26px; bottom: auto; top: 30px; width: 30px; height: 40px; clip-path: polygon(100% 0, 100% 60%, 0 100%); }
+.bubble.side::before { top: 36px; bottom: auto; }
+.bubble.swap { animation: bubbleSwap .22s cubic-bezier(.3,1.6,.5,1); }
+@keyframes bubbleSwap { from { transform: scale(.94); } to { transform: scale(1); } }
+.bubble::before, .bubble::after { content: ''; position: absolute; left: 34px; bottom: -24px; width: 36px; height: 27px; clip-path: polygon(0 0, 100% 0, 14% 100%); }
+.bubble::after { background: white; }
+.bubble::before { background: #e3d5bf; bottom: -30px; }
+
+/* ---------- title */
+.title-word {
+  position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; color: white;
+  -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; letter-spacing: 1px;
+  text-shadow: 0 6px 0 var(--ink), 0 12px 24px rgba(0,0,0,.2);
+}
+.title-letters span { display: inline-block; will-change: transform; animation: wobble 2.4s ease-in-out infinite; }
+@keyframes wobble { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-10px) rotate(2deg); } }
+.title-sub { animation: titleSubIn .65s cubic-bezier(.3,1.5,.5,1) .28s both; }
+@keyframes titleSubIn { from { opacity: 0; transform: translateY(22px) scale(.86); } to { opacity: 1; transform: none; } }
+
+/* ---------- map */
+.path-line { fill: none; stroke: #f3e3c3; stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.path-line.edge { stroke: #e2c99b; stroke-width: 58; opacity: .7; }
+.stone {
+  position: absolute; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #f6efe2 70%, #e9dcc4);
+  box-shadow: 0 8px 0 #cdb894, 0 14px 22px rgba(0,0,0,.2); display: grid; place-items: center;
+  transition: transform .15s;
+}
+.stone .letter-svg { width: 70px; height: 84px; overflow: visible; }
+.stone.dense { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
+.stone.dense .letter-svg { width: 58px; height: 70px; }
+.stone.dense .star { right: -6px; top: -8px; width: 34px; height: 34px; }
+.stone.locked { filter: grayscale(1) opacity(.55); transform: scale(.82); }
+.stone.next { will-change: transform; animation: stoneBounce 1.2s ease-in-out infinite; box-shadow: 0 8px 0 #cdb894, 0 0 0 10px rgba(255,201,60,.55), 0 0 40px 12px rgba(255,201,60,.8); }
+@keyframes stoneBounce { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-14px) scale(1.06); } }
+.stone:active { transform: scale(.92); }
+.stone .star { position: absolute; right: -8px; top: -10px; width: 42px; height: 42px; }
+.stone.stone-in { animation: stonePop .42s cubic-bezier(.3,1.55,.5,1) both; }
+@keyframes stonePop { from { opacity: 0; transform: scale(.5) translateY(14px); } to { opacity: 1; transform: none; } }
+.stone.locked.stone-in { animation: stonePopLocked .42s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes stonePopLocked { from { opacity: 0; transform: scale(.45) translateY(12px); } to { opacity: 1; transform: scale(.82); } }
+.stone .star.star-land { animation: starLand .75s cubic-bezier(.28,1.6,.5,1) .25s both; }
+@keyframes starLand { 0% { opacity: 0; transform: translateY(-48px) scale(2.1) rotate(-140deg); } 70% { opacity: 1; transform: translateY(3px) scale(.92) rotate(12deg); } 100% { opacity: 1; transform: none; } }
+.sheep { position: absolute; width: 120px; transform-origin: 50% 90%; contain: layout style; }
+.sheep svg, .sheep .sheep-calm-wrap { width: 100%; display: block; overflow: visible; transform-origin: 50% 94.7%; }
+.sheep-calm-wrap { position: relative; aspect-ratio: 170 / 150; }
+.sheep-rig { position: absolute; inset: 0; transform-origin: 50% 94.7%; pointer-events: none; }
+.sheep-calm-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.sheep-calm-wrap .sheep-stamp { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sheep-calm-wrap .sheep-shadow {
+  position: absolute; left: 15%; bottom: 1%; width: 70%; height: 12%; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(49,71,38,.36) 0%, rgba(49,71,38,0) 72%);
+  pointer-events: none; transform-origin: center; transition: transform .2s, opacity .2s;
+}
+/* Grounded living idle animations (hooves anchored at 50% 94.7%, shadow stays glued to grass!) */
+.sheep:not(.walk):not(.lifted):not(.say):not(.hopping):not(.pressed):not(.act-wiggle):not(.act-munch):not(.act-hop) .sheep-rig {
+  animation: sheepBreathe var(--bd, 3.4s) ease-in-out var(--bdel, 0s) infinite;
+}
+@keyframes sheepBreathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(.993, 1.022); }
+}
+.sheep.act-wiggle .sheep-rig { animation: sheepWiggle .46s ease-in-out infinite; }
+@keyframes sheepWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1, 1); }
+  25% { transform: rotate(-1.8deg) scale(1.018, .986); }
+  75% { transform: rotate(1.8deg) scale(.99, 1.016); }
+}
+.sheep.act-munch .sheep-rig { animation: sheepMunch .46s ease-in-out infinite; }
+@keyframes sheepMunch {
+  0%, 100% { transform: scale(1.014, .988) rotate(-.6deg); }
+  50% { transform: scale(.992, 1.016) rotate(.6deg); }
+}
+.sheep.act-hop .sheep-rig { animation: sheepMiniHop .56s ease-in-out; }
+@keyframes sheepMiniHop {
+  0% { transform: translateY(0) scale(1, 1); }
+  16% { transform: translateY(0) scale(1.05, .93); }
+  48% { transform: translateY(-13%) rotate(-2.5deg) scale(.97, 1.045); }
+  82% { transform: translateY(0) rotate(.8deg) scale(1.04, .95); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.sheep.act-hop .sheep-shadow { animation: sheepMiniHopShadow .56s ease-in-out; }
+@keyframes sheepMiniHopShadow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  16% { transform: scale(1.05); opacity: 1; }
+  48% { transform: scale(.66); opacity: .45; }
+  82% { transform: scale(1.04); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheep .sheep-rig, .sheep .sheep-shadow { animation: none !important; }
+}
+.sheep.walk { will-change: transform; animation: sheepBob .48s ease-in-out infinite alternate; }
+@keyframes sheepBob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5px) rotate(2deg); } }
+.sheep.say { animation: sheepSay .5s ease-in-out 2; }
+@keyframes sheepSay { 50% { transform: scale(1.13) rotate(-5deg); } }
+.sheep.lifted { transform: scale(1.1) rotate(-3deg); }
+.sheep.lifted .sheep-shadow { opacity: .28; transform: scale(.65) translateY(18px); }
+.baa-puff {
+  position: absolute; pointer-events: none; z-index: 42; font: 800 30px var(--font-title);
+  color: #fff; -webkit-text-stroke: 2px #6b4633; paint-order: stroke fill;
+  text-shadow: 0 3px 0 rgba(107,70,51,.35);
+}
+
+/* ---------- lesson */
+.paws { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); display: flex; gap: 26px; }
+.paws svg { width: 54px; height: 54px; transition: transform .3s, opacity .3s; }
+.paws .todo { opacity: .25; }
+.paws .now { transform: scale(1.25); will-change: transform; animation: btnPulse 1.4s ease-in-out infinite; }
+.paws .paw-pop, .star-pop { animation: starPop .58s cubic-bezier(.28,1.7,.48,1) both; }
+@keyframes starPop { 0% { transform: scale(.35) rotate(-65deg); } 55% { transform: scale(1.38) rotate(14deg); } 100% { transform: scale(1) rotate(0); } }
+.big-letter {
+  position: absolute; width: 300px; height: 380px; border-radius: 48px; background: white; box-shadow: var(--shadow);
+  display: grid; place-items: center; cursor: pointer;
+}
+/* the letter always fits inside its card, also a narrow tall one (i, l, j) when the card gets smaller: a fixed box
+   inside the card (a percentage height on a grid item was ignored, so the width decided the height) */
+.big-letter .letter-svg { position: absolute; left: 10%; top: 10%; width: 80%; height: 80%; overflow: visible; }
+.pop-in { animation: popIn .6s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes popIn { from { transform: scale(0) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.boing { animation: boing .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes boing { 30% { transform: scale(1.12, .9); } 60% { transform: scale(.95, 1.06); } }
+
+.card {
+  position: absolute; width: 250px; height: 290px; border-radius: 40px; background: white; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform .15s, box-shadow .2s; contain: layout style;
+}
+.card .pic { width: 170px; height: 170px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.card .pic img { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: none; object-fit: contain; display: block; } /* fixed box: tall pictures (ananas) never spill out of the card */
+.card .pic .emo { font-size: 128px; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.card .word { font: 700 46px/1.05 var(--font-letter); margin-top: 14px; color: var(--ink); letter-spacing: .5px; white-space: nowrap; max-width: calc(100% - 20px); }
+.card .word b { color: var(--hl, var(--red)); display: inline-block; }
+.card.say .word b { animation: letterJump .7s cubic-bezier(.3,1.6,.5,1); }
+.card.say .pic { animation: picBoing .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes picBoing { 0%,100% { transform: none; } 35% { transform: translateY(-10px) scale(1.09, .94); } 68% { transform: translateY(2px) scale(.97, 1.04); } }
+@keyframes letterJump { 40% { transform: translateY(-18px) scale(1.35); } }
+.card.seen { box-shadow: 0 0 0 8px var(--hl, var(--gold)), var(--shadow); }
+.card.right { box-shadow: 0 0 0 10px #7ed957, 0 0 40px 10px rgba(126,217,87,.7); transform: scale(1.06); }
+.card.wrong { animation: wiggle .5s; }
+.card.fade { opacity: .35; transform: scale(.92); }
+.card:active { transform: scale(.95); }
+@keyframes wiggle { 20% { transform: rotate(-7deg); } 40% { transform: rotate(6deg); } 60% { transform: rotate(-4deg); } 80% { transform: rotate(3deg); } }
+.card.flip { animation: flipIn .58s cubic-bezier(.25,1.25,.45,1) both; will-change: transform, opacity; }
+@keyframes flipIn { from { transform: scale(.72) translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* tracing */
+.board {
+  position: absolute; left: 380px; top: 120px; width: 720px; height: 720px; border-radius: 48px; background: var(--cream);
+  box-shadow: var(--shadow); padding: 30px;
+}
+.trace-svg { width: 100%; height: 100%; touch-action: none; overflow: visible; }
+.trace-lines line { stroke: #c9dff0; stroke-width: 1.2; }
+.trace-lines .tl-base { stroke: #8fb9de; stroke-width: 1.6; }
+.trace-lines .tl-dash { stroke-dasharray: 3 4; }
+.road { fill: none; stroke: #e9e1d2; stroke-linecap: round; stroke-linejoin: round; }
+circle.road { fill: #e9e1d2; stroke: none; }
+.road.faint { stroke: #f1ebe0; }
+circle.road.faint { fill: #f1ebe0; }
+.guide-dots { fill: none; stroke: #b9ab94; stroke-width: 2.2; stroke-dasharray: .1 6; stroke-linecap: round; }
+.ink { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ink.done { opacity: 1; }
+.ink.glow-sweep { animation: inkGlow .65s ease-out; }
+@keyframes inkGlow { 0% { opacity: .72; } 40% { opacity: 1; } 100% { opacity: 1; } }
+.start-ripple { fill: none; stroke: #59c754; stroke-width: 2.8; transform-origin: 0 0; animation: startRipple 1.6s ease-out infinite; pointer-events: none; }
+@keyframes startRipple { 0% { transform: scale(.85); opacity: .75; } 100% { transform: scale(2.35); opacity: 0; } }
+.start-dot { fill: #59c754; stroke: white; stroke-width: 3; animation: startDot 1.2s ease-in-out infinite; transform-origin: 0 0; }
+@keyframes startDot { 50% { transform: scale(1.25); } }
+.start-dot.pulse { animation: startPulse .6s ease 2; }
+@keyframes startPulse { 50% { transform: scale(1.9); } }
+.dir-arrow { fill: none; stroke: #59c754; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.dir-arrow-bob { animation: arrowNudge 1.15s ease-in-out infinite; }
+@keyframes arrowNudge { 0%,100% { transform: translateX(0); opacity: .8; } 55% { transform: translateX(6px); opacity: 1; } }
+.ink-spark { pointer-events: none; }
+.stroke-num { font: 800 13px var(--font-title); fill: #59c754; }
+.finger-trail { fill: none; stroke: rgba(255, 201, 60, .48); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.rounds { position: absolute; left: 1130px; top: 200px; display: flex; flex-direction: column; gap: 18px; }
+.rounds svg { width: 70px; height: 70px; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+.rounds .got { transform: scale(1.12) rotate(-8deg); }
+
+/* ---------- confetti & sparkles */
+.confetti { position: absolute; width: 14px; height: 20px; border-radius: 3px; pointer-events: none; z-index: 50; will-change: transform, opacity; }
+.confetti.c-dot { width: 13px; height: 13px; border-radius: 50%; }
+.confetti.c-star { width: 20px; height: 20px; background: none; }
+.confetti.c-star svg { width: 100%; height: 100%; display: block; }
+.spark { position: absolute; pointer-events: none; z-index: 50; font-size: 40px; }
+.pop-ring { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 8px solid #ffd447; pointer-events: none; z-index: 48; }
+.pop-streak { position: absolute; width: 24px; height: 7px; border-radius: 4px; pointer-events: none; z-index: 49; }
+
+/* ---------- balloons game */
+.balloon { position: absolute; width: 150px; height: 190px; cursor: pointer; will-change: transform; backface-visibility: hidden; contain: layout style; }
+.balloon svg { width: 100%; height: 100%; overflow: visible; display: block; transform-origin: 50% 42%; }
+.balloon svg.popped { animation: popAway .26s ease-out forwards; }
+@keyframes popAway { to { transform: scale(1.55); opacity: 0; } }
+/* the stars of memory, sheep and balloons: top centre like the paws of a lesson; at the top right they sat on the sun and
+   under the drifting clouds (6 Dec 2026, general cleanup after the film) */
+.score { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.score svg { width: 40px; height: 40px; }
+
+/* ---------- parent corner */
+.parent-lock { right: 28px; top: 24px; }
+.parent-lock .ring { position: absolute; top: -8px; right: -8px; bottom: -8px; left: -8px; border-radius: 50%; }
+.panel {
+  position: absolute; top: 40px; bottom: 40px; left: 60px; right: 60px; background: var(--cream); border-radius: 40px; box-shadow: var(--shadow);
+  padding: 34px 44px; overflow-y: auto; font-family: system-ui, -apple-system, sans-serif; color: var(--ink);
+  touch-action: pan-y; -webkit-user-select: none;
+}
+.panel h1 { font: 800 40px var(--font-title); margin: 0 0 6px; }
+.panel h2 { font: 800 26px var(--font-title); margin: 26px 0 10px; }
+.panel p { font-size: 18px; line-height: 1.45; margin: 4px 0 12px; color: var(--ink-soft); }
+.panel .row { display: flex; align-items: center; gap: 14px; margin: 10px 0; font-size: 19px; flex-wrap: wrap; }
+.panel button.pill {
+  font: 600 18px system-ui, -apple-system, sans-serif; border: none; border-radius: 999px; padding: 12px 22px; cursor: pointer;
+  background: #ece3d3; color: var(--ink);
+}
+.panel button.pill.primary { background: var(--green); color: white; }
+.panel button.pill.rec { background: var(--red); color: white; }
+.panel button.pill.small { padding: 8px 14px; font-size: 16px; }
+.panel input[type=range] { width: 260px; accent-color: var(--green); }
+.panel select { font-size: 18px; padding: 8px; border-radius: 12px; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.rec-item { background: white; border-radius: 18px; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+.rec-item .L { font: 700 34px var(--font-letter); width: 42px; text-align: center; }
+.rec-item .has { color: var(--green-dark); font-size: 14px; }
+.close-x { position: absolute; right: 26px; top: 22px; }
+
+/* memory */
+.mcard { position: absolute; perspective: 1200px; cursor: pointer; contain: style; }
+.mcard.deal { animation: popIn .45s cubic-bezier(.3,1.5,.5,1) both; will-change: transform, opacity; }
+.minner { position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform-style: preserve-3d; transition: transform .48s cubic-bezier(.3,1.25,.5,1); will-change: transform; }
+.mcard.open .minner { transform: rotateY(180deg); }
+.mcard:not(.open):active .minner { transform: scale(.95); }
+.mcard.match-l .mface.front { animation: matchNodL .48s cubic-bezier(.3,1.5,.5,1); }
+.mcard.match-r .mface.front { animation: matchNodR .48s cubic-bezier(.3,1.5,.5,1); }
+@keyframes matchNodL { 35% { transform: rotateY(180deg) translateZ(1px) scale(1.06); } 100% { transform: rotateY(180deg) translateZ(1px); } }
+@keyframes matchNodR { 35% { transform: rotateY(180deg) translateZ(1px) scale(1.06); } 100% { transform: rotateY(180deg) translateZ(1px); } }
+.mcard.mismatch .mface.front { animation: memMismatch .34s ease-in-out; }
+@keyframes memMismatch { 25% { transform: rotateY(180deg) translateZ(1px) translateX(-8px); } 60% { transform: rotateY(180deg) translateZ(1px) translateX(8px); } 100% { transform: rotateY(180deg) translateZ(1px); } }
+.mface {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 36px; box-shadow: var(--shadow);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.mface.back {
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.25) 0 30%, transparent 31%),
+    repeating-linear-gradient(45deg, #5fb8e6 0 18px, #6fc3ee 18px 36px);
+  border: 8px solid white; transform: rotateY(0deg) translateZ(1px);
+}
+.mface.back svg { width: 52%; height: 52%; }
+.mface.front { background: white; transform: rotateY(180deg) translateZ(1px); }
+.mletter .letter-svg { width: 70%; height: 72%; overflow: visible; }
+.mpic .pic { width: 140px; height: 140px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.mpic .pic img { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: none; object-fit: contain; display: block; }
+.mpic .pic .emo { font-size: 110px; line-height: 1; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.mpic .word { font: 700 30px/1.05 var(--font-letter); margin-top: 12px; color: var(--ink); letter-spacing: .5px; white-space: nowrap; max-width: calc(100% - 16px); }
+.mpic .word b { color: var(--hl, var(--red)); }
+.mcard.found { cursor: default; }
+.mcard.found .front { box-shadow: 0 0 0 8px var(--hl, #7ed957), var(--shadow); }
+.mcard.found .front::after {
+  content: ''; position: absolute; inset: -12px; border-radius: 44px; pointer-events: none;
+  border: 6px solid rgba(255,201,60,.85); opacity: .55; will-change: opacity;
+  animation: memGlowOp 1.6s ease-in-out infinite alternate;
+}
+@keyframes memGlowOp { from { opacity: .28; } to { opacity: .95; } }
+.mcard.cheer .mface.front { animation: matchNodL .48s cubic-bezier(.3,1.5,.5,1); }
+
+/* ---------- meadow pen: glows when a sheep is held over it */
+/* the sheep game's pen: the painted meadow behind the fence glows softly (SheepScene) */
+.meadow-glow { position: absolute; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.meadow-glow ellipse { fill: rgba(255,250,205,.28); transition: fill .2s; }
+.meadow-glow.show { opacity: .85; }
+.meadow-glow.show ellipse { animation: penMarch 1.4s linear infinite; }
+@keyframes penMarch { to { stroke-dashoffset: -44; } }
+.meadow-glow.hot { opacity: 1; }
+.meadow-glow.hot ellipse { fill: rgba(255,250,205,.52); animation-duration: .65s; }
+.windmill-blades { animation: spin 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .stone.next, .stone.stone-in, .stone .star.star-land, .btn.pulse, .btn.big-play::after,
+  .sheep.walk, .sc-cloud, .sc-sun-rays, .sc-sun-face, .sc-windmill .sc-windmill-img, .sc-windmill svg,
+  .title-letters span, .title-sub, .start-ripple, .dir-arrow-bob,
+  .meadow-glow.show ellipse, .chapter-star::before, .fx-listen *, .fx-think, .fx-zzz span,
+  .mcard.found .front::after { animation: none !important; }
+}
+/* map: the switch between level 1 (letters) and level 2 (sounds with more letters) */
+.lvl-btn { display: flex; align-items: center; justify-content: center; }
+.lvl-btn.locked { filter: grayscale(1) opacity(.5); } /* a chapter not open yet (chapterTabs) */
+.lvl-btn .lvl { font: 700 40px var(--font-letter); color: #3b2a1e; line-height: 1; margin-top: -6px; }
+.lvl-btn b { position: absolute; right: -8px; bottom: -8px; width: 34px; height: 34px; border-radius: 50%; background: #ffc93c; color: #3b2a1e;
+  font: 800 22px var(--font-title); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 #c98a00; }
+/* a word picture from the sprite sheets (tools/atlas.js): fills its square box like the img did */
+.pic .atlas { width: 100%; height: 100%; aspect-ratio: 1; background-repeat: no-repeat; flex: none; }
+/* chapters: the tab of the map being shown, the chapter number in a lesson, the example beside the freehand board */
+.lvl-btn.on { background: #ffc93c; box-shadow: 0 4px 0 #c98a00, var(--shadow); }
+.chapter-badge { position: absolute; left: 130px; top: 34px; width: 56px; height: 56px; border-radius: 50%; background: #ffc93c; color: var(--ink);
+  font: 800 32px/56px var(--font-title); text-align: center; box-shadow: 0 4px 0 #c98a00; }
+.model { position: absolute; left: 1082px; top: 392px; width: 190px; height: 182px; border-radius: 28px; background: var(--cream); box-shadow: var(--shadow); padding: 10px; }
+.board.free { left: 392px; width: 620px; } /* freehand: room beside the board for the example */
+.model svg { width: 100%; height: 100%; }
+.example-svg .trace-lines line { stroke-width: 2.4; } .example-svg .trace-lines .tl-base { stroke-width: 3.2; } /* the lines of the example, thick enough to see at this size */
+/* the big star at the end of a later chapter: placed with left/top (pos), so it must be absolute; without it it sat in
+   the flow at the top left, over the home button (the parent saw it in the film, 6 Dec 2026) */
+.chapter-star { position: absolute; }
+.chapter-star::before {
+  content: ''; position: absolute; top: -24%; right: -24%; bottom: -24%; left: -24%; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(255,216,77,.55) 0 18deg, transparent 18deg 45deg, rgba(255,216,77,.55) 45deg 63deg, transparent 63deg 90deg,
+    rgba(255,216,77,.55) 90deg 108deg, transparent 108deg 135deg, rgba(255,216,77,.55) 135deg 153deg, transparent 153deg 180deg,
+    rgba(255,216,77,.55) 180deg 198deg, transparent 198deg 225deg, rgba(255,216,77,.55) 225deg 243deg, transparent 243deg 270deg,
+    rgba(255,216,77,.55) 270deg 288deg, transparent 288deg 315deg, rgba(255,216,77,.55) 315deg 333deg, transparent 333deg 360deg);
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 35%, transparent 72%);
+  animation: spin 16s linear infinite;
+}
+.chapter-star svg { width: 100%; height: 100%; filter: drop-shadow(0 8px 10px rgba(0,0,0,.2)); }
+
+/* ---------- where you are: the chapter on the map (top left) and the title card when a lesson opens */
+/* the number is what the children see (they can't read yet): big, in the gold of the chapter tabs; the name beside it is for the parents */
+.chapter-title { position: absolute; left: 36px; top: 20px; padding: 7px 26px 7px 7px; border-radius: 52px; background: #fff;
+  box-shadow: 0 6px 0 #e3d5bf, 0 12px 22px rgba(59,42,30,.16); display: flex; align-items: center; gap: 14px; line-height: 1; cursor: pointer;
+  transition: transform .12s; }
+.chapter-title b { width: 74px; height: 74px; border-radius: 50%; background: #ffc93c; box-shadow: inset 0 -5px 0 #c98a00;
+  font: 800 56px/78px var(--font-title); text-align: center; color: var(--ink); }
+.chapter-title span { font: 600 22px/1.1 var(--font-title); color: var(--ink-soft); max-width: 200px; }
+/* a chapter screen opens: its number (top left) pops up big, with the name under it, and settles to its own size */
+.chapter-badge.intro { transform-origin: 0 0; z-index: 60; animation: badgeIntro 2.4s both; }
+@keyframes badgeIntro { 0% { transform: scale(.4); opacity: 0; animation-timing-function: cubic-bezier(.3,1.6,.5,1); } 18% { transform: scale(1.9); opacity: 1; }
+  78% { transform: scale(1.9); animation-timing-function: cubic-bezier(.5,0,.3,1.4); } 100% { transform: scale(1); } }
+.chapter-name { position: absolute; left: 124px; top: 150px; z-index: 60; pointer-events: none; max-width: 300px; padding: 8px 18px 10px;
+  border-radius: 22px; background: #fff; box-shadow: 0 5px 0 #e3d5bf, 0 10px 18px rgba(59,42,30,.16); font: 800 26px/1.1 var(--font-title);
+  color: var(--ink); animation: nameIntro 2.4s both; }
+@keyframes nameIntro { 0%, 12% { opacity: 0; transform: translateY(-12px); } 22%, 72% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: translateY(-12px); } }
+
+/* ---------- a tap is answered at once: everything tappable dips under the finger (iPad doesn't always show :active) */
+.btn.pressed { transform: translateY(6px) scale(.96); }
+.card.pressed, .stone.pressed, .big-letter.pressed, .chapter-title.pressed, .mpic.pressed { transform: scale(.94); transition: transform .06s; }
+.sheep.pressed { transform: scale(.9); }
+
+/* ---------- chapter 6: building a word from letter tiles */
+.slot { position: absolute; width: 132px; height: 150px; border-radius: 30px; background: rgba(255,250,240,.9);
+  border: 5px dashed rgba(59,42,30,.22); display: grid; place-items: center; transition: box-shadow .15s, border-color .15s, background .15s; }
+.slot .letter-svg { width: 74px; height: 116px; opacity: 0; transition: opacity .3s; }
+.slot.help .letter-svg { opacity: .2; }
+.slot.filled .letter-svg { opacity: 0; }
+.slot.over { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 6px rgba(255,201,60,.45); }
+.slot.hl { border-color: var(--gold); box-shadow: 0 0 0 8px rgba(255,201,60,.6), 0 0 34px 8px rgba(255,201,60,.55); }
+.tile { position: absolute; width: 116px; height: 130px; border-radius: 26px; background: #fff; display: grid; place-items: center;
+  box-shadow: 0 7px 0 #e3d5bf, 0 12px 20px rgba(59,42,30,.18); touch-action: none; cursor: grab; z-index: 5;
+  transition: left .28s cubic-bezier(.3,1.4,.5,1), top .28s cubic-bezier(.3,1.4,.5,1), transform .12s, box-shadow .12s; }
+.tile .letter-svg { width: 70px; height: 108px; pointer-events: none; }
+.tile.lift { transform: scale(1.12) rotate(-3deg); z-index: 20; box-shadow: 0 7px 0 #e3d5bf, 0 22px 34px rgba(59,42,30,.3); cursor: grabbing; }
+.tile.placed { box-shadow: 0 5px 0 #b7dea0, 0 8px 14px rgba(59,42,30,.12); cursor: default; }
+.tile.snap { animation: tileSnap .42s cubic-bezier(.25,1.6,.45,1); }
+@keyframes tileSnap { 0% { transform: scale(1.16, .86); } 45% { transform: scale(.93, 1.09); } 75% { transform: scale(1.04, .97); } 100% { transform: none; } }
+.tile.wave { animation: tileWave .52s cubic-bezier(.3,1.5,.5,1); }
+@keyframes tileWave { 0%,100% { transform: none; } 42% { transform: translateY(-20px) scale(1.1); } }
+.tile.wrong { animation: wiggle .5s; }
+
+/* ---------- chapter 8: writing a word, one cell per letter on one set of writing lines */
+.word-board { position: absolute; display: flex; padding: 6px 24px; border-radius: 40px; background: var(--cream); box-shadow: var(--shadow); }
+.wcell { position: relative; height: 340px; border-radius: 22px; transition: background .2s, opacity .2s, box-shadow .2s; }
+.wcell .trace-svg { width: 100%; height: 100%; }
+.wcell.now { background: #fff; box-shadow: inset 0 0 0 4px rgba(255,201,60,.75); }
+.wcell.wait { opacity: .45; pointer-events: none; }
+.wcell.hl { background: #fff6d6; box-shadow: inset 0 0 0 5px var(--gold); }
+.word-model { position: absolute; border-radius: 26px; background: var(--cream); box-shadow: var(--shadow); padding: 10px 14px; }
+.word-model svg { width: 100%; height: 100%; }
+.wcell.wait .start-dot, .wcell.wait .start-ripple, .wcell.wait .dir-arrow, .wcell.wait .stroke-num { opacity: 0; animation: none; } /* only the letter to write now shows where to start */
+
+/* ---------- chapter 5: a capital with a spot for its small letter, bigger tiles */
+.cap-pair { position: absolute; display: flex; align-items: center; gap: 24px; padding: 20px 28px; border-radius: 40px; background: #fff; box-shadow: var(--shadow); }
+.cap-pair .cap { position: relative; width: 170px; height: 250px; }
+.cap-pair .cap .letter-svg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; overflow: visible; } /* a fixed box: a narrow I or J stays inside */
+.cap-spot { width: 156px; height: 176px; border-radius: 30px; border: 5px dashed rgba(59,42,30,.22); background: rgba(255,250,240,.9); }
+.tile.big { width: 130px; height: 150px; }
+.tile.big .letter-svg { width: 80px; height: 124px; }
