@@ -24,9 +24,9 @@ html, body {
 }
 .wb-book {
   position: absolute; top: 0; left: 0; width: 1184px; height: 872px;
-  border-radius: 26px;
-  background: #5c8759 url(img/book_open_bg.webp) center / 100% 100% no-repeat;
-  border: 3px solid #3e573b;
+  border-radius: 34px;
+  background: #5c8759 url(img/book_open_bg.webp?v=2) center / 100% 100% no-repeat;
+  border: 3.5px solid #3e573b;
   padding: 20px 30px 26px 30px;
   box-shadow: 0 20px 42px rgba(42, 28, 12, 0.34), 0 6px 0 #344a32;
   display: flex; flex-direction: row; align-items: stretch;
