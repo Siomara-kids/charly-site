@@ -822,35 +822,35 @@ body.theme-night .wb-book { background-color: #5c8759; }
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
 }
 .chapter-list {
-  display: flex; flex-direction: column; gap: 14px;
+  display: flex; flex-direction: column; gap: 18px;
 }
 .chapter-row {
   width: 100%;
-  background: #fffdf8; border-radius: 20px 18px 22px 17px;
+  background: #fffdf8; border-radius: 22px 20px 24px 19px;
   border: 3px solid #4c331f;
-  padding: 12px 22px 12px 14px;
-  display: flex; align-items: center; gap: 20px;
+  padding: 16px 26px 16px 16px;
+  display: flex; align-items: center; gap: 26px;
   cursor: pointer; text-align: left; font-family: inherit;
-  box-shadow: 0 5px 0 rgba(76, 51, 31, 0.2);
+  box-shadow: 0 6px 0 rgba(76, 51, 31, 0.2);
   transition: transform 0.12s ease, background 0.15s ease;
 }
 .chapter-row.pressed { transform: translateY(3px); background: #fff7e2; }
 .ch-thumb {
-  width: 164px; height: 114px; flex-shrink: 0;
-  border-radius: 13px; border: 2.5px solid #4c331f;
+  width: 280px; height: 196px; flex-shrink: 0;
+  border-radius: 16px; border: 3px solid #4c331f;
   object-fit: cover; background: #ede3cf;
 }
 .ch-info {
-  flex: 1; display: flex; flex-direction: column; gap: 2px;
+  flex: 1; display: flex; flex-direction: column; gap: 4px;
 }
 .ch-kicker {
-  font-size: 18px; font-weight: 700; color: #8c6a43;
+  font-size: 21px; font-weight: 700; color: #8c6a43;
 }
 .ch-name {
-  font-size: 30px; font-weight: 800; color: #46301d; line-height: 1.15;
+  font-size: 34px; font-weight: 800; color: #46301d; line-height: 1.15;
 }
-.chapter-row .gt-stars { display: flex; gap: 6px; flex-shrink: 0; }
-.chapter-row .gt-stars svg { width: 30px; height: 30px; }
+.chapter-row .gt-stars { display: flex; gap: 8px; flex-shrink: 0; }
+.chapter-row .gt-stars svg { width: 34px; height: 34px; }
 .game-tile {
   background: #fffdf8; border-radius: 20px 18px 22px 17px;
   border: 3px solid #4c331f;
