@@ -1676,30 +1676,56 @@ function CatchScene(root, set) {
   arena.appendChild(el('div.catch-meadow', { html: meadowSvg, 'aria-hidden': 'true' }));
   rightPage.appendChild(arena);
 
-  const BASKET_SVG = `<svg class="catcher-basket-svg" viewBox="0 0 160 72" aria-hidden="true">
-    <path d="M12 18 Q80 6 148 18 L136 56 Q80 68 24 56 Z" fill="#c78b4a" stroke="#4c331f" stroke-width="4.5" stroke-linejoin="round"/>
-    <path d="M22 34 Q80 42 138 34 M26 48 Q80 56 134 48" fill="none" stroke="#8f5a24" stroke-width="3" stroke-linecap="round"/>
-    <path d="M46 16 L42 58 M80 14 L80 62 M114 16 L118 58" fill="none" stroke="#8f5a24" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="80" cy="17" rx="68" ry="10" fill="#804c1d" stroke="#4c331f" stroke-width="4"/>
-    <ellipse cx="80" cy="17" rx="56" ry="5" fill="#593310"/>
+  // Split basket into back interior (z=2, behind tiles) and front woven wall (z=4, in front of tiles)
+  // so caught tiles visibly drop INTO the basket opening instead of vanishing above or passing through it.
+  const BASKET_BACK_SVG = `<svg class="catcher-basket-svg" viewBox="0 0 160 72" aria-hidden="true">
+    <ellipse cx="80" cy="18" rx="68" ry="11" fill="#6e3f17" stroke="#4c331f" stroke-width="4"/>
+    <ellipse cx="80" cy="19" rx="58" ry="7" fill="#47260b"/>
+  </svg>`;
+  const BASKET_FRONT_SVG = `<svg class="catcher-basket-svg" viewBox="0 0 160 72" aria-hidden="true">
+    <path d="M12 18 Q80 30 148 18 L136 56 Q80 68 24 56 Z" fill="#c78b4a" stroke="#4c331f" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M22 36 Q80 45 138 36 M26 49 Q80 57 134 49" fill="none" stroke="#8f5a24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M46 24 L42 58 M80 26 L80 62 M114 24 L118 58" fill="none" stroke="#8f5a24" stroke-width="3" stroke-linecap="round"/>
+    <path d="M13 19 Q80 31 147 19" fill="none" stroke="#e4aa64" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M12 18 Q80 30 148 18" fill="none" stroke="#4c331f" stroke-width="4" stroke-linecap="round"/>
   </svg>`;
   const lambImg = el('img.catcher-lamb', { src: 'img/sheep_body.webp', alt: '', decoding: 'async', draggable: 'false' });
-  const catcher = el('div.catcher', {},
-    el('div.catcher-basket-wrap', { html: BASKET_SVG }),
+  const catcherBack = el('div.catcher.catcher-back', {},
+    el('div.catcher-basket-wrap', { html: BASKET_BACK_SVG }),
     lambImg
   );
-  arena.appendChild(catcher);
+  const catcherFront = el('div.catcher.catcher-front', {},
+    el('div.catcher-basket-wrap', { html: BASKET_FRONT_SVG })
+  );
+  arena.appendChild(catcherBack);
+  arena.appendChild(catcherFront);
 
-  const ARENA_W = 536, ARENA_H = 778, CATCH_W = 172;
-  let catchX = (ARENA_W - CATCH_W) / 2;
-  const updateCatcher = () => { catcher.style.transform = `translate3d(${catchX.toFixed(1)}px, 0, 0)`; };
+  const CATCH_W = 172, CATCH_H = 158, CATCH_BOTTOM = 14;
+  const getArenaSize = () => ({
+    w: arena.clientWidth || 508,
+    h: arena.clientHeight || 742,
+  });
+  let { w: arenaW, h: arenaH } = getArenaSize();
+  let catchX = (arenaW - CATCH_W) / 2;
+  const updateCatcher = () => {
+    const tf = `translate3d(${catchX.toFixed(1)}px, 0, 0)`;
+    catcherBack.style.transform = tf;
+    catcherFront.style.transform = tf;
+  };
   updateCatcher();
+
+  const bounceBasket = (cls) => {
+    replayClass(catcherBack, cls);
+    replayClass(catcherFront, cls);
+  };
 
   let dragging = false;
   const moveToClient = (clientX) => {
     const rect = arena.getBoundingClientRect();
-    const rel = ((clientX - rect.left) / rect.width) * ARENA_W;
-    catchX = Math.max(4, Math.min(ARENA_W - CATCH_W - 4, rel - CATCH_W / 2));
+    const w = arena.clientWidth || 508;
+    arenaW = w;
+    const rel = ((clientX - rect.left) / (rect.width || 1)) * w;
+    catchX = Math.max(4, Math.min(w - CATCH_W - 4, rel - CATCH_W / 2));
     updateCatcher();
   };
   arena.addEventListener('pointerdown', (ev) => {
@@ -1735,6 +1761,12 @@ function CatchScene(root, set) {
     clearTiles();
     renderDots();
 
+    // Ensure catcher starts centered in the real rendered arena width
+    const sz = getArenaSize();
+    arenaW = sz.w; arenaH = sz.h;
+    catchX = Math.max(4, Math.min(arenaW - CATCH_W - 4, catchX));
+    updateCatcher();
+
     const cur = items[idx];
     picImg.src = WordPic.urlOf(cur.id);
     picImg.alt = cur.id;
@@ -1767,8 +1799,10 @@ function CatchScene(root, set) {
   function spawnTile() {
     const cur = items[roundIdx];
     if (!cur || busy) return;
+    const sz = getArenaSize();
+    arenaW = sz.w; arenaH = sz.h;
     const want = cur.blocks[nextSlot];
-    const hasWantOnScreen = tiles.some((t) => t.block === want && t.y < ARENA_H - 220);
+    const hasWantOnScreen = tiles.some((t) => t.state === 'fall' && t.block === want && t.y < arenaH - 220);
     let block;
     if (!hasWantOnScreen && Math.random() < 0.72) {
       block = want;
@@ -1776,26 +1810,50 @@ function CatchScene(root, set) {
       const decoys = DATA_WORDS.EXTRA_BLOCKS.filter((b) => b !== want);
       block = Math.random() < 0.5 ? pick(cur.blocks) : pick(decoys);
     }
-    const x = 22 + Math.random() * (ARENA_W - 122);
     // Calm, floaty speed for ages 5–7 (much gentler than arcade drop)
     const speed = 68 + Math.random() * 26;
     const node = el('div.fall-tile.c' + Math.floor(Math.random() * 5), {}, block);
-    const tileObj = { el: node, block, x, y: -76, speed, dead: false };
-    onTap(node, () => {
-      if (!tileObj.dead && !busy) handleCatch(tileObj);
-    });
-    node.style.transform = `translate3d(${x.toFixed(1)}px, -76px, 0)`;
+    node.style.transform = 'translate3d(0px, -96px, 0)';
     arena.appendChild(node);
+    const w = node.offsetWidth || 82;
+    const h = node.offsetHeight || 82;
+    const minX = 18;
+    const maxX = Math.max(minX + 10, arenaW - w - 18);
+    const x = minX + Math.random() * (maxX - minX);
+    node.style.transform = `translate3d(${x.toFixed(1)}px, ${(-h - 6).toFixed(1)}px, 0)`;
+
+    const tileObj = { el: node, block, x, y: -h - 6, w, h, speed, state: 'fall', animT: 0, dead: false };
+    onTap(node, (ev) => {
+      ev.stopPropagation();
+      if (tileObj.state === 'fall' && !busy) handleCatch(tileObj, 'tap');
+    });
     tiles.push(tileObj);
   }
 
-  async function handleCatch(tile) {
-    if (tile.dead || busy) return;
-    tile.dead = true;
+  async function handleCatch(tile, via = 'basket') {
+    if (tile.state !== 'fall' || busy) return;
     const cur = items[roundIdx];
     const want = cur.blocks[nextSlot];
-    tile.el.remove();
+    tile.el.style.pointerEvents = 'none';
+
+    const basketTopY = arenaH - CATCH_BOTTOM - CATCH_H;
+    const rimY = basketTopY + 18;
+
     if (tile.block === want) {
+      if (via === 'basket') {
+        // Visually drop the tile INTO the basket behind the front woven rim!
+        tile.state = 'entering';
+        tile.animT = 0;
+        tile.startX = tile.x;
+        tile.startY = tile.y;
+        tile.offsetInBasket = Math.max(-24, Math.min(24, (tile.x + tile.w / 2) - (catchX + CATCH_W / 2)));
+        bounceBasket('catch-pop');
+        sparkles(arena, catchX + CATCH_W / 2, rimY + 4, 10);
+      } else {
+        tile.state = 'popped';
+        tile.animT = 0;
+        sparkles(arena, tile.x + tile.w / 2, tile.y + tile.h / 2, 8);
+      }
       Sound.fx.ding();
       lambImg.src = 'img/sheep_baa.webp';
       setTimeout(() => { if (lambImg.isConnected) lambImg.src = 'img/sheep_body.webp'; }, 420);
@@ -1803,13 +1861,13 @@ function CatchScene(root, set) {
       const s = slotEls[nextSlot];
       s.classList.remove('active');
       s.classList.add('filled', 'pop');
-      sparkles(arena, tile.x + 38, Math.min(ARENA_H - 130, Math.max(80, tile.y + 38)), 8);
       nextSlot++;
       if (nextSlot < cur.blocks.length) {
         slotEls[nextSlot].classList.add('active');
       } else {
         busy = true;
-        clearTiles();
+        // Let the last caught tile finish dropping into the basket before clearing other tiles
+        setTimeout(() => { if (alive) clearTiles(); }, 260);
         charly.celebrate();
         Sound.fx.goed();
         sparkles(leftPage, 278, 320, 12);
@@ -1828,6 +1886,17 @@ function CatchScene(root, set) {
         else Workbook.showSetComplete(leftPage, rightPage, set, { stars: hearts >= 4 ? 3 : hearts >= 2 ? 2 : 1 });
       }
     } else {
+      // Wrong tile: bounce cleanly off the basket rim instead of vanishing!
+      tile.state = 'bouncing';
+      tile.animT = 0;
+      tile.el.style.zIndex = '5';
+      const basketCenter = catchX + CATCH_W / 2;
+      const side = (tile.x + tile.w / 2) >= basketCenter ? 1 : -1;
+      tile.vx = side * (120 + Math.random() * 50);
+      tile.vy = via === 'basket' ? -210 : -140;
+      tile.rot = 0;
+      tile.vrot = side * 260;
+      if (via === 'basket') bounceBasket('catch-bump');
       Sound.fx.bijna();
       charly.pose('oops');
       if (heartsRow && hearts > 1) {
@@ -1842,29 +1911,83 @@ function CatchScene(root, set) {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
+
+    const sz = getArenaSize();
+    arenaW = sz.w; arenaH = sz.h;
+    const basketTopY = arenaH - CATCH_BOTTOM - CATCH_H;
+    // Exact basket mouth geometry (SVG rim sits ~18px below top of catcher, opening width ~138px centered in 172px)
+    const rimY = basketTopY + 18;
+    const mouthLeft = catchX + 14;
+    const mouthRight = catchX + CATCH_W - 14;
+
     if (!busy) {
       spawnTimer -= dt * 1000;
-      if (spawnTimer <= 0 && tiles.length < 3) {
+      const activeCount = tiles.filter((t) => t.state === 'fall').length;
+      if (spawnTimer <= 0 && activeCount < 3) {
         spawnTile();
         spawnTimer = 1650;
       }
-      const basketTop = ARENA_H - 166;
-      const basketBot = ARENA_H - 80;
-      for (const t of tiles) {
-        if (t.dead) continue;
+    }
+
+    for (const t of tiles) {
+      if (t.dead) continue;
+
+      if (t.state === 'fall') {
+        if (busy) continue;
         t.y += t.speed * dt;
         t.el.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0)`;
-        const cx = t.x + 40;
-        const cy = t.y + 44;
-        if (cy >= basketTop && cy <= basketBot && cx >= catchX && cx <= catchX + CATCH_W) {
-          handleCatch(t);
-        } else if (t.y > ARENA_H + 40) {
+
+        const tileCx = t.x + t.w / 2;
+        const tileBottom = t.y + t.h;
+        // Contact happens right as the bottom of the tile enters the open basket mouth
+        if (tileBottom >= rimY + 10 && tileBottom <= rimY + 58 && tileCx >= mouthLeft && tileCx <= mouthRight) {
+          handleCatch(t, 'basket');
+        } else if (t.y > arenaH + 24) {
+          t.dead = true;
+          t.el.remove();
+        }
+      } else if (t.state === 'entering') {
+        // Track the moving basket and sink cleanly inside behind the front woven wall
+        t.animT += dt;
+        const p = Math.min(1, t.animT / 0.24);
+        const ease = 1 - Math.pow(1 - p, 2);
+        const targetX = catchX + (CATCH_W - t.w) / 2 + t.offsetInBasket * (1 - p * 0.65);
+        const targetY = basketTopY - 4;
+        const curX = t.startX + (targetX - t.startX) * ease;
+        const curY = t.startY + (targetY - t.startY) * ease;
+        const sc = 1 - 0.44 * p;
+        t.el.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+        t.el.style.opacity = p > 0.68 ? String(Math.max(0, 1 - (p - 0.68) / 0.32)) : '1';
+        if (p >= 1) {
+          t.dead = true;
+          t.el.remove();
+        }
+      } else if (t.state === 'popped') {
+        t.animT += dt;
+        const p = Math.min(1, t.animT / 0.16);
+        const sc = 1 + 0.25 * p;
+        t.el.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0) scale(${sc.toFixed(3)})`;
+        t.el.style.opacity = String(Math.max(0, 1 - p));
+        if (p >= 1) {
+          t.dead = true;
+          t.el.remove();
+        }
+      } else if (t.state === 'bouncing') {
+        t.animT += dt;
+        t.vy += 860 * dt;
+        t.x += t.vx * dt;
+        t.y += t.vy * dt;
+        t.rot += t.vrot * dt;
+        const p = Math.min(1, t.animT / 0.34);
+        t.el.style.transform = `translate3d(${t.x.toFixed(1)}px, ${t.y.toFixed(1)}px, 0) rotate(${t.rot.toFixed(1)}deg) scale(${(1 - 0.25 * p).toFixed(3)})`;
+        t.el.style.opacity = String(Math.max(0, 1 - p));
+        if (p >= 1) {
           t.dead = true;
           t.el.remove();
         }
       }
-      tiles = tiles.filter((t) => !t.dead);
     }
+    tiles = tiles.filter((t) => !t.dead);
     raf = requestAnimationFrame(tick);
   }
 

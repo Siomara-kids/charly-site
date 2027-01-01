@@ -320,7 +320,7 @@ body.theme-night .wb-book { background-color: #5c8759; }
   box-shadow: 0 5px 0 rgba(76, 51, 31, 0.28);
   display: flex; align-items: center; justify-content: center;
   font-size: 44px; font-weight: 800; color: #fff;
-  cursor: pointer; will-change: transform;
+  cursor: pointer; will-change: transform, opacity; z-index: 3;
 }
 .fall-tile.c0 { background: #e36874; }
 .fall-tile.c1 { background: #4e9ee0; }
@@ -330,13 +330,34 @@ body.theme-night .wb-book { background-color: #5c8759; }
 
 .catcher {
   position: absolute; bottom: 14px; left: 0; width: 172px; height: 158px;
-  pointer-events: none; will-change: transform; z-index: 3;
+  pointer-events: none; will-change: transform;
   display: flex; flex-direction: column; align-items: center;
 }
+.catcher-back { z-index: 2; }
+.catcher-front { z-index: 4; }
 .catcher-basket-wrap {
-  width: 156px; height: 68px; z-index: 2;
+  width: 156px; height: 68px; position: relative;
+  transform-origin: 50% 80%;
+}
+.catcher.catch-pop .catcher-basket-wrap {
+  animation: basketSquash 0.28s cubic-bezier(.25, 1.4, .5, 1);
+}
+.catcher.catch-bump .catcher-basket-wrap {
+  animation: basketBump 0.26s ease;
+}
+@keyframes basketSquash {
+  0%   { transform: scale(1, 1) translateY(0); }
+  35%  { transform: scale(1.1, 0.86) translateY(6px); }
+  70%  { transform: scale(0.96, 1.05) translateY(-2px); }
+  100% { transform: scale(1, 1) translateY(0); }
+}
+@keyframes basketBump {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-6px) rotate(-3deg); }
+  70% { transform: translateX(6px) rotate(3deg); }
 }
 .catcher-basket-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 6px rgba(76, 51, 31, 0.22)); }
+.catcher-front .catcher-basket-svg { filter: none; }
 .catcher-lamb {
   width: 142px; height: 114px; margin-top: -20px; object-fit: contain;
 }
