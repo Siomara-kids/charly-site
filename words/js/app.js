@@ -28,8 +28,9 @@ const LANGS = {
       title: 'Ouderhoek',
       music: 'Muziek',
       sfx: 'Geluidjes',
-      challenge: 'Uitdaging (timer & hartjes)',
+      challenge: 'Uitdaging (hartjes)',
       language: 'Taal',
+      progress: 'Voortgang',
       reset: 'Voortgang wissen',
       resetConfirm: 'Nog een keer tikken om te wissen',
       close: 'Sluiten',
@@ -47,6 +48,14 @@ const LANGS = {
       room: 'Waar is…?',
       gates: 'Poortjes',
       type: 'Typ & Schrijf',
+    },
+    gameDesc: {
+      build: 'Bouw woorden met klankblokjes',
+      pop: 'Lees het woord en prik de goede bel',
+      rhyme: 'Vind twee kaartjes die op elkaar rijmen',
+      train: 'Plak woorden en bouw zinnetjes op de trein',
+      search: 'Zoek verstopte woorden in het letterveld',
+      catch: 'Vang de goede klanken met het mandje',
     },
   },
   en: {
@@ -1287,6 +1296,8 @@ const Workbook = (() => {
     Sound.fx.fanfare();
     confetti(stage, 48, { x: 860, y: 360 });
     Voice.sayIntro('set_complete');
+    // Hide any lingering speech bubble on the left page so it doesn't ghost behind the celebration
+    stage.querySelectorAll('.charly-bubble').forEach((b) => b.classList.remove('show'));
     rightPage.innerHTML = '';
     const starRow = el('div.done-stars');
     for (let i = 0; i < 3; i++) {
@@ -1479,7 +1490,7 @@ function BuildScene(root, set) {
   const { leftPage, rightPage } = shell;
 
   const heartsRow = Settings.get('challengeMode') ? Workbook.makeHearts(hearts) : null;
-  if (heartsRow) leftPage.appendChild(heartsRow);
+  if (heartsRow) rightPage.appendChild(heartsRow);
 
   // Left page: cozy taped illustration + Listen button + 2D Charly + speech bubble
   const picWrap = el('div.pic-card');
@@ -1562,11 +1573,35 @@ function BuildScene(root, set) {
       Sound.fx.snap();
       tile.classList.add('used');
       const s = slotEls[nextSlot];
+      // Fly a crisp ghost tile from the tapped block into the target slot!
+      if (!reducedMotion()) {
+        const rpRect = rightPage.getBoundingClientRect();
+        const tRect = tile.getBoundingClientRect();
+        const sRect = s.getBoundingClientRect();
+        const sx = (tRect.left - rpRect.left) / (stageScale || 1);
+        const sy = (tRect.top - rpRect.top) / (stageScale || 1);
+        const dx = (sRect.left - tRect.left + (sRect.width - tRect.width) / 2) / (stageScale || 1);
+        const dy = (sRect.top - tRect.top + (sRect.height - tRect.height) / 2) / (stageScale || 1);
+        const fly = el('div.build-tile.' + [...tile.classList].find((c) => /^c\d$/.test(c)), {
+          style: {
+            position: 'absolute', left: sx + 'px', top: sy + 'px',
+            width: (tRect.width / (stageScale || 1)) + 'px', height: (tRect.height / (stageScale || 1)) + 'px',
+            margin: '0', pointerEvents: 'none', zIndex: '25',
+          },
+        }, block);
+        rightPage.appendChild(fly);
+        fly.animate([
+          { transform: 'translate3d(0,0,0) scale(1)', opacity: 1 },
+          { transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(0.92)`, opacity: 0.9 },
+        ], { duration: 190, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => fly.remove();
+      }
       s.textContent = block;
       s.classList.remove('active', 'hint');
       s.classList.add('filled', 'pop');
       const klankDone = Voice.sayKlank(block);
-      sparkles(rightPage, 270, 260, 8);
+      const rpRect2 = rightPage.getBoundingClientRect();
+      const sRect2 = s.getBoundingClientRect();
+      sparkles(rightPage, (sRect2.left + sRect2.width / 2 - rpRect2.left) / (stageScale || 1), (sRect2.top + sRect2.height / 2 - rpRect2.top) / (stageScale || 1), 8);
       nextSlot++;
       if (nextSlot < cur.blocks.length) {
         slotEls[nextSlot].classList.add('active');
@@ -1641,7 +1676,7 @@ function CatchScene(root, set) {
   const { leftPage, rightPage } = shell;
 
   const heartsRow = Settings.get('challengeMode') ? Workbook.makeHearts(hearts) : null;
-  if (heartsRow) leftPage.appendChild(heartsRow);
+  if (heartsRow) rightPage.appendChild(heartsRow);
 
   const picWrap = el('div.pic-card');
   Object.assign(picWrap.style, { width: '250px', height: '198px', margin: '64px auto 0 auto' });
@@ -2031,7 +2066,7 @@ function PopScene(root, set) {
   const { leftPage, rightPage } = shell;
 
   const heartsRow = Settings.get('challengeMode') ? Workbook.makeHearts(hearts) : null;
-  if (heartsRow) leftPage.appendChild(heartsRow);
+  if (heartsRow) rightPage.appendChild(heartsRow);
 
   // Left page: washi-taped flashcard (word visible, charming golden '?' mystery badge until solved!)
   const revealImg = el('img', { decoding: 'async', draggable: 'false' });
@@ -2117,8 +2152,10 @@ function PopScene(root, set) {
     const cur = items[roundIdx];
     if (obj.wordId === cur.id) {
       busy = true;
+      obj.popped = true;
       Sound.fx.pop();
-      obj.el.style.transition = 'transform 0.2s ease, opacity 0.2s ease';
+      obj.el.style.transition = 'transform 0.2s cubic-bezier(.2,1.4,.4,1), opacity 0.2s ease';
+      obj.el.style.transform = `translate3d(${obj.bx}px, ${obj.by}px, 0) scale(1.32)`;
       obj.el.style.opacity = '0';
       popBurst(arena, obj.bx + 84, obj.by + 84, '#6bb8e8');
       revealBox.classList.add('shown');
@@ -2149,6 +2186,7 @@ function PopScene(root, set) {
     if (!reducedMotion()) {
       const sec = (now - t0) / 1000;
       for (const b of bubbles) {
+        if (b.popped) continue;
         const dx = Math.sin(sec * 1.1 + b.phase) * 14;
         const dy = Math.cos(sec * 1.4 + b.phase) * 18;
         b.el.style.transform = `translate3d(${(b.bx + dx).toFixed(1)}px, ${(b.by + dy).toFixed(1)}px, 0)`;
@@ -2197,7 +2235,7 @@ function TrainScene(root, set) {
   const { book, leftPage, rightPage } = shell;
 
   const heartsRow = Settings.get('challengeMode') ? Workbook.makeHearts(hearts) : null;
-  if (heartsRow) leftPage.appendChild(heartsRow);
+  if (heartsRow) rightPage.appendChild(heartsRow);
 
   // Top-left: taped picture + Listen button
   const topLeftRow = el('div', { style: { display: 'flex', alignItems: 'center', gap: '20px', marginTop: '62px' } });
@@ -2216,13 +2254,12 @@ function TrainScene(root, set) {
   topLeftRow.append(picWrap, listenBtn);
   leftPage.appendChild(topLeftRow);
 
-  // Right page: charming station awning + signal light + progress dots
-  const awning = el('div.train-awning', { 'aria-hidden': 'true' });
+  // Right page: railway signal light + progress dots (clean polder sky, no floating awning bar)
   const signal = el('div.train-signal', {
     html: '<span class="sig-light red on"></span><span class="sig-light green"></span><span class="sig-post"></span>',
     'aria-hidden': 'true',
   });
-  rightPage.append(awning, signal);
+  rightPage.append(signal);
   const topRight = el('div.wb-top-right');
   rightPage.appendChild(topRight);
 
@@ -2241,7 +2278,7 @@ function TrainScene(root, set) {
   // 2D Charly sitting on the bottom-left platform corner (kept inside leftPage so he stays on paper!)
   const charly = new Charly(book, { x: 26, y: 586, w: 210, pose: 'sit', quietTap: true });
   charly.root.style.zIndex = '9';
-  bubble = Workbook.makeBubble(book, { x: 244, y: 566, w: 320 });
+  bubble = Workbook.makeBubble(book, { x: 242, y: 562, w: 318 });
   bubble.el.style.zIndex = '12';
 
   const ENGINE_SVG = `<svg class="train-engine" viewBox="0 0 184 146" aria-hidden="true">
@@ -2314,6 +2351,7 @@ function TrainScene(root, set) {
       if (!alive) return;
     }
     if (set.mode === 'compound') Voice.sayPromptWord('prompt_train', cur.id);
+    else if (cur.sentenceId) Voice.sayIntro(cur.sentenceId);
   }
 
   async function onTapWord(btn, word) {
@@ -2579,15 +2617,18 @@ function SearchScene(root, set) {
         if (alive) Workbook.showSetComplete(leftPage, rightPage, set, { stars: 3 });
       }
     } else {
+      if (currentPath.length >= 3) Sound.fx.bijna();
       clearSel();
     }
   };
-  gridEl.addEventListener('pointerup', finishSel);
-  gridEl.addEventListener('pointercancel', finishSel);
+  window.addEventListener('pointerup', finishSel);
+  window.addEventListener('pointercancel', finishSel);
 
   return {
     leave() {
       alive = false;
+      window.removeEventListener('pointerup', finishSel);
+      window.removeEventListener('pointercancel', finishSel);
       charly.destroy();
     },
   };
@@ -2635,7 +2676,7 @@ function RhymeScene(root, set) {
   const listenWrap = el('div', { style: { display: 'flex', justifyContent: 'flex-end', paddingRight: '26px', marginTop: '18px' } });
   const listenBtn = Workbook.makeListenBtn(() => {
     if (firstOpen) Voice.sayWord(firstOpen.word);
-    else Voice.sayPet();
+    else if (bubble) bubble.speakIntro(introId, charly);
   });
   listenWrap.appendChild(listenBtn);
   leftPage.appendChild(listenWrap);
@@ -2804,23 +2845,49 @@ const Overlays = (() => {
 
   function openGames() {
     openModal(I18N.t('tabs.games'), (modal) => {
-      const grid = el('div.game-grid');
-      DATA_WORDS.GAMES_META.forEach((g) => {
-        const tile = el('button.game-tile' + (g.ready ? '' : '.locked'), {},
-          el('div.gt-ico', {}, g.icon),
-          el('div.gt-name', {}, I18N.t('games.' + g.id)),
-          g.ready ? starStrip(Progress.starsOf(g.defaultSet)) : el('div.gt-soon', {}, I18N.t('comingSoon'))
+      const list = el('div.chapter-list');
+      const readyGames = DATA_WORDS.GAMES_META.filter((g) => g.ready);
+      const upcomingGames = DATA_WORDS.GAMES_META.filter((g) => !g.ready);
+
+      readyGames.forEach((g) => {
+        const sets = DATA_WORDS.byGame(g.id);
+        const earned = sets.reduce((sum, s) => sum + Progress.starsOf(s.id), 0);
+        const maxStars = sets.length * 3;
+        const thumb = el('img.ch-thumb', {
+          src: `img/thumb_${g.defaultSet}.webp`,
+          alt: I18N.t('games.' + g.id),
+          decoding: 'async',
+          draggable: 'false',
+        });
+        const countLabel = sets.length === 1 ? '1 hoofdstuk' : `${sets.length} hoofdstukken`;
+        const desc = I18N.t('gameDesc.' + g.id);
+        const info = el('div.ch-info', {},
+          el('div.ch-kicker', {}, countLabel),
+          el('div.ch-name', {}, I18N.t('games.' + g.id)),
+          desc ? el('div.ch-desc', {}, desc) : null
         );
-        if (g.ready) {
-          onTap(tile, () => {
-            Sound.fx.tap();
-            close();
-            Workbook.launchSet(DATA_WORDS.byId(g.defaultSet));
-          });
-        }
-        grid.appendChild(tile);
+        const starBadge = el('div.ch-star-total', {
+          html: `${ICON.star}<span>${earned} / ${maxStars}</span>`,
+        });
+        const row = el('button.chapter-row', {}, thumb, info, starBadge);
+        onTap(row, () => {
+          Sound.fx.tap();
+          close();
+          Workbook.launchSet(DATA_WORDS.byId(g.defaultSet));
+        });
+        list.appendChild(row);
       });
-      modal.appendChild(grid);
+
+      if (upcomingGames.length) {
+        const soonWrap = el('div.soon-section', {},
+          el('div.soon-head', {}, I18N.t('comingSoon')),
+          el('div.soon-chips', {},
+            ...upcomingGames.map((g) => el('span.soon-chip', {}, `${g.icon} ${I18N.t('games.' + g.id)}`))
+          )
+        );
+        list.appendChild(soonWrap);
+      }
+      modal.appendChild(list);
     });
   }
 
@@ -2836,7 +2903,7 @@ const Overlays = (() => {
       sfxRange.addEventListener('input', () => { Sound.setSfxVol(Number(sfxRange.value)); Sound.fx.tap(); });
       modal.appendChild(el('div.parent-row', {}, el('span', {}, I18N.t('parent.sfx')), sfxRange));
 
-      // Challenge mode (hearts/timer) toggle — OFF by default for ages 5–7
+      // Challenge mode (hearts) toggle — OFF by default for ages 5–7
       const chalToggle = el('button.parent-toggle' + (Settings.get('challengeMode') ? '.on' : ''), { 'aria-label': I18N.t('parent.challenge') });
       onTap(chalToggle, () => {
         const next = !Settings.get('challengeMode');
@@ -2847,21 +2914,11 @@ const Overlays = (() => {
       });
       modal.appendChild(el('div.parent-row', {}, el('span', {}, I18N.t('parent.challenge')), chalToggle));
 
-      // Language switch (NL / EN)
-      const langBtns = el('div', { style: { display: 'flex', gap: '10px' } });
-      Object.values(LANGS).forEach((L) => {
-        const active = I18N.lang === L.code;
-        const b = el('button.wb-action.' + (active ? 'primary' : 'secondary'), { style: { padding: '8px 20px', fontSize: '20px' } }, `${L.flag} ${L.name}`);
-        onTap(b, () => {
-          Sound.fx.tap();
-          I18N.setLang(L.code);
-          Progress.reload();
-          close();
-          if (Workbook.currentSet) Workbook.launchSet(Workbook.currentSet);
-          else Workbook.show(CoverScene);
-        });
-        langBtns.appendChild(b);
-      });
+      // Language indicator (NL active; EN coming soon with dedicated voice pack)
+      const langBtns = el('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } },
+        el('span.wb-action.primary', { style: { padding: '8px 20px', fontSize: '20px', cursor: 'default' } }, 'Nederlands'),
+        el('span.wb-action.secondary', { style: { padding: '8px 18px', fontSize: '18px', opacity: '0.5', cursor: 'default', boxShadow: 'none' } }, 'English (binnenkort)')
+      );
       modal.appendChild(el('div.parent-row', {}, el('span', {}, I18N.t('parent.language')), langBtns));
 
       // 2-tap progress reset
@@ -2877,7 +2934,7 @@ const Overlays = (() => {
         Sound.fx.pop();
         close();
       });
-      modal.appendChild(el('div.parent-row', {}, el('span', {}, ''), resetBtn));
+      modal.appendChild(el('div.parent-row', {}, el('span', {}, I18N.t('parent.progress')), resetBtn));
     });
   }
 
