@@ -1367,13 +1367,14 @@ function CoverScene(root) {
 
   // Interactive lamb buddy grazing on the right meadow (tap to baa & bounce!)
   const lambImg = el('img.cover-lamb-img', { src: 'img/sheep_body.webp', alt: 'Schaapje', decoding: 'async', draggable: 'false' });
-  const lamb = el('div.cover-lamb', {}, lambImg);
+  const lambShadow = el('div.cover-lamb-shadow', { 'aria-hidden': 'true' });
+  const lamb = el('div.cover-lamb', {}, lambShadow, lambImg);
   onTap(lamb, () => {
     Sound.fx.baa();
     lambImg.src = 'img/sheep_baa.webp';
     replayClass(lamb, 'hop');
     const note = el('div.lamb-note', {}, '♪');
-    pos(note, 760, 444, 36, 36);
+    pos(note, 760, 456, 36, 36);
     cover.appendChild(note);
     note.animate([
       { transform: 'translateY(0) scale(0.6)', opacity: 1 },
@@ -1382,7 +1383,31 @@ function CoverScene(root) {
     setTimeout(() => { if (lambImg.isConnected) lambImg.src = 'img/sheep_body.webp'; }, 620);
   });
 
-  // Listen button + Start button at bottom of cover
+  // Soft hand-painted foreground grass tufts overlapping Charly's paws & the lamb's hooves
+  // so both characters sit physically IN the watercolor meadow rather than pasted on top!
+  const grassTufts = el('div.cover-meadow-fg', {
+    'aria-hidden': 'true',
+    html: `<svg viewBox="0 0 1108 846" preserveAspectRatio="none">
+      <!-- Soft meadow grass blades around Charly's paws -->
+      <g fill="none" stroke-linecap="round" opacity="0.88">
+        <path d="M402 632 Q396 614 388 606 M410 634 Q410 612 414 600 M420 635 Q426 616 434 608" stroke="#6c8d47" stroke-width="3.2"/>
+        <path d="M466 638 Q462 622 456 614 M475 639 Q477 620 482 612 M486 638 Q493 624 500 617" stroke="#7c9c52" stroke-width="3"/>
+        <path d="M538 636 Q534 618 528 609 M548 636 Q550 615 556 604 M558 635 Q566 620 575 612" stroke="#678842" stroke-width="3.2"/>
+        <path d="M582 632 Q588 614 596 605 M592 631 Q601 618 610 614" stroke="#85a65b" stroke-width="2.6"/>
+        <!-- Tiny meadow buttercup & daisy tucked right in front of Charly's paws -->
+        <circle cx="424" cy="624" r="4.5" fill="#f7d358" stroke="#8f752b" stroke-width="1"/>
+        <circle cx="566" cy="622" r="5" fill="#fffaf0" stroke="#9aa87a" stroke-width="1"/><circle cx="566" cy="622" r="2.2" fill="#e8b838"/>
+      </g>
+      <!-- Soft grass blades around the lamb's hooves -->
+      <g fill="none" stroke-linecap="round" opacity="0.88">
+        <path d="M718 614 Q712 598 706 592 M726 616 Q727 598 732 589 M736 615 Q742 602 748 596" stroke="#6c8d47" stroke-width="2.8"/>
+        <path d="M768 618 Q766 602 762 594 M778 618 Q782 602 788 594 M792 616 Q800 603 807 597" stroke="#7c9c52" stroke-width="2.8"/>
+        <circle cx="744" cy="608" r="4" fill="#f7d358" stroke="#8f752b" stroke-width="1"/>
+      </g>
+    </svg>`,
+  });
+
+  // Listen button + Start button nestled cleanly in the bottom sage-linen book margin
   const listenBtn = el('button.cover-listen', {
     html: `<span class="ico">${ICON.speaker}</span>`,
     'aria-label': I18N.t('listen'),
@@ -1408,13 +1433,14 @@ function CoverScene(root) {
 
   const actionRow = el('div.cover-actions', {}, listenBtn, playBtn);
 
-  cover.append(label, bubble, lamb, actionRow);
+  cover.append(label, bubble, lamb, grassTufts, actionRow);
   if (starBadge) cover.appendChild(starBadge);
   wrap.append(ribbon, cover);
   root.appendChild(wrap);
 
-  // 2D painted Charly grounded on the painted meadow (never CSS-wiggled!)
-  const charly = new Charly(cover, { x: 356, y: 318, w: 285, pose: 'wave', quietTap: true });
+  // 2D painted Charly grounded deeper in the painted meadow (never CSS-wiggled!)
+  const charly = new Charly(cover, { x: 364, y: 342, w: 280, pose: 'wave', quietTap: true });
+  charly.root.classList.add('cover-charly');
   onTap(charly.root, speakWelcome);
 
   // Decode key cover visuals BEFORE revealing so Charly & the lamb NEVER float in empty space,

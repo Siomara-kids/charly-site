@@ -708,105 +708,160 @@ body.theme-night .wb-book { background-color: #5c8759; }
   position: relative; width: 100%; height: 100%; z-index: 2;
   border-radius: 14px 24px 24px 14px;
   background: #6c8a66 url(img/cover_bg.webp) center / cover no-repeat;
-  border: 4px solid #4c331f;
-  box-shadow: 0 22px 44px rgba(48, 32, 16, 0.34), 0 8px 0 #3a2617;
-  padding: 102px 56px 26px 96px;
+  border: 3.5px solid #4c4230;
+  box-shadow: 0 22px 44px rgba(48, 32, 16, 0.34), 0 8px 0 #3a3122;
+  padding: 118px 56px 24px 96px;
   display: flex; flex-direction: column; align-items: center; justify-content: space-between;
 }
 /* Ribbon sits BEHIND .cover-book (z-index: 1) so it visibly emerges from inside the book pages! */
 .cover-ribbon {
   position: absolute; bottom: -26px; right: 164px; width: 40px; height: 54px;
-  background: #d95252; border: 3.5px solid #4c331f; border-top: none;
+  background: #c9524c; border: 3px solid #4c331f; border-top: none;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
   z-index: 1; pointer-events: none;
 }
 .cover-stars {
-  position: absolute; top: 28px; right: 34px;
+  position: absolute; top: 26px; right: 32px;
   display: inline-flex; align-items: center; gap: 8px;
   padding: 5px 16px 5px 11px;
-  background: rgba(255, 253, 245, 0.94); border: 3px solid #4c331f; border-radius: 999px;
-  font-size: 24px; font-weight: 800; color: #46301d;
-  box-shadow: 0 4px 0 rgba(76, 51, 31, 0.22);
+  background: rgba(248, 240, 220, 0.94); border: 2.5px solid #7a6440; border-radius: 999px;
+  font-size: 23px; font-weight: 800; color: #4a3a22;
+  box-shadow: 0 3px 0 rgba(74, 58, 34, 0.24);
 }
-.cover-stars svg { width: 26px; height: 26px; }
+.cover-stars svg { width: 25px; height: 25px; }
+
+/* Grounded watercolor-harmonized Charly & lamb on the cover (no CSS wiggle on .charly!) */
+.cover-charly canvas {
+  filter: sepia(0.08) saturate(0.95) brightness(0.985) drop-shadow(0 5px 6px rgba(64, 78, 36, 0.24));
+}
+.cover-charly .charly-shadow {
+  left: 14%; right: 14%; bottom: 2px; height: 22px;
+  background: radial-gradient(ellipse at center, rgba(64, 82, 34, 0.42) 0%, rgba(64, 82, 34, 0) 74%);
+}
 .cover-lamb {
-  position: absolute; left: 684px; top: 472px; width: 164px; height: 144px;
-  cursor: pointer; z-index: 6;
+  position: absolute; left: 686px; top: 484px; width: 158px; height: 138px;
+  cursor: pointer; z-index: 5;
 }
-.cover-lamb-img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.cover-lamb-shadow {
+  position: absolute; left: 18%; right: 16%; bottom: 2px; height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(64, 82, 34, 0.42) 0%, rgba(64, 82, 34, 0) 74%);
+  pointer-events: none;
+}
+.cover-lamb-img {
+  position: relative; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+  filter: sepia(0.09) saturate(0.94) brightness(0.98) drop-shadow(0 4px 5px rgba(64, 78, 36, 0.22));
+}
 .cover-lamb.hop { animation: lambHop 0.48s cubic-bezier(.25,1.4,.5,1); }
 @keyframes lambHop {
   0%, 100% { transform: translateY(0); }
   45% { transform: translateY(-22px) rotate(-4deg); }
 }
-.lamb-note {
-  position: absolute; font-size: 34px; font-weight: 800; color: #ffe578;
-  text-shadow: 0 2px 0 #4c331f; pointer-events: none; z-index: 12;
+.cover-meadow-fg {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  pointer-events: none; z-index: 6;
 }
+.cover-meadow-fg svg { width: 100%; height: 100%; display: block; }
+.lamb-note {
+  position: absolute; font-size: 34px; font-weight: 800; color: #f6d56a;
+  text-shadow: 0 2px 0 #5c4623; pointer-events: none; z-index: 12;
+}
+
+/* Classic stitched parchment storybook title bookplate */
 .cover-label {
   position: relative;
-  background: rgba(253, 248, 234, 0.94);
-  border-radius: 24px 20px 26px 18px / 20px 24px 18px 26px;
-  padding: 16px 46px;
-  border: 3.5px solid #4c331f;
-  box-shadow: 0 7px 0 rgba(76, 51, 31, 0.22);
+  background: linear-gradient(180deg, #faf3e1 0%, #f1e4c6 100%);
+  border-radius: 18px;
+  padding: 14px 48px 13px 48px;
+  border: 2.5px solid #7d6844;
+  box-shadow:
+    inset 0 0 0 5px #f7eed9,
+    inset 0 0 0 6.5px rgba(154, 128, 76, 0.55),
+    0 6px 14px rgba(52, 42, 22, 0.16);
   text-align: center;
 }
 .cover-title {
-  font-size: 56px; font-weight: 800; color: #365e32; line-height: 1.06; margin: 0;
+  font-size: 52px; font-weight: 800; color: #365933; line-height: 1.06; margin: 0;
+  letter-spacing: -0.3px;
 }
 .cover-sub {
-  font-size: 23px; font-weight: 700; color: #bd7c1a; margin: 2px 0 0 0;
+  font-size: 21px; font-weight: 700; color: #9c722c; margin: 1px 0 0 0;
+  letter-spacing: 1.2px; text-transform: uppercase;
 }
 /* Hidden until Charly is actually speaking so kids never stare at silent unread text */
 .cover-bubble {
-  position: absolute; left: 646px; top: 288px; width: 380px;
-  background: #fffdf7; border: 3.5px solid #4c331f;
-  border-radius: 26px 22px 24px 20px / 22px 26px 20px 24px;
-  padding: 16px 20px;
-  font-size: 21px; font-weight: 700; line-height: 1.35; color: #46301d;
-  box-shadow: 0 7px 0 rgba(76, 51, 31, 0.22);
-  pointer-events: none; z-index: 7;
+  position: absolute; left: 650px; top: 306px; width: 372px;
+  background: linear-gradient(180deg, #faf4e4 0%, #f2e7cc 100%);
+  border: 2.5px solid #7a6440;
+  border-radius: 22px 20px 22px 18px;
+  padding: 15px 19px;
+  font-size: 20px; font-weight: 700; line-height: 1.35; color: #4a3a22;
+  box-shadow: inset 0 0 0 3.5px rgba(255, 250, 236, 0.7), 0 6px 14px rgba(52, 42, 22, 0.18);
+  pointer-events: none; z-index: 8;
   opacity: 0; transform: scale(0.92) translateY(8px);
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 .cover-bubble.show { opacity: 1; transform: scale(1) translateY(0); }
 .cover-bubble::before {
-  content: ''; position: absolute; left: -16px; top: 46px;
-  border-top: 11px solid transparent; border-bottom: 11px solid transparent;
-  border-right: 16px solid #4c331f;
+  content: ''; position: absolute; left: -14px; top: 44px;
+  border-top: 10px solid transparent; border-bottom: 10px solid transparent;
+  border-right: 14px solid #7a6440;
 }
 .cover-bubble::after {
-  content: ''; position: absolute; left: -11px; top: 49px;
+  content: ''; position: absolute; left: -10px; top: 46px;
   border-top: 8px solid transparent; border-bottom: 8px solid transparent;
-  border-right: 12px solid #fffdf7;
+  border-right: 11px solid #f6eedb;
 }
+
+/* Embossed brass-gold & stitched parchment buttons nestled cleanly in the bottom sage-linen border */
 .cover-actions {
-  display: flex; align-items: center; gap: 20px;
+  display: flex; align-items: center; gap: 16px;
+  z-index: 7;
 }
 .cover-listen {
-  width: 82px; height: 82px; border-radius: 50%;
-  border: 4px solid #4c331f;
-  background: #fffdf7;
+  position: relative;
+  width: 66px; height: 66px; border-radius: 50%;
+  border: 2.5px solid #6b542c;
+  background: linear-gradient(180deg, #faf2dc 0%, #e7d6af 100%);
   display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 7px 0 #4c331f; cursor: pointer;
-  transition: transform 0.12s ease;
+  box-shadow:
+    inset 0 0 0 4px rgba(255, 251, 240, 0.6),
+    inset 0 0 0 5.5px rgba(145, 118, 64, 0.35),
+    0 4px 0 #574322,
+    0 7px 14px rgba(36, 26, 12, 0.24);
+  cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.cover-listen .ico { width: 38px; height: 38px; display: inline-flex; }
-.cover-listen.pressed { transform: translateY(3px); box-shadow: 0 4px 0 #4c331f; }
+.cover-listen .ico { width: 30px; height: 30px; display: inline-flex; opacity: 0.85; }
+.cover-listen.pressed {
+  transform: translateY(3px);
+  box-shadow: inset 0 0 0 4px rgba(255, 251, 240, 0.6), 0 1px 0 #574322;
+}
 
 .cover-play {
-  display: inline-flex; align-items: center; gap: 16px;
-  padding: 18px 56px;
-  border-radius: 36px 30px 34px 28px / 30px 36px 28px 34px;
-  border: 4px solid #4c331f;
-  background: linear-gradient(180deg, #ffe578 0%, #ffc42e 100%);
-  color: #46301d; font-family: inherit; font-size: 40px; font-weight: 800;
-  box-shadow: 0 8px 0 #4c331f, 0 14px 26px rgba(48, 32, 16, 0.25);
-  cursor: pointer; transition: transform 0.14s ease;
+  position: relative;
+  display: inline-flex; align-items: center; gap: 13px;
+  padding: 13px 46px;
+  border-radius: 999px;
+  border: 2.5px solid #634d24;
+  background: linear-gradient(180deg, #f2d98d 0%, #d8ae50 100%);
+  color: #423116; font-family: inherit; font-size: 34px; font-weight: 800;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 250, 232, 0.65),
+    inset 0 0 0 5px rgba(255, 246, 214, 0.26),
+    0 4px 0 #54401e,
+    0 8px 18px rgba(36, 26, 12, 0.26);
+  cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
-.cover-play svg { width: 40px; height: 40px; filter: drop-shadow(0 2px 0 rgba(76, 51, 31, 0.24)); }
-.cover-play.pressed { transform: translateY(4px); box-shadow: 0 4px 0 #4c331f; }
+.cover-play::after {
+  content: ''; position: absolute; top: 5px; right: 7px; bottom: 5px; left: 7px;
+  border: 1.5px dashed rgba(99, 77, 36, 0.38);
+  border-radius: 999px; pointer-events: none;
+}
+.cover-play svg { width: 32px; height: 32px; filter: drop-shadow(0 1px 0 rgba(99, 77, 36, 0.3)); }
+.cover-play.pressed {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 0 rgba(255, 250, 232, 0.5), 0 1px 0 #54401e;
+}
 
 /* ---------------------------------------------------------------- Completion Card & Overlays */
 .done-card {
