@@ -1,11 +1,11 @@
-/* Main controller for Charly's Pop-Up Boek
- * - Bookshelf rendering & opening flagship world De Boerderij
- * - Toddler-friendly discovery counter, floating toast, Day/Night mode, Kiekeboe helper
- * - 2-second press-and-hold Parent Corner gate */
+/* Main controller for Charly's Pop-Up Boek (v2 — True 3D Folding Pop-Up Book)
+ * - Bookshelf rendering & opening flagship 3-spread world De Boerderij
+ * - Physical 3D page-turns (< / > + swipe), spread dot indicator, Day/Night mode
+ * - Toddler-friendly discovery counter, floating toast, Kiekeboe helper & 2s Parent Corner */
 'use strict';
 
 (() => {
-  const STORAGE_KEY = 'charly_popup_v1';
+  const STORAGE_KEY = 'charly_popup_v2';
   let discovered = new Set();
   let nightMode = false;
   let currentWorld = POPUP_WORLDS[0];
@@ -68,11 +68,24 @@
     }
   }
 
+  function updateSpreadUi(idx, total, spread) {
+    document.getElementById('world-title-pill').textContent = spread ? spread.title : currentWorld.title;
+    document.getElementById('prev-page-btn').classList.toggle('hidden', idx <= 0);
+    document.getElementById('next-page-btn').classList.toggle('hidden', idx >= total - 1);
+
+    const dotsEl = document.getElementById('spread-dots');
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'spread-dot' + (i === idx ? ' active' : '');
+      dotsEl.appendChild(dot);
+    }
+  }
+
   function openWorld(world) {
     currentWorld = world;
-    document.getElementById('world-title-pill').textContent = world.title;
     updateDiscoveryHud(false);
-    BookEngine.loadWorld(world, discovered);
+    BookEngine.loadWorld(world, discovered, 0);
 
     document.body.classList.remove('view-shelf');
     document.body.classList.add('view-book');
@@ -90,6 +103,13 @@
     document.body.classList.add('view-shelf');
     document.getElementById('book-view').setAttribute('aria-hidden', 'true');
     if (shelfCharly) shelfCharly.play('wave');
+  }
+
+  function doTurnPage(dir) {
+    PopupAudio.unlock();
+    if (BookEngine.turnPage(dir, discovered)) {
+      PopupAudio.playSfx('pageOpen');
+    }
   }
 
   /* ==================== INTERACTIONS & DISCOVERY ==================== */
@@ -125,7 +145,7 @@
     BookEngine.playCharly('jump');
     const layer = document.getElementById('celebrate-layer');
     const icons = ['⭐', '🐾', '✨', '🌼', '💛'];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 20; i++) {
       const s = document.createElement('div');
       s.className = 'confetti-star';
       s.textContent = icons[i % icons.length];
@@ -154,9 +174,8 @@
       return;
     }
 
-    // Play expressive animal/prop sound first, then Marleen speaks the crisp Dutch word!
     if (item.sfx) PopupAudio.playSfx(item.sfx);
-    if (item.word) PopupAudio.speakWord(item.word, 0.36);
+    if (item.word) PopupAudio.speakWord(item.word, 0.34);
 
     showWordToast(item.img || 'img/charly_head.webp', item.name || item.label, item.soundText);
 
@@ -184,6 +203,7 @@
     document.body.classList.toggle('mode-night', nightMode);
     document.body.classList.toggle('mode-day', !nightMode);
     PopupAudio.setNightMode(nightMode);
+    BookEngine.setNightMode(nightMode);
 
     document.getElementById('night-icon').textContent = nightMode ? '☀️' : '🌙';
     document.getElementById('night-label').textContent = nightMode ? 'Dag' : 'Nacht';
@@ -262,7 +282,6 @@
     loadProgress();
     renderBookshelf();
 
-    // Live 2D Charly greeting on the bookshelf!
     const shelfCanvas = document.getElementById('shelf-charly-canvas');
     if (shelfCanvas) {
       shelfCharly = new CharlyStandee(shelfCanvas);
@@ -276,15 +295,29 @@
       });
     }
 
-    BookEngine.init({ onInteract: handleStandeeInteract });
+    BookEngine.init({
+      onInteract: handleStandeeInteract,
+      onSpreadChange: updateSpreadUi,
+    });
 
-    // Top HUD & Bottom Dock listeners
+    // Expose tiny test hook for E2E playtest verification
+    window.__popupTest = {
+      turnPage: (dir) => doTurnPage(dir),
+      triggerAnimal: (id) => BookEngine.triggerAnimalById(id),
+      getSpread: () => BookEngine.getCurrentSpreadIndex(),
+    };
+
     document.getElementById('back-shelf-btn').addEventListener('click', returnToShelf);
     document.getElementById('toggle-night-btn').addEventListener('click', toggleNightMode);
+    document.getElementById('prev-page-btn').addEventListener('click', () => doTurnPage(-1));
+    document.getElementById('next-page-btn').addEventListener('click', () => doTurnPage(1));
+    window.addEventListener('popup-swipe-turn', (e) => {
+      if (e.detail && e.detail.dir) doTurnPage(e.detail.dir);
+    });
 
     document.getElementById('peek-btn').addEventListener('click', () => {
       PopupAudio.unlock();
-      const animals = currentWorld.animals || [];
+      const animals = BookEngine.getCurrentSpreadAnimals();
       const undiscovered = animals.filter((a) => !discovered.has(a.id));
       const pool = undiscovered.length ? undiscovered : animals;
       if (pool.length) {
@@ -297,30 +330,6 @@
       handleStandeeInteract({ id: 'charly', name: 'Charly', soundText: 'Woef!', img: 'img/charly_head.webp' }, false);
     });
 
-    // Sun & Moon taps on the paper sky backdrop
-    document.getElementById('sun-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      PopupAudio.unlock();
-      const btn = e.currentTarget;
-      btn.classList.add('happy');
-      setTimeout(() => btn.classList.remove('happy'), 600);
-      PopupAudio.playSfx('sun');
-      PopupAudio.speakWord('zon', 0.25);
-      showWordToast('img/bg_sun_face.webp', 'Zon', 'Straal! ☀️');
-    });
-
-    document.getElementById('moon-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      PopupAudio.unlock();
-      const btn = e.currentTarget;
-      btn.classList.add('happy');
-      setTimeout(() => btn.classList.remove('happy'), 600);
-      PopupAudio.playSfx('moon');
-      PopupAudio.speakWord('maan', 0.35);
-      showWordToast('img/w_maan.webp', 'Maan', 'Twinkel! 🌙');
-    });
-
-    // Music quick toggles
     document.querySelectorAll('#shelf-music-btn, #book-music-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         PopupAudio.unlock();
@@ -330,14 +339,12 @@
       });
     });
 
-    // 2-second press-and-hold Parent Corner gates
     document.querySelectorAll('.parent-hold-btn').forEach(attachParentHold);
     document.getElementById('parent-close-btn').addEventListener('click', closeParentModal);
     document.getElementById('parent-modal').addEventListener('click', (e) => {
       if (e.target.id === 'parent-modal') closeParentModal();
     });
 
-    // Parent Corner settings
     document.getElementById('opt-music').addEventListener('change', (e) => {
       PopupAudio.setMusic(e.target.checked);
       syncMusicButtons();

@@ -46,15 +46,12 @@
         <span class="section-pill">🐾 Dierenwerelden</span>
       </div>
 
-      <div class="bookshelf-row" id="bookshelf-row">
-        <!-- Books populated by main.js -->
-      </div>
+      <div class="bookshelf-row" id="bookshelf-row"></div>
       <div class="wooden-shelf-ledge" aria-hidden="true">
         <div class="shelf-lip"></div>
         <div class="shelf-shadow"></div>
       </div>
 
-      <!-- Friendly Charly guide greeting on the shelf -->
       <div class="shelf-charly-corner" id="shelf-charly-btn" role="button" tabindex="0" aria-label="Tik op Charly">
         <canvas id="shelf-charly-canvas" width="220" height="243"></canvas>
         <div class="shelf-speech" id="shelf-speech">Hoi! Tik op De Boerderij! 🐾</div>
@@ -79,7 +76,7 @@
         </button>
       </div>
 
-      <div class="world-title-pill" id="world-title-pill">De Boerderij</div>
+      <div class="world-title-pill" id="world-title-pill">Bij de Rode Schuur</div>
 
       <div class="hud-right">
         <div class="discovery-pill" id="discovery-pill" aria-live="polite">
@@ -101,67 +98,31 @@
       </div>
     </div>
 
-    <!-- 3D Interactive Pop-Up Book Stage -->
-    <div id="stage-wrap">
-      <div id="book-3d" class="book-closed">
-        <!-- Hardcover base & layered page stack -->
-        <div class="book-hardcover-shadow"></div>
-        <div class="book-hardcover">
-          <div class="book-cover-trim"></div>
-        </div>
-        <div class="book-page-stack-front"></div>
-        <div class="book-page-stack-left"></div>
-        <div class="book-page-stack-right"></div>
+    <!-- Full-Bleed Three.js 3D Pop-Up Stage -->
+    <div id="stage-wrap"></div>
 
-        <!-- Open Spread Pages -->
-        <div class="book-spread" id="book-spread">
-          <canvas id="spread-canvas" width="1200" height="760"></canvas>
-          <div class="book-spine-crease" aria-hidden="true"></div>
+    <!-- Big Toddler-Friendly Left / Right Page-Turn Chevrons -->
+    <button id="prev-page-btn" class="page-nav-btn page-prev hidden" type="button" aria-label="Vorige pagina">‹</button>
+    <button id="next-page-btn" class="page-nav-btn page-next" type="button" aria-label="Volgende pagina">›</button>
 
-          <!-- Hinged Upright Paper Sky Backdrop -->
-          <div class="sky-backdrop" id="sky-backdrop">
-            <div class="sky-paper-rim"></div>
-            <div class="sky-day-layer">
-              <img class="sky-cloud cloud-1" src="img/bg_cloud_1.webp" alt="" draggable="false">
-              <img class="sky-cloud cloud-2" src="img/bg_cloud_2.webp" alt="" draggable="false">
-              <img class="sky-cloud cloud-3" src="img/bg_cloud_3.webp" alt="" draggable="false">
-              <button class="sky-celestial sun-btn" id="sun-btn" type="button" aria-label="Zon">
-                <img class="sun-rays" src="img/bg_sun_rays.webp" alt="" draggable="false">
-                <img class="sun-face" src="img/bg_sun_face.webp" alt="" draggable="false">
-              </button>
-            </div>
-            <div class="sky-night-layer">
-              <div class="night-stars" id="night-stars"></div>
-              <button class="sky-celestial moon-btn" id="moon-btn" type="button" aria-label="Maan">
-                <img src="img/w_maan.webp" alt="" draggable="false">
-              </button>
-            </div>
-          </div>
-
-          <!-- Fireflies (visible in Night mode) -->
-          <div class="fireflies-layer" id="fireflies-layer" aria-hidden="true"></div>
-
-          <!-- Layered 3D Pop-Up Standees (Props, Animals, Peekaboo Flaps, Live 2D Charly) -->
-          <div class="standees-layer" id="standees-layer"></div>
-        </div>
-      </div>
+    <!-- Bottom Controls: Spread Dots + WonderFold-style Action Dock -->
+    <div class="book-bottom-area">
+      <div class="spread-dots" id="spread-dots" aria-label="Pagina indicator"></div>
+      <nav class="bottom-dock" aria-label="Boek knoppen">
+        <button id="toggle-night-btn" class="dock-btn dock-night" type="button">
+          <span class="dock-circle" id="night-icon">🌙</span>
+          <span class="dock-label" id="night-label">Nacht</span>
+        </button>
+        <button id="peek-btn" class="dock-btn dock-peek" type="button">
+          <span class="dock-circle">✨</span>
+          <span class="dock-label">Kiekeboe</span>
+        </button>
+        <button id="charly-guide-btn" class="dock-btn dock-charly" type="button">
+          <span class="dock-circle">🔊</span>
+          <span class="dock-label">Charly</span>
+        </button>
+      </nav>
     </div>
-
-    <!-- WonderFold-style Clean Bottom Action Dock -->
-    <nav class="bottom-dock" aria-label="Boek knoppen">
-      <button id="toggle-night-btn" class="dock-btn dock-night" type="button">
-        <span class="dock-circle" id="night-icon">🌙</span>
-        <span class="dock-label" id="night-label">Nacht</span>
-      </button>
-      <button id="peek-btn" class="dock-btn dock-peek" type="button">
-        <span class="dock-circle">✨</span>
-        <span class="dock-label">Kiekeboe</span>
-      </button>
-      <button id="charly-guide-btn" class="dock-btn dock-charly" type="button">
-        <span class="dock-circle">🔊</span>
-        <span class="dock-label">Charly</span>
-      </button>
-    </nav>
   </section>
 
   <!-- ==================== PARENT CORNER MODAL ==================== -->
@@ -203,6 +164,7 @@
   <!-- Celebration sparkles overlay -->
   <div id="celebrate-layer" aria-hidden="true"></div>
 
+  <script src="js/three.min.js"></script>
   <script src="js/charly_anim.js"></script>
   <script src="js/voice_popup.js"></script>
   <script src="js/worlds.js"></script>
