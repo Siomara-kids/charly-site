@@ -149,7 +149,7 @@
     }
 
     if (item.sfx) PopupAudio.playSfx(item.sfx);
-    if (item.word) PopupAudio.speakWord(item.word, 0.34);
+    if (item.word) PopupAudio.speakWord(item.word, 0.72);
 
     showWordToast(item.img || 'img/charly_head.webp', item.name || item.label, item.soundText);
 

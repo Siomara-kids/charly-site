@@ -29,7 +29,7 @@ const POPUP_WORLDS = [
         animals: [
           { id: 'koe', name: 'Koe', word: 'koe', soundText: 'Boe!', sfx: 'cow', img: 'img/w_koe.webp', x: -2.15, z: 0.35, h: 2.55, anim: 'rock' },
           { id: 'paard', name: 'Paard', word: 'paard', soundText: 'Hinnik!', sfx: 'horse', img: 'img/w_paard.webp', x: 2.65, z: -0.25, h: 2.65, anim: 'rear' },
-          { id: 'big', name: 'Big', word: 'big', soundText: 'Knor knor!', sfx: 'pig', img: 'img/w_big.webp', x: -3.25, z: 2.05, h: 1.95, anim: 'bounce' },
+          { id: 'varken', name: 'Varken', word: 'varken', soundText: 'Knor knor!', sfx: 'pig', img: 'img/w_big.webp', x: -3.25, z: 2.05, h: 1.95, anim: 'bounce' },
           { id: 'kat', name: 'Kat', word: 'kat', soundText: 'Miauw!', sfx: 'cat', img: 'img/w_kat.webp', x: 3.55, z: 1.85, h: 1.85, anim: 'hop' },
         ],
       },
