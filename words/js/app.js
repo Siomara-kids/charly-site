@@ -1338,6 +1338,8 @@ function CoverScene(root) {
   const wrap = el('div.cover-wrap.cover-loading');
   // Ribbon bookmark sits BEHIND the hardcover so it visibly emerges from inside the book pages!
   const ribbon = el('div.cover-ribbon', { 'aria-hidden': 'true' });
+  // Cream paper inner page revealed underneath as the front hardcover swings open on Start!
+  const innerPage = el('div.cover-inner-page', { 'aria-hidden': 'true' });
   const cover = el('div.cover-book');
 
   const label = el('div.cover-label', {},
@@ -1424,9 +1426,9 @@ function CoverScene(root) {
     Sound.fx.goed();
     Sound.stopIntro();
     Voice.hush();
-    // Smooth book-opening zoom transition before entering Chapter 1
+    // Physical hardcover swing-open animation around the left cloth spine!
     wrap.classList.add('cover-opening');
-    await wait(reducedMotion() ? 10 : 280);
+    await wait(reducedMotion() ? 10 : 520);
     const firstUnfinished = DATA_WORDS.SETS.find((s) => Progress.starsOf(s.id) === 0);
     Workbook.launchSet(firstUnfinished || DATA_WORDS.SETS[0]);
   });
@@ -1435,7 +1437,7 @@ function CoverScene(root) {
 
   cover.append(label, bubble, lamb, grassTufts, actionRow);
   if (starBadge) cover.appendChild(starBadge);
-  wrap.append(ribbon, cover);
+  wrap.append(ribbon, innerPage, cover);
   root.appendChild(wrap);
 
   // 2D painted Charly grounded deeper in the painted meadow (never CSS-wiggled!)

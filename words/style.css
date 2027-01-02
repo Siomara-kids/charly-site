@@ -41,11 +41,19 @@ html, body {
   overflow: hidden;
 }
 .wb-book.page-open {
-  animation: bookOpen 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bookOpen 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wb-book.page-open .wb-right {
+  transform-origin: left center;
+  animation: pageFlipIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes bookOpen {
-  0%   { transform: scale(0.93) translateY(14px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+  0%   { transform: scale(0.975); opacity: 0.45; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes pageFlipIn {
+  0%   { transform: perspective(1600px) rotateY(-22deg); opacity: 0.72; }
+  100% { transform: perspective(1600px) rotateY(0deg); opacity: 1; }
 }
 .wb-chapter-pill {
   position: absolute; top: 14px; left: 20px; z-index: 6;
@@ -683,6 +691,7 @@ body.theme-night .wb-book { background-color: #5c8759; }
 /* ---------------------------------------------------------------- Illustrated Hardcover Storybook Cover */
 .cover-wrap {
   position: absolute; top: 20px; left: 86px; width: 1108px; height: 846px;
+  perspective: 1800px;
   will-change: transform, opacity;
 }
 /* Hidden until desk + cover art + Charly + lamb are decoded (zero floating-in-space pop-in!) */
@@ -698,11 +707,32 @@ body.theme-night .wb-book { background-color: #5c8759; }
   0%   { opacity: 0; transform: scale(0.84) translateY(28px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
-/* Smooth zoom-into-pages transition when tapping Start */
-.cover-wrap.cover-opening {
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.26s ease;
-  transform: scale(1.06);
+/* Cream lined inner page sitting directly underneath the front cover, revealed as it swings open */
+.cover-inner-page {
+  position: absolute; top: 6px; right: 6px; bottom: 6px; left: 46px; z-index: 1;
+  border-radius: 6px 20px 20px 6px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0, transparent 44px, rgba(124, 165, 196, 0.2) 44px, rgba(124, 165, 196, 0.2) 45.5px),
+    linear-gradient(90deg, #e7dcc2 0%, #f8f1df 7%, #fbf6e8 100%);
+  border: 3px solid #4c4230;
+  box-shadow: inset 14px 0 22px rgba(76, 51, 31, 0.14);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+.cover-wrap.cover-opening .cover-inner-page { opacity: 1; }
+/* Physical 3D hardcover swing-open around the left cloth spine when tapping Start */
+.cover-wrap.cover-opening .cover-book {
+  transform-origin: 48px 50%;
+  animation: coverTurnOpen 0.54s cubic-bezier(0.32, 0.04, 0.26, 1) forwards;
+}
+.cover-wrap.cover-opening .cover-ribbon {
+  transition: opacity 0.2s ease;
   opacity: 0;
+}
+@keyframes coverTurnOpen {
+  0%   { transform: rotateY(0deg); filter: brightness(1); opacity: 1; }
+  75%  { transform: rotateY(-102deg); filter: brightness(0.84); opacity: 1; }
+  100% { transform: rotateY(-122deg); filter: brightness(0.76); opacity: 0; }
 }
 .cover-book {
   position: relative; width: 100%; height: 100%; z-index: 2;
