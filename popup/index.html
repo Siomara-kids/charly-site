@@ -17,8 +17,10 @@
     <div class="room-vignette"></div>
   </div>
 
-  <!-- ==================== BOOKSHELF VIEW ==================== -->
+  <!-- ==================== 3D NURSERY BOOKSHELF VIEW ==================== -->
   <section id="shelf-view" aria-label="Charly's Boekenplank">
+    <div id="shelf-3d-wrap"></div>
+
     <header class="shelf-header">
       <div class="shelf-brand">
         <img class="brand-avatar" src="img/charly_head.webp" alt="Charly">
@@ -41,22 +43,9 @@
       </div>
     </header>
 
-    <main class="shelf-stage">
-      <div class="shelf-section-label">
-        <span class="section-pill">🐾 Dierenwerelden</span>
-      </div>
-
-      <div class="bookshelf-row" id="bookshelf-row"></div>
-      <div class="wooden-shelf-ledge" aria-hidden="true">
-        <div class="shelf-lip"></div>
-        <div class="shelf-shadow"></div>
-      </div>
-
-      <div class="shelf-charly-corner" id="shelf-charly-btn" role="button" tabindex="0" aria-label="Tik op Charly">
-        <canvas id="shelf-charly-canvas" width="220" height="243"></canvas>
-        <div class="shelf-speech" id="shelf-speech">Hoi! Tik op De Boerderij! 🐾</div>
-      </div>
-    </main>
+    <div class="shelf-bottom-hint">
+      <div class="shelf-speech" id="shelf-speech">Hoi! Tik op De Boerderij! 🐾</div>
+    </div>
   </section>
 
   <!-- ==================== 3D POP-UP BOOK VIEW ==================== -->
@@ -170,6 +159,7 @@
   <script src="js/worlds.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/charly_standee.js"></script>
+  <script src="js/shelf_3d.js"></script>
   <script src="js/book_engine.js"></script>
   <script src="js/main.js"></script>
 </body>

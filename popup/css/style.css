@@ -145,19 +145,51 @@ body.mode-night .hud-circle-btn {
   transition: stroke-dashoffset 0.08s linear;
 }
 
-/* ==================== BOOKSHELF VIEW ==================== */
+/* ==================== 3D NURSERY BOOKSHELF VIEW ==================== */
 #shelf-view {
   display: flex;
   flex-direction: column;
-  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  justify-content: space-between;
+  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+#shelf-3d-wrap {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 1;
+}
+#shelf-webgl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
 }
 .shelf-header {
+  position: relative;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1120px;
+  max-width: 1180px;
   width: 100%;
-  margin: 0 auto 10px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+.shelf-header > * {
+  pointer-events: auto;
+}
+.shelf-bottom-hint {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.shelf-bottom-hint .shelf-speech {
+  margin-bottom: 4px;
+  border-radius: 999px;
+  padding: 9px 22px;
+  max-width: none;
+  font-size: clamp(14px, 1.7vw, 18px);
 }
 .shelf-brand {
   display: flex;
@@ -223,11 +255,11 @@ body.mode-night .hud-circle-btn {
   z-index: 3;
 }
 
-/* Miniature 3D Hardcover Books on the Shelf */
+/* Cohesive 2D Storybook Hardcover Books on the Shelf */
 .shelf-book {
   position: relative;
-  width: clamp(148px, 20vw, 215px);
-  height: clamp(195px, 27vw, 276px);
+  width: clamp(164px, 21vw, 232px);
+  aspect-ratio: 3 / 4;
   border: none;
   background: none;
   padding: 0;
@@ -258,40 +290,64 @@ body.mode-night .hud-circle-btn {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 10px 18px 18px 10px;
+  border-radius: 8px 16px 16px 8px;
   border: 3.5px solid #452b1c;
+  background: #f8f1dc;
   box-shadow:
-    inset 12px 0 0 rgba(69, 43, 28, 0.22),
-    inset 15px 0 0 rgba(255, 255, 255, 0.22),
-    6px 8px 0 #452b1c,
-    10px 16px 24px rgba(69, 43, 28, 0.28);
+    0 6px 0 #452b1c,
+    0 14px 24px rgba(69, 43, 28, 0.24);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px 12px 14px 20px;
+  padding: 10px 10px 11px 18px;
 }
-/* Thick paper pages peeking on right edge of closed book */
+.book-cover-photo {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+}
+.book-spine-groove {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 14px;
+  background: linear-gradient(
+    to right,
+    rgba(69, 43, 28, 0.38) 0%,
+    rgba(69, 43, 28, 0.14) 55%,
+    rgba(255, 253, 241, 0.35) 78%,
+    rgba(69, 43, 28, 0.24) 100%
+  );
+  border-right: 1.5px solid rgba(69, 43, 28, 0.25);
+  z-index: 1;
+  pointer-events: none;
+}
+/* Crisp cream page edges on right side of closed hardcover */
 .shelf-book-cover::after {
   content: '';
   position: absolute;
-  top: 6px; right: -1px; bottom: 6px;
-  width: 8px;
+  top: 5px; right: 0; bottom: 5px;
+  width: 7px;
   background: repeating-linear-gradient(
     to right,
-    #f8f1dc 0px, #f8f1dc 2px, #dfd2b5 2px, #dfd2b5 3px
+    #f8f1dc 0px, #f8f1dc 2px, #d9caa8 2px, #d9caa8 3px
   );
   border-left: 2px solid #452b1c;
-  border-radius: 0 4px 4px 0;
+  z-index: 2;
 }
-.shelf-book.locked .shelf-book-cover {
-  filter: saturate(0.75);
+.shelf-book.locked .book-cover-photo {
+  filter: saturate(0.72) brightness(0.95);
 }
 .book-badge-top {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  z-index: 2;
+  z-index: 3;
+  padding-right: 6px;
 }
 .book-progress-pill {
   background: #f8f1dc;
@@ -304,49 +360,27 @@ body.mode-night .hud-circle-btn {
   box-shadow: 0 2px 0 #452b1c;
 }
 .book-soon-pill {
-  background: #f8f1dc;
+  background: rgba(248, 241, 220, 0.94);
   border: 2.5px solid #452b1c;
   border-radius: 999px;
   padding: 3px 10px;
   font-size: 12px;
   font-weight: 800;
   color: #734c28;
-}
-.book-cover-art {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 4px 0;
-}
-.book-cover-art img {
-  max-width: 78%;
-  max-height: 112px;
-  object-fit: contain;
-  filter:
-    drop-shadow(0 0 2px #f8f1dc)
-    drop-shadow(0 0 2px #f8f1dc)
-    drop-shadow(0 6px 8px rgba(69, 43, 28, 0.28));
-}
-.book-cover-art .cover-sub-img {
-  position: absolute;
-  right: 2px;
-  bottom: 0;
-  width: 56px;
-  height: 56px;
+  box-shadow: 0 2px 0 rgba(69, 43, 28, 0.4);
 }
 .book-cover-title {
-  background: #f8f1dc;
+  background: rgba(248, 241, 220, 0.96);
   border: 2.5px solid #452b1c;
-  border-radius: 12px;
-  padding: 6px 8px;
+  border-radius: 11px;
+  padding: 5px 8px;
+  margin-right: 6px;
   text-align: center;
-  font-size: clamp(14px, 1.7vw, 18px);
+  font-size: clamp(14px, 1.65vw, 18px);
   font-weight: 900;
   color: #452b1c;
-  box-shadow: 0 3px 0 rgba(69, 43, 28, 0.25);
-  z-index: 2;
+  box-shadow: 0 3px 0 rgba(69, 43, 28, 0.28);
+  z-index: 3;
 }
 
 /* Honey-Oak Wooden Shelf Ledge */

@@ -10,7 +10,7 @@
 
 const BookEngine = (() => {
   let container, renderer, scene, camera;
-  let bookRoot, leftPageMesh, rightPageMesh, turningPageGroup, turningPageMesh;
+  let bookRoot, leftPageMesh, rightPageMesh, turningPageGroup, turningFrontMesh, turningBackMesh;
   let popupsGroup, skyGroup, skyDayMat, skyNightMat, sunGroup, moonMesh, cloudsGroup, starsGroup, firefliesGroup;
   let dirLight, hemiLight, nightGlowLight;
   let raycaster, pointer;
@@ -638,18 +638,38 @@ const BookEngine = (() => {
     rightPageMesh.position.y = 0.02;
     bookRoot.add(rightPageMesh);
 
-    // Physical 3D Turning Page Leaf (hinged at center spine x = 0)
+    // Physical 3D Double-Sided Textured Turning Page Leaf (hinged at center spine x = 0)
     turningPageGroup = new THREE.Group();
-    turningPageGroup.position.set(0, 0.06, 0);
+    turningPageGroup.position.set(0, 0.08, 0);
     turningPageGroup.visible = false;
-    const turnGeo = createCurvedPageGeometry(HALF_W, BOOK_D, true);
-    turningPageMesh = new THREE.Mesh(
-      turnGeo,
-      new THREE.MeshStandardMaterial({ color: 0xf8f1dc, roughness: 0.8, side: THREE.DoubleSide })
+
+    const frontTurnGeo = new THREE.PlaneGeometry(HALF_W, BOOK_D, 20, 4);
+    frontTurnGeo.rotateX(-Math.PI / 2);
+    frontTurnGeo.translate(HALF_W / 2, 0.008, 0);
+    const fUv = frontTurnGeo.attributes.uv;
+    for (let i = 0; i < fUv.count; i++) fUv.setX(i, 0.5 + fUv.getX(i) * 0.5);
+
+    const backTurnGeo = new THREE.PlaneGeometry(HALF_W, BOOK_D, 20, 4);
+    backTurnGeo.rotateX(-Math.PI / 2);
+    backTurnGeo.translate(HALF_W / 2, -0.008, 0);
+    const bUv = backTurnGeo.attributes.uv;
+    for (let i = 0; i < bUv.count; i++) bUv.setX(i, 0.5 - bUv.getX(i) * 0.5);
+
+    turningFrontMesh = new THREE.Mesh(
+      frontTurnGeo,
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, side: THREE.FrontSide })
     );
-    turningPageMesh.castShadow = true;
-    turningPageMesh.receiveShadow = true;
-    turningPageGroup.add(turningPageMesh);
+    turningFrontMesh.castShadow = true;
+    turningFrontMesh.receiveShadow = true;
+
+    turningBackMesh = new THREE.Mesh(
+      backTurnGeo,
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, side: THREE.BackSide })
+    );
+    turningBackMesh.castShadow = true;
+    turningBackMesh.receiveShadow = true;
+
+    turningPageGroup.add(turningFrontMesh, turningBackMesh);
     bookRoot.add(turningPageGroup);
 
     // Container for all pop-up standees on the active spread
@@ -1109,16 +1129,39 @@ const BookEngine = (() => {
     const nextIdx = currentSpreadIdx + dir;
     if (nextIdx < 0 || nextIdx >= currentWorld.spreads.length) return false;
 
+    const curSpread = currentWorld.spreads[currentSpreadIdx];
+    const nextSpread = currentWorld.spreads[nextIdx];
+    const curTex = loadRawTexture(curSpread.groundImg);
+    const nextTex = loadRawTexture(nextSpread.groundImg);
+
     pageTurnState = {
       dir,
       progress: 0,
       nextSpreadIdx: nextIdx,
       discoveredSet,
-      swapped: false,
+      curTex,
+      nextTex,
+      leafStarted: false,
+      leafLanded: false,
     };
-    turningPageGroup.visible = true;
-    turningPageGroup.rotation.z = dir > 0 ? 0 : Math.PI;
     return true;
+  }
+
+  function updateTurningPageCurl(angleRad) {
+    // Graceful physical paper flex as the leaf arcs through the air (0 -> PI -> 0)
+    const flex = Math.sin(angleRad) * 0.42;
+    [turningFrontMesh, turningBackMesh].forEach((mesh, idx) => {
+      const pos = mesh.geometry.attributes.position;
+      const yBias = idx === 0 ? 0.008 : -0.008;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const u = Math.max(0, Math.min(1, x / HALF_W));
+        const arch = Math.sin(u * Math.PI) * (0.18 + flex);
+        pos.setY(i, arch + yBias);
+      }
+      pos.needsUpdate = true;
+      mesh.geometry.computeVertexNormals();
+    });
   }
 
   /* ==================== 3D SPARKLE BURST PARTICLES ==================== */
@@ -1260,15 +1303,21 @@ const BookEngine = (() => {
     return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
   }
 
-  function applyFoldAmount(globalFold) {
-    // Sky arch unfolds from flat (-PI/2) to upright (-0.06)
-    const skyT = Math.max(0, Math.min(1, globalFold * 1.15));
-    skyGroup.rotation.x = -Math.PI / 2 * (1 - easeOutBack(Math.min(1, skyT))) - 0.04;
+  function applyFoldAmount(globalFold, isClosing = false) {
+    // Sky arch unfolds smoothly from flat (-PI/2) to upright (-0.04)
+    const clamped = Math.max(0, Math.min(1, globalFold));
+    const skyT = Math.max(0, Math.min(1, clamped * 1.12));
+    const skyEase = isClosing ? (skyT * skyT) : (skyT >= 1 ? 1 : easeOutBack(skyT));
+    skyGroup.rotation.x = -Math.PI / 2 * (1 - skyEase) - 0.04;
+    skyGroup.visible = clamped > 0.03;
 
     for (const s of standees) {
-      const localT = Math.max(0, Math.min(1, (globalFold - s.foldDelay) / Math.max(0.25, 1 - s.foldDelay)));
-      const eased = localT >= 1 ? 1 : easeOutBack(localT);
+      const delay = isClosing ? (0.18 - Math.min(0.18, s.foldDelay)) : s.foldDelay;
+      const localT = Math.max(0, Math.min(1, (clamped - delay) / Math.max(0.25, 1 - delay)));
+      const eased = isClosing ? (localT * localT) : (localT >= 1 ? 1 : easeOutBack(localT));
       s.pivot.rotation.x = -Math.PI / 2 * (1 - eased);
+      // Tuck completely flush onto page when folded flat so turning leaf NEVER clips a standee!
+      s.pivot.visible = localT > 0.03;
     }
   }
 
@@ -1283,41 +1332,79 @@ const BookEngine = (() => {
       charlyObj.tex.needsUpdate = true;
     }
 
-    // 2. Book opening & physical 3D page-turn animation
+    // 2. Book opening & physical 3-phase double-sided 3D page-turn animation
+    //    Phase 1 (0.00 -> 0.30): Fold all pop-ups flat onto the page (zero clipping!)
+    //    Phase 2 (0.30 -> 0.72): Textured double-sided paper leaf turns 180° across the spine!
+    //    Phase 3 (0.72 -> 1.00): New spread's pop-ups spring upright with staggered elastic bounce!
     if (pageTurnState) {
-      pageTurnState.progress = Math.min(1, pageTurnState.progress + dt * 1.45);
+      pageTurnState.progress = Math.min(1, pageTurnState.progress + dt * 0.85);
       const p = pageTurnState.progress;
-      // Fold down current spread in first half, swap spread at midpoint, spring up new spread in second half!
-      if (p < 0.45) {
-        const fold = 1 - (p / 0.45);
-        applyFoldAmount(fold);
-      } else if (!pageTurnState.swapped) {
-        pageTurnState.swapped = true;
-        currentSpreadIdx = pageTurnState.nextSpreadIdx;
-        buildSpread(currentSpreadIdx, pageTurnState.discoveredSet);
-        applyFoldAmount(0);
+
+      if (p < 0.30) {
+        const fold = 1 - (p / 0.30);
+        applyFoldAmount(fold, true);
+      } else if (p < 0.72) {
+        if (!pageTurnState.leafStarted) {
+          pageTurnState.leafStarted = true;
+          applyFoldAmount(0, true);
+          popupsGroup.visible = false;
+          skyGroup.visible = false;
+
+          if (pageTurnState.dir > 0) {
+            // Turning forward (right -> left): front of leaf = current right, back = next left
+            turningFrontMesh.material.map = pageTurnState.curTex;
+            turningBackMesh.material.map = pageTurnState.nextTex;
+            // Immediately reveal next spread's right half underneath!
+            rightPageMesh.material.map = pageTurnState.nextTex;
+            rightPageMesh.material.needsUpdate = true;
+          } else {
+            // Turning backward (left -> right): back of leaf = current left, front = next right
+            turningBackMesh.material.map = pageTurnState.curTex;
+            turningFrontMesh.material.map = pageTurnState.nextTex;
+            // Immediately reveal next spread's left half underneath!
+            leftPageMesh.material.map = pageTurnState.nextTex;
+            leftPageMesh.material.needsUpdate = true;
+          }
+          turningFrontMesh.material.needsUpdate = true;
+          turningBackMesh.material.needsUpdate = true;
+          turningPageGroup.visible = true;
+        }
+
+        const tp = (p - 0.30) / 0.42; // 0..1
+        const easeP = tp < 0.5 ? 2 * tp * tp : 1 - Math.pow(-2 * tp + 2, 2) / 2;
+        const ang = pageTurnState.dir > 0 ? (easeP * Math.PI) : ((1 - easeP) * Math.PI);
+        turningPageGroup.rotation.z = ang;
+        turningPageGroup.position.y = 0.08 + Math.sin(ang) * 0.14;
+        updateTurningPageCurl(ang);
       } else {
-        const unfold = (p - 0.45) / 0.55;
-        applyFoldAmount(unfold);
+        if (!pageTurnState.leafLanded) {
+          pageTurnState.leafLanded = true;
+          turningPageGroup.visible = false;
+          currentSpreadIdx = pageTurnState.nextSpreadIdx;
+          buildSpread(currentSpreadIdx, pageTurnState.discoveredSet);
+          popupsGroup.visible = true;
+          skyGroup.visible = true;
+          applyFoldAmount(0, false);
+        }
+        const unfold = (p - 0.72) / 0.28;
+        applyFoldAmount(unfold, false);
       }
-      // Sweep 3D physical paper leaf across the spine (0 -> PI or PI -> 0)
-      const easeP = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      turningPageGroup.rotation.z = pageTurnState.dir > 0 ? (easeP * Math.PI) : ((1 - easeP) * Math.PI);
-      turningPageGroup.position.y = 0.08 + Math.sin(easeP * Math.PI) * 0.25;
 
       if (p >= 1) {
         turningPageGroup.visible = false;
+        popupsGroup.visible = true;
+        skyGroup.visible = true;
         pageTurnState = null;
         bookOpenVal = 1;
-        applyFoldAmount(1);
+        applyFoldAmount(1, false);
       }
     } else {
       if (Math.abs(bookOpenVal - bookOpenTarget) > 0.002) {
-        bookOpenVal += (bookOpenTarget - bookOpenVal) * Math.min(1, dt * 4.2);
-        applyFoldAmount(bookOpenVal);
+        bookOpenVal += (bookOpenTarget - bookOpenVal) * Math.min(1, dt * 3.8);
+        applyFoldAmount(bookOpenVal, bookOpenTarget < bookOpenVal);
       } else {
         bookOpenVal = bookOpenTarget;
-        if (bookOpenVal >= 0.99) applyFoldAmount(1);
+        if (bookOpenVal >= 0.99) applyFoldAmount(1, false);
       }
     }
 

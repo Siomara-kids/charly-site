@@ -25,46 +25,19 @@
     } catch (e) {}
   }
 
-  /* ==================== BOOKSHELF ==================== */
+  /* ==================== 3D BOOKSHELF ==================== */
   function renderBookshelf() {
-    const row = document.getElementById('bookshelf-row');
-    row.innerHTML = '';
+    Shelf3D.updateProgress(discovered.size);
+  }
 
-    for (const world of POPUP_WORLDS) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'shelf-book ' + (world.playable ? 'playable' : 'locked');
-      btn.setAttribute('aria-label', world.title + (world.playable ? '' : ' (binnenkort)'));
-
-      const countStr = world.playable ? `🐾 ${discovered.size}/${world.totalDiscoverable}` : 'Binnenkort';
-      const badgeClass = world.playable ? 'book-progress-pill' : 'book-soon-pill';
-
-      btn.innerHTML = `
-        <div class="shelf-book-cover" style="background: ${world.coverGradient};">
-          <div class="book-badge-top">
-            <span class="${badgeClass}">${countStr}</span>
-          </div>
-          <div class="book-cover-art">
-            <img src="${world.coverMainImg}" alt="" draggable="false">
-            ${world.coverSubImg ? `<img class="cover-sub-img" src="${world.coverSubImg}" alt="" draggable="false">` : ''}
-          </div>
-          <div class="book-cover-title">${world.title}</div>
-        </div>
-      `;
-
-      btn.addEventListener('click', () => {
-        PopupAudio.unlock();
-        if (world.playable) {
-          openWorld(world);
-        } else {
-          PopupAudio.playSfx('chime');
-          if (shelfCharly) shelfCharly.play('wave');
-          const speech = document.getElementById('shelf-speech');
-          if (speech) speech.textContent = `${world.title} komt binnenkort! Tik op De Boerderij! 🐾`;
-        }
-      });
-
-      row.appendChild(btn);
+  function handleShelfSelectWorld(world) {
+    PopupAudio.unlock();
+    if (world.playable) {
+      openWorld(world);
+    } else {
+      PopupAudio.playSfx('chime');
+      const speech = document.getElementById('shelf-speech');
+      if (speech) speech.textContent = `${world.title} komt binnenkort! Tik op De Boerderij! 🐾`;
     }
   }
 
@@ -86,6 +59,7 @@
     currentWorld = world;
     updateDiscoveryHud(false);
     BookEngine.loadWorld(world, discovered, 0);
+    Shelf3D.setActive(false);
 
     document.body.classList.remove('view-shelf');
     document.body.classList.add('view-book');
@@ -98,11 +72,11 @@
   function returnToShelf() {
     PopupAudio.playSfx('rustle');
     BookEngine.closeBookAnimation();
+    Shelf3D.setActive(true);
     renderBookshelf();
     document.body.classList.remove('view-book');
     document.body.classList.add('view-shelf');
     document.getElementById('book-view').setAttribute('aria-hidden', 'true');
-    if (shelfCharly) shelfCharly.play('wave');
   }
 
   function doTurnPage(dir) {
@@ -280,20 +254,16 @@
   /* ==================== BOOT ==================== */
   document.addEventListener('DOMContentLoaded', () => {
     loadProgress();
-    renderBookshelf();
 
-    const shelfCanvas = document.getElementById('shelf-charly-canvas');
-    if (shelfCanvas) {
-      shelfCharly = new CharlyStandee(shelfCanvas);
-      shelfCharly.start();
-      shelfCharly.play('wave');
-      document.getElementById('shelf-charly-btn').addEventListener('click', () => {
+    Shelf3D.init({
+      onSelectWorld: handleShelfSelectWorld,
+      onTapCharly: () => {
         PopupAudio.unlock();
         PopupAudio.playSfx('chime');
         PopupAudio.speakPraise(0.15);
-        shelfCharly.play('cheer');
-      });
-    }
+      },
+    });
+    renderBookshelf();
 
     BookEngine.init({
       onInteract: handleStandeeInteract,
@@ -302,6 +272,7 @@
 
     // Expose tiny test hook for E2E playtest verification
     window.__popupTest = {
+      openBook: () => Shelf3D.openPlayableBook(),
       turnPage: (dir) => doTurnPage(dir),
       triggerAnimal: (id) => BookEngine.triggerAnimalById(id),
       getSpread: () => BookEngine.getCurrentSpreadIndex(),
