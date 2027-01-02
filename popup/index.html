@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Charly's Pop-Up Boek</title>
+  <link rel="icon" type="image/png" href="img/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="mode-day view-shelf">
+  <!-- Tabletop / Room Backdrop (smooth Day <-> Night crossfade) -->
+  <div id="room-bg" aria-hidden="true">
+    <div class="room-day"></div>
+    <div class="room-night"></div>
+    <div class="room-vignette"></div>
+  </div>
+
+  <!-- ==================== BOOKSHELF VIEW ==================== -->
+  <section id="shelf-view" aria-label="Charly's Boekenplank">
+    <header class="shelf-header">
+      <div class="shelf-brand">
+        <img class="brand-avatar" src="img/charly_head.webp" alt="Charly">
+        <div class="brand-text">
+          <h1 id="shelf-title">Charly's Pop-Up Boek</h1>
+          <p id="shelf-subtitle">Kies een boek en ontdek alle dieren!</p>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="shelf-music-btn" class="hud-circle-btn" type="button" aria-label="Muziek aan of uit" title="Muziek">
+          <span class="btn-icon">🎵</span>
+        </button>
+        <button id="shelf-parent-btn" class="hud-circle-btn parent-hold-btn" type="button" aria-label="Ouderhoek (2 seconden vasthouden)" title="Ouderhoek (2 sec)">
+          <svg class="hold-ring" viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="hold-ring-bg" cx="22" cy="22" r="19"></circle>
+            <circle class="hold-ring-fg" cx="22" cy="22" r="19"></circle>
+          </svg>
+          <span class="btn-icon">⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="shelf-stage">
+      <div class="shelf-section-label">
+        <span class="section-pill">🐾 Dierenwerelden</span>
+      </div>
+
+      <div class="bookshelf-row" id="bookshelf-row">
+        <!-- Books populated by main.js -->
+      </div>
+      <div class="wooden-shelf-ledge" aria-hidden="true">
+        <div class="shelf-lip"></div>
+        <div class="shelf-shadow"></div>
+      </div>
+
+      <!-- Friendly Charly guide greeting on the shelf -->
+      <div class="shelf-charly-corner" id="shelf-charly-btn" role="button" tabindex="0" aria-label="Tik op Charly">
+        <canvas id="shelf-charly-canvas" width="220" height="243"></canvas>
+        <div class="shelf-speech" id="shelf-speech">Hoi! Tik op De Boerderij! 🐾</div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== 3D POP-UP BOOK VIEW ==================== -->
+  <section id="book-view" aria-label="Open Pop-Up Boek" aria-hidden="true">
+    <!-- Top HUD -->
+    <div class="book-top-hud">
+      <div class="hud-left">
+        <button id="back-shelf-btn" class="hud-circle-btn" type="button" aria-label="Terug naar boekenplank" title="Boekenplank">
+          <span class="btn-icon">📚</span>
+        </button>
+        <button id="book-parent-btn" class="hud-circle-btn parent-hold-btn" type="button" aria-label="Ouderhoek (2 seconden vasthouden)" title="Ouderhoek (2 sec)">
+          <svg class="hold-ring" viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="hold-ring-bg" cx="22" cy="22" r="19"></circle>
+            <circle class="hold-ring-fg" cx="22" cy="22" r="19"></circle>
+          </svg>
+          <span class="btn-icon">⚙️</span>
+        </button>
+      </div>
+
+      <div class="world-title-pill" id="world-title-pill">De Boerderij</div>
+
+      <div class="hud-right">
+        <div class="discovery-pill" id="discovery-pill" aria-live="polite">
+          <span class="paw-icon">🐾</span>
+          <span id="discovery-count">0/12</span>
+        </div>
+        <button id="book-music-btn" class="hud-circle-btn" type="button" aria-label="Muziek aan of uit" title="Muziek">
+          <span class="btn-icon">🎵</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Toddler Discovery Toast -->
+    <div id="word-pill" class="word-pill" aria-live="polite">
+      <img id="word-pill-img" src="img/w_koe.webp" alt="">
+      <div class="word-pill-text">
+        <span id="word-pill-name">Koe</span>
+        <span id="word-pill-sound">Boe!</span>
+      </div>
+    </div>
+
+    <!-- 3D Interactive Pop-Up Book Stage -->
+    <div id="stage-wrap">
+      <div id="book-3d" class="book-closed">
+        <!-- Hardcover base & layered page stack -->
+        <div class="book-hardcover-shadow"></div>
+        <div class="book-hardcover">
+          <div class="book-cover-trim"></div>
+        </div>
+        <div class="book-page-stack-front"></div>
+        <div class="book-page-stack-left"></div>
+        <div class="book-page-stack-right"></div>
+
+        <!-- Open Spread Pages -->
+        <div class="book-spread" id="book-spread">
+          <canvas id="spread-canvas" width="1200" height="760"></canvas>
+          <div class="book-spine-crease" aria-hidden="true"></div>
+
+          <!-- Hinged Upright Paper Sky Backdrop -->
+          <div class="sky-backdrop" id="sky-backdrop">
+            <div class="sky-paper-rim"></div>
+            <div class="sky-day-layer">
+              <img class="sky-cloud cloud-1" src="img/bg_cloud_1.webp" alt="" draggable="false">
+              <img class="sky-cloud cloud-2" src="img/bg_cloud_2.webp" alt="" draggable="false">
+              <img class="sky-cloud cloud-3" src="img/bg_cloud_3.webp" alt="" draggable="false">
+              <button class="sky-celestial sun-btn" id="sun-btn" type="button" aria-label="Zon">
+                <img class="sun-rays" src="img/bg_sun_rays.webp" alt="" draggable="false">
+                <img class="sun-face" src="img/bg_sun_face.webp" alt="" draggable="false">
+              </button>
+            </div>
+            <div class="sky-night-layer">
+              <div class="night-stars" id="night-stars"></div>
+              <button class="sky-celestial moon-btn" id="moon-btn" type="button" aria-label="Maan">
+                <img src="img/w_maan.webp" alt="" draggable="false">
+              </button>
+            </div>
+          </div>
+
+          <!-- Fireflies (visible in Night mode) -->
+          <div class="fireflies-layer" id="fireflies-layer" aria-hidden="true"></div>
+
+          <!-- Layered 3D Pop-Up Standees (Props, Animals, Peekaboo Flaps, Live 2D Charly) -->
+          <div class="standees-layer" id="standees-layer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WonderFold-style Clean Bottom Action Dock -->
+    <nav class="bottom-dock" aria-label="Boek knoppen">
+      <button id="toggle-night-btn" class="dock-btn dock-night" type="button">
+        <span class="dock-circle" id="night-icon">🌙</span>
+        <span class="dock-label" id="night-label">Nacht</span>
+      </button>
+      <button id="peek-btn" class="dock-btn dock-peek" type="button">
+        <span class="dock-circle">✨</span>
+        <span class="dock-label">Kiekeboe</span>
+      </button>
+      <button id="charly-guide-btn" class="dock-btn dock-charly" type="button">
+        <span class="dock-circle">🔊</span>
+        <span class="dock-label">Charly</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ==================== PARENT CORNER MODAL ==================== -->
+  <div id="parent-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-labelledby="parent-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="parent-modal-title">Ouderhoek</h2>
+        <button id="parent-close-btn" class="modal-close-btn" type="button" aria-label="Sluiten">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="setting-row">
+          <span>🎵 Achtergrondmuziek</span>
+          <input type="checkbox" id="opt-music" checked>
+        </label>
+        <label class="setting-row">
+          <span>🗣️ Stem (Marleen)</span>
+          <input type="checkbox" id="opt-voice" checked>
+        </label>
+        <label class="setting-row">
+          <span>🌙 Zachte bedtijd-stand (rustiger volume)</span>
+          <input type="checkbox" id="opt-bedtime">
+        </label>
+        <div class="setting-row">
+          <span>🌍 Taal</span>
+          <div class="lang-pills">
+            <button type="button" class="lang-pill active" data-lang="nl">NL</button>
+            <button type="button" class="lang-pill disabled" data-lang="en" title="Binnenkort">EN</button>
+            <button type="button" class="lang-pill disabled" data-lang="pl" title="Binnenkort">PL</button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="reset-progress-btn" class="secondary-btn" type="button">🔄 Dieren opnieuw ontdekken</button>
+        </div>
+        <p class="modal-footnote">100% offline • Geen reclame • Geen tracking</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Celebration sparkles overlay -->
+  <div id="celebrate-layer" aria-hidden="true"></div>
+
+  <script src="js/charly_anim.js"></script>
+  <script src="js/voice_popup.js"></script>
+  <script src="js/worlds.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/charly_standee.js"></script>
+  <script src="js/book_engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

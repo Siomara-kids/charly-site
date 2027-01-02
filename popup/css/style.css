@@ -1,0 +1,1239 @@
+/* Charly's Pop-Up Boek — WonderFold-inspired 3D Paper-Craft Pop-Up Book
+ * Locked Charly 2D Broadcast Palette:
+ *   Ink Outline: #452b1c | Cream Paper: #f8f1dc | Sky: #78c4ee -> #ccebfa
+ *   Meadow: #8ec242 | Honey-Oak: #97764b / #aa7644 | Bandana Red: #d24a47
+ * Zero CSS `inset:` shorthand (old Android WebView safe). */
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Nunito', 'Quicksand', 'Fredoka', 'Segoe UI Rounded', 'Trebuchet MS', system-ui, sans-serif;
+  color: #452b1c;
+  background: #f6e7cf;
+  touch-action: none;
+}
+
+/* ==================== ROOM BACKDROP (DAY <-> NIGHT) ==================== */
+#room-bg {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.room-day, .room-night, .room-vignette {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  transition: opacity 0.9s ease;
+}
+.room-day {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 250, 236, 0.85) 0%, rgba(244, 223, 190, 0.55) 58%, rgba(214, 178, 134, 0.72) 100%),
+    url('../img/desk_bg.webp') center/cover no-repeat;
+  opacity: 1;
+}
+.room-night {
+  background:
+    radial-gradient(ellipse at 50% 25%, #2d3e76 0%, #192247 55%, #0e132b 100%);
+  opacity: 0;
+}
+.room-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(69, 43, 28, 0.16) 100%);
+}
+body.mode-night .room-day { opacity: 0.12; }
+body.mode-night .room-night { opacity: 0.96; }
+
+/* ==================== VIEW SWITCHING ==================== */
+#shelf-view, #book-view {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+body.view-shelf #shelf-view {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+body.view-shelf #book-view {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+}
+body.view-book #shelf-view {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1.04);
+}
+body.view-book #book-view {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* ==================== SHARED HUD BUTTONS ==================== */
+.hud-left, .hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hud-circle-btn {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid #452b1c;
+  background: #f8f1dc;
+  box-shadow: 0 4px 0 #452b1c, 0 8px 16px rgba(69, 43, 28, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s ease;
+}
+.hud-circle-btn:active {
+  transform: translateY(3px) scale(0.95);
+  box-shadow: 0 1px 0 #452b1c, 0 3px 8px rgba(69, 43, 28, 0.2);
+}
+.hud-circle-btn .btn-icon {
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: none;
+}
+.hud-circle-btn.muted {
+  background: #dfd3bd;
+  opacity: 0.78;
+}
+body.mode-night .hud-circle-btn {
+  background: #273566;
+  border-color: #f8f1dc;
+  color: #f8f1dc;
+  box-shadow: 0 4px 0 #0d1329, 0 8px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* 2-second press-and-hold ring for Parent Corner */
+.hold-ring {
+  position: absolute;
+  top: -3px; left: -3px;
+  width: 50px;
+  height: 50px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.hold-ring-bg {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 4;
+}
+.hold-ring-fg {
+  fill: none;
+  stroke: #d24a47;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 119.4;
+  stroke-dashoffset: 119.4;
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+/* ==================== BOOKSHELF VIEW ==================== */
+#shelf-view {
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+.shelf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto 10px;
+}
+.shelf-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #f8f1dc;
+  border: 3.5px solid #452b1c;
+  box-shadow: 0 4px 0 #452b1c;
+  object-fit: contain;
+  padding: 3px;
+}
+.brand-text h1 {
+  margin: 0;
+  font-size: clamp(22px, 3.2vw, 34px);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: #452b1c;
+  text-shadow: 0 2px 0 rgba(255, 253, 241, 0.85);
+}
+.brand-text p {
+  margin: 2px 0 0;
+  font-size: clamp(13px, 1.7vw, 17px);
+  font-weight: 700;
+  color: #6e4e35;
+}
+
+.shelf-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+}
+.shelf-section-label {
+  margin-bottom: 14px;
+  padding-left: 12px;
+}
+.section-pill {
+  display: inline-block;
+  background: #f8f1dc;
+  border: 3px solid #452b1c;
+  border-radius: 999px;
+  padding: 6px 18px;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 3px 0 #452b1c;
+}
+
+.bookshelf-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(14px, 2.8vw, 32px);
+  padding: 12px 16px 0;
+  z-index: 3;
+}
+
+/* Miniature 3D Hardcover Books on the Shelf */
+.shelf-book {
+  position: relative;
+  width: clamp(148px, 20vw, 215px);
+  height: clamp(195px, 27vw, 276px);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+.shelf-book:hover, .shelf-book:focus-visible {
+  transform: translateY(-10px) scale(1.03);
+  outline: none;
+}
+.shelf-book:active {
+  transform: translateY(-2px) scale(0.98);
+}
+.shelf-book.playable {
+  animation: bookInvite 3.2s ease-in-out infinite;
+}
+@keyframes bookInvite {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.shelf-book.playable:hover {
+  animation: none;
+  transform: translateY(-12px) scale(1.04);
+}
+.shelf-book-cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 10px 18px 18px 10px;
+  border: 3.5px solid #452b1c;
+  box-shadow:
+    inset 12px 0 0 rgba(69, 43, 28, 0.22),
+    inset 15px 0 0 rgba(255, 255, 255, 0.22),
+    6px 8px 0 #452b1c,
+    10px 16px 24px rgba(69, 43, 28, 0.28);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 12px 14px 20px;
+}
+/* Thick paper pages peeking on right edge of closed book */
+.shelf-book-cover::after {
+  content: '';
+  position: absolute;
+  top: 6px; right: -1px; bottom: 6px;
+  width: 8px;
+  background: repeating-linear-gradient(
+    to right,
+    #f8f1dc 0px, #f8f1dc 2px, #dfd2b5 2px, #dfd2b5 3px
+  );
+  border-left: 2px solid #452b1c;
+  border-radius: 0 4px 4px 0;
+}
+.shelf-book.locked .shelf-book-cover {
+  filter: saturate(0.75);
+}
+.book-badge-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+}
+.book-progress-pill {
+  background: #f8f1dc;
+  border: 2.5px solid #452b1c;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #452b1c;
+  box-shadow: 0 2px 0 #452b1c;
+}
+.book-soon-pill {
+  background: #f8f1dc;
+  border: 2.5px solid #452b1c;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #734c28;
+}
+.book-cover-art {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0;
+}
+.book-cover-art img {
+  max-width: 78%;
+  max-height: 112px;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 2px #f8f1dc)
+    drop-shadow(0 0 2px #f8f1dc)
+    drop-shadow(0 6px 8px rgba(69, 43, 28, 0.28));
+}
+.book-cover-art .cover-sub-img {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  width: 56px;
+  height: 56px;
+}
+.book-cover-title {
+  background: #f8f1dc;
+  border: 2.5px solid #452b1c;
+  border-radius: 12px;
+  padding: 6px 8px;
+  text-align: center;
+  font-size: clamp(14px, 1.7vw, 18px);
+  font-weight: 900;
+  color: #452b1c;
+  box-shadow: 0 3px 0 rgba(69, 43, 28, 0.25);
+  z-index: 2;
+}
+
+/* Honey-Oak Wooden Shelf Ledge */
+.wooden-shelf-ledge {
+  position: relative;
+  width: 100%;
+  height: 28px;
+  margin-top: -2px;
+  z-index: 2;
+}
+.shelf-lip {
+  width: 100%;
+  height: 22px;
+  background: linear-gradient(180deg, #b8844f 0%, #97764b 55%, #734c28 100%);
+  border: 3.5px solid #452b1c;
+  border-radius: 10px;
+  box-shadow: inset 0 3px 0 rgba(255, 240, 210, 0.35);
+}
+.shelf-shadow {
+  width: 96%;
+  height: 16px;
+  margin: -2px auto 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(69, 43, 28, 0.32) 0%, transparent 72%);
+}
+
+/* Shelf Charly Corner */
+.shelf-charly-corner {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  cursor: pointer;
+  z-index: 5;
+}
+#shelf-charly-canvas {
+  width: clamp(92px, 13vw, 136px);
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(69, 43, 28, 0.24));
+}
+.shelf-speech {
+  background: #f8f1dc;
+  border: 3px solid #452b1c;
+  border-radius: 18px 18px 18px 4px;
+  padding: 8px 14px;
+  font-size: clamp(13px, 1.5vw, 16px);
+  font-weight: 800;
+  color: #452b1c;
+  box-shadow: 0 4px 0 #452b1c;
+  margin-bottom: 34px;
+  max-width: 240px;
+  transition: transform 0.2s ease;
+}
+.shelf-charly-corner:active .shelf-speech {
+  transform: scale(0.96);
+}
+
+/* ==================== BOOK VIEW HUD ==================== */
+#book-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.book-top-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 20;
+}
+.world-title-pill {
+  background: #f8f1dc;
+  border: 3px solid #452b1c;
+  border-radius: 999px;
+  padding: 7px 22px;
+  font-size: clamp(16px, 2.2vw, 22px);
+  font-weight: 900;
+  color: #452b1c;
+  box-shadow: 0 4px 0 #452b1c;
+  transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+}
+body.mode-night .world-title-pill {
+  background: #273566;
+  color: #f8f1dc;
+  border-color: #f8f1dc;
+  box-shadow: 0 4px 0 #0d1329;
+}
+.discovery-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8f1dc;
+  border: 3px solid #452b1c;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #452b1c;
+  box-shadow: 0 4px 0 #452b1c;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s ease;
+}
+.discovery-pill.pop {
+  transform: scale(1.18);
+  background: #ffe88a;
+}
+body.mode-night .discovery-pill {
+  background: #273566;
+  color: #f8f1dc;
+  border-color: #f8f1dc;
+  box-shadow: 0 4px 0 #0d1329;
+}
+body.mode-night .discovery-pill .paw-icon {
+  filter: brightness(2.2) drop-shadow(0 0 4px rgba(255, 240, 166, 0.75));
+}
+
+/* Floating Toddler Word Toast */
+.word-pill {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px) scale(0.85);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f8f1dc;
+  border: 3.5px solid #452b1c;
+  border-radius: 999px;
+  padding: 6px 22px 6px 10px;
+  box-shadow: 0 6px 0 #452b1c, 0 12px 24px rgba(69, 43, 28, 0.26);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.word-pill.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+.word-pill img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  background: #fffdf1;
+  border: 2.5px solid #452b1c;
+  border-radius: 50%;
+  padding: 3px;
+}
+.word-pill-text {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+#word-pill-name {
+  font-size: 24px;
+  font-weight: 900;
+  color: #452b1c;
+}
+#word-pill-sound {
+  font-size: 18px;
+  font-weight: 800;
+  color: #d24a47;
+}
+
+/* ==================== 3D POP-UP BOOK ENGINE ==================== */
+#stage-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1450px;
+  perspective-origin: 50% 42%;
+  z-index: 10;
+  cursor: grab;
+}
+#stage-wrap:active {
+  cursor: grabbing;
+}
+
+#book-3d {
+  position: relative;
+  width: min(86vw, 900px);
+  aspect-ratio: 1.56 / 1;
+  max-height: 60vh;
+  transform-style: preserve-3d;
+  transform: translateY(12%) rotateX(48deg) rotateY(0deg);
+  transition: transform 0.14s ease-out;
+}
+#book-3d.book-opening {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#book-3d.book-closed {
+  transform: translateY(18%) rotateX(62deg) rotateY(-14deg) scale(0.84);
+}
+
+/* Hardcover Base & Thick Layered Pages */
+.book-hardcover-shadow {
+  position: absolute;
+  top: 4%; left: -2%; right: -2%; bottom: -6%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(45, 25, 14, 0.44) 0%, rgba(45, 25, 14, 0.18) 65%, transparent 82%);
+  transform: translateZ(-26px);
+  border-radius: 30px;
+  pointer-events: none;
+}
+.book-hardcover {
+  position: absolute;
+  top: -14px; left: -16px; right: -16px; bottom: -16px;
+  background: linear-gradient(135deg, #5d8f68 0%, #467351 50%, #3a6043 100%);
+  border: 4px solid #452b1c;
+  border-radius: 22px;
+  transform: translateZ(-16px);
+  box-shadow: inset 0 0 0 4px rgba(248, 241, 220, 0.18);
+  pointer-events: none;
+}
+.book-cover-trim {
+  position: absolute;
+  top: 6px; left: 6px; right: 6px; bottom: 6px;
+  border: 2px dashed rgba(248, 241, 220, 0.45);
+  border-radius: 15px;
+}
+
+/* Thick Page Stack Edges (Front, Left, Right) */
+.book-page-stack-front {
+  position: absolute;
+  left: 4px; right: 4px; bottom: -15px;
+  height: 16px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #f8f1dc 0px, #f8f1dc 2.5px, #d9caa8 2.5px, #d9caa8 4px
+  );
+  border: 3px solid #452b1c;
+  border-top: none;
+  border-radius: 0 0 12px 12px;
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  pointer-events: none;
+}
+.book-page-stack-left {
+  position: absolute;
+  top: 4px; bottom: 4px; left: -15px;
+  width: 16px;
+  background: repeating-linear-gradient(
+    to right,
+    #d9caa8 0px, #d9caa8 2px, #f8f1dc 2px, #f8f1dc 4.5px
+  );
+  border: 3px solid #452b1c;
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  pointer-events: none;
+}
+.book-page-stack-right {
+  position: absolute;
+  top: 4px; bottom: 4px; right: -15px;
+  width: 16px;
+  background: repeating-linear-gradient(
+    to left,
+    #d9caa8 0px, #d9caa8 2px, #f8f1dc 2px, #f8f1dc 4.5px
+  );
+  border: 3px solid #452b1c;
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  pointer-events: none;
+}
+
+/* Open Spread Surface */
+.book-spread {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #f8f1dc;
+  border: 4px solid #452b1c;
+  border-radius: 14px;
+  transform-style: preserve-3d;
+  box-shadow: inset 0 0 0 3px #f8f1dc;
+}
+#spread-canvas {
+  position: absolute;
+  top: 4px; left: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 10px;
+  display: block;
+  pointer-events: none;
+  transition: filter 0.85s ease;
+}
+body.mode-night #spread-canvas {
+  filter: brightness(0.56) saturate(0.82) hue-rotate(-14deg);
+}
+.book-spine-crease {
+  position: absolute;
+  top: 2px; bottom: 2px; left: 50%;
+  width: 44px;
+  margin-left: -22px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(69, 43, 28, 0.14) 36%,
+    rgba(69, 43, 28, 0.32) 50%,
+    rgba(69, 43, 28, 0.14) 64%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ==================== UPRIGHT PAPER SKY BACKDROP ==================== */
+.sky-backdrop {
+  position: absolute;
+  left: 1.5%;
+  right: 1.5%;
+  top: 0;
+  height: 54%;
+  transform-origin: bottom center;
+  transform: translateY(-100%) rotateX(-86deg);
+  transition: transform 0.85s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-style: preserve-3d;
+  border-radius: 36px 36px 4px 4px;
+  overflow: hidden;
+  border: 4px solid #452b1c;
+  border-bottom: none;
+  box-shadow: 0 -6px 0 #f8f1dc;
+  background: #78c4ee;
+  pointer-events: auto;
+}
+#book-3d.book-closed .sky-backdrop {
+  transform: translateY(-100%) rotateX(-2deg);
+}
+.sky-paper-rim {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border: 5px solid #f8f1dc;
+  border-bottom: none;
+  border-radius: 32px 32px 0 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.sky-day-layer, .sky-night-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  transition: opacity 0.9s ease;
+}
+.sky-day-layer {
+  background: linear-gradient(180deg, #78c4ee 0%, #a5daf6 60%, #ccebfa 100%);
+  opacity: 1;
+}
+.sky-night-layer {
+  background: linear-gradient(180deg, #162147 0%, #24346a 62%, #3a4c8a 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+body.mode-night .sky-day-layer {
+  opacity: 0;
+  pointer-events: none;
+}
+body.mode-night .sky-night-layer {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sky-cloud {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(69, 43, 28, 0.14));
+}
+.cloud-1 { width: 16%; top: 16%; left: 7%; animation: cloudDrift 28s ease-in-out infinite alternate; }
+.cloud-2 { width: 14%; top: 22%; left: 37%; animation: cloudDrift 34s ease-in-out infinite alternate-reverse; }
+.cloud-3 { width: 13%; top: 26%; left: 60%; animation: cloudDrift 24s ease-in-out infinite alternate; }
+@keyframes cloudDrift {
+  0% { transform: translateX(-12px); }
+  100% { transform: translateX(18px); }
+}
+
+.sky-celestial {
+  position: absolute;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 4;
+}
+.sun-btn {
+  top: 10%;
+  right: 16%;
+  width: 96px;
+  height: 96px;
+}
+.sun-rays {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  animation: spinSlow 24s linear infinite;
+}
+.sun-face {
+  position: absolute;
+  top: 18%; left: 18%;
+  width: 64%; height: 64%;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.sun-btn.happy .sun-face {
+  transform: scale(1.25) rotate(12deg);
+}
+.moon-btn {
+  top: 12%;
+  right: 18%;
+  width: 82px;
+  height: 82px;
+  filter: drop-shadow(0 0 14px rgba(255, 240, 166, 0.7));
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.moon-btn.happy {
+  transform: scale(1.22) rotate(-14deg);
+}
+.moon-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.night-stars {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+}
+.night-star {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: url('../img/w_ster.webp') center/contain no-repeat;
+  animation: twinkle 2.8s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+/* Fireflies */
+.fireflies-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+body.mode-night .fireflies-layer {
+  opacity: 1;
+}
+.firefly {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff3a1;
+  box-shadow: 0 0 12px 4px rgba(255, 232, 118, 0.85);
+  animation: fireflyFloat 4.5s ease-in-out infinite;
+}
+@keyframes fireflyFloat {
+  0%, 100% { transform: translateZ(34px) translate(0, 0) scale(0.8); opacity: 0.35; }
+  50% { transform: translateZ(72px) translate(12px, -10px) scale(1.25); opacity: 1; }
+}
+
+/* ==================== 3D POP-UP STANDEES ==================== */
+.standees-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.standee-anchor {
+  position: absolute;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+/* Soft cast shadow flat on the spread page */
+.standee-shadow {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 78%;
+  height: 22px;
+  transform: translate(-50%, -45%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(55, 36, 20, 0.38) 0%, rgba(55, 36, 20, 0.14) 55%, transparent 76%);
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.25s ease;
+}
+#book-3d.book-closed .standee-shadow {
+  opacity: 0;
+}
+
+/* Upright Paper-Craft Cutout Card */
+.standee-card {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform-origin: center bottom;
+  transform: translateX(-50%) rotateX(-80deg);
+  transition: transform 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 6px; /* generous toddler hitbox buffer */
+}
+#book-3d.book-closed .standee-card {
+  transform: translateX(-50%) rotateX(-3deg) scaleY(0.15);
+  opacity: 0.1;
+}
+
+/* Crisp die-cut paper sticker border around cel-shaded 2D art */
+.standee-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  transform-origin: center bottom;
+  filter:
+    drop-shadow(0 0 2.5px #f8f1dc)
+    drop-shadow(0 0 2.5px #f8f1dc)
+    drop-shadow(0 2px 0 #452b1c)
+    drop-shadow(0 6px 8px rgba(69, 43, 28, 0.22));
+  transition: filter 0.6s ease;
+}
+body.mode-night .standee-art {
+  filter:
+    drop-shadow(0 0 2px #d9e2ff)
+    drop-shadow(0 2px 0 #1b2447)
+    brightness(0.76) saturate(0.88);
+}
+/* Night Owl glows gently at night! */
+body.mode-night .standee-anchor[data-id="uil"] .standee-art {
+  filter:
+    drop-shadow(0 0 4px #fff0a8)
+    drop-shadow(0 0 10px rgba(255, 232, 130, 0.55))
+    brightness(1.06);
+}
+
+/* Discovered golden star sparkle dot on animals */
+.discovered-badge {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffe066;
+  border: 2.5px solid #452b1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  opacity: 0;
+  transform: scale(0);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  pointer-events: none;
+}
+.standee-anchor.discovered .discovered-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Joyful Hop / Wiggle when tapped (applied to animals & props, NEVER stretching Charly!) */
+.standee-card.hop .standee-art {
+  animation: standeeHop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes standeeHop {
+  0% { transform: translateY(0) rotate(0deg); }
+  28% { transform: translateY(-22px) rotate(-5deg); }
+  58% { transform: translateY(-8px) rotate(5deg); }
+  80% { transform: translateY(-14px) rotate(-2deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* Gentle idle bobbing for floating duck & frog */
+.standee-anchor.float-idle .standee-art {
+  animation: pondBob 3.2s ease-in-out infinite;
+}
+@keyframes pondBob {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+
+/* Fluttering butterfly */
+.standee-anchor.flutter-idle .standee-art {
+  animation: butterflyFlutter 2.6s ease-in-out infinite;
+}
+@keyframes butterflyFlutter {
+  0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+  33% { transform: translate(12px, -14px) rotate(8deg); }
+  66% { transform: translate(-10px, -6px) rotate(-4deg); }
+}
+
+/* Lift-the-flap Peekaboo Bush */
+.peek-flap-wrap {
+  position: relative;
+  width: 100%;
+}
+.peek-bunny {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 78%;
+  transform: translateX(-50%) translateY(22%) scale(0.75);
+  opacity: 0;
+  transition: transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  pointer-events: none;
+}
+.standee-anchor.flap-open .peek-bunny {
+  transform: translateX(-50%) translateY(-48%) scale(1.06);
+  opacity: 1;
+}
+.peek-bush-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: center bottom;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.standee-anchor.flap-open .peek-bush-svg {
+  transform: rotateX(42deg) scaleY(0.78);
+}
+
+/* Windmill Sails Spin */
+.windmill-sails {
+  transform-origin: 100px 88px;
+  animation: windmillSpin 9s linear infinite;
+}
+.standee-anchor.fast-spin .windmill-sails {
+  animation: windmillSpin 1.4s linear infinite;
+}
+@keyframes windmillSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Live 2D Cel-Animated Charly Standee (strictly NO stretch/squish!) */
+#charly-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter:
+    drop-shadow(0 0 2.5px #f8f1dc)
+    drop-shadow(0 0 2.5px #f8f1dc)
+    drop-shadow(0 2px 0 #452b1c)
+    drop-shadow(0 7px 10px rgba(69, 43, 28, 0.26));
+}
+body.mode-night #charly-canvas {
+  filter:
+    drop-shadow(0 0 3px #e3eaff)
+    drop-shadow(0 2px 0 #1b2447)
+    brightness(0.86);
+}
+
+/* Sound Ripple Ring on tap */
+.tap-spark {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 56px;
+  height: 56px;
+  margin-left: -28px;
+  margin-top: -28px;
+  border-radius: 50%;
+  border: 4px solid #ffe066;
+  pointer-events: none;
+  animation: sparkPop 0.55s ease-out forwards;
+}
+@keyframes sparkPop {
+  0% { transform: scale(0.4); opacity: 1; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* ==================== BOTTOM ACTION DOCK ==================== */
+.bottom-dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 5vw, 44px);
+  z-index: 20;
+  padding-bottom: 4px;
+}
+.dock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.16s ease;
+}
+.dock-btn:active {
+  transform: scale(0.92);
+}
+.dock-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3.5px solid #452b1c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 27px;
+  box-shadow: 0 5px 0 #452b1c, 0 10px 18px rgba(69, 43, 28, 0.24);
+  transition: background 0.3s ease, transform 0.2s ease;
+}
+.dock-night .dock-circle { background: #4d5ba6; color: #fff8d6; }
+body.mode-night .dock-night .dock-circle { background: #ffcf4d; color: #452b1c; border-color: #f8f1dc; box-shadow: 0 5px 0 #0d1329; }
+.dock-peek .dock-circle { background: #4eb8a9; color: #ffffff; }
+.dock-charly .dock-circle { background: #d24a47; color: #ffffff; }
+body.mode-night .dock-peek .dock-circle,
+body.mode-night .dock-charly .dock-circle {
+  border-color: #f8f1dc;
+  box-shadow: 0 5px 0 #0d1329;
+}
+.dock-label {
+  font-size: 14px;
+  font-weight: 900;
+  color: #452b1c;
+  background: rgba(248, 241, 220, 0.9);
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 2px solid #452b1c;
+}
+body.mode-night .dock-label {
+  background: rgba(39, 53, 102, 0.9);
+  color: #f8f1dc;
+  border-color: #f8f1dc;
+}
+
+/* ==================== PARENT CORNER MODAL ==================== */
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(30, 18, 10, 0.55);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal-card {
+  width: min(92vw, 420px);
+  background: #f8f1dc;
+  border: 4px solid #452b1c;
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #452b1c, 0 20px 40px rgba(0, 0, 0, 0.35);
+  padding: 20px 22px;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.modal-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+.modal-close-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid #452b1c;
+  background: #fffdf1;
+  font-size: 18px;
+  font-weight: 900;
+  color: #452b1c;
+  cursor: pointer;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 2px dashed rgba(69, 43, 28, 0.16);
+  font-size: 16px;
+  font-weight: 800;
+}
+.setting-row input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  accent-color: #4e8c4a;
+  cursor: pointer;
+}
+.lang-pills {
+  display: flex;
+  gap: 6px;
+}
+.lang-pill {
+  border: 2.5px solid #452b1c;
+  background: #fffdf1;
+  color: #452b1c;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lang-pill.active {
+  background: #8ec242;
+  color: #fffdf1;
+}
+.lang-pill.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.modal-actions {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+}
+.secondary-btn {
+  border: 3px solid #452b1c;
+  background: #fffdf1;
+  color: #452b1c;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #452b1c;
+  cursor: pointer;
+}
+.secondary-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #452b1c;
+}
+.modal-footnote {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #734c28;
+}
+
+/* ==================== CELEBRATION CONFETTI ==================== */
+#celebrate-layer {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 40;
+  overflow: hidden;
+}
+.confetti-star {
+  position: absolute;
+  font-size: 26px;
+  animation: confettiFall 1.8s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg) scale(0.6); opacity: 1; }
+  100% { transform: translateY(72vh) rotate(360deg) scale(1.2); opacity: 0; }
+}
+
+/* Responsive tweaks for smaller screens / portrait phones */
+@media (max-width: 720px) {
+  .bookshelf-row {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .shelf-charly-corner {
+    display: none;
+  }
+  #book-3d {
+    width: 94vw;
+    max-height: 52vh;
+  }
+  .dock-circle {
+    width: 54px;
+    height: 54px;
+    font-size: 24px;
+  }
+}
